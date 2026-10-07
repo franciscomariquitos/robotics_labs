@@ -1,0 +1,17 @@
+{
+  "timestep_s": 0.0005,
+  "original": {
+    "solref": ".002 .6",
+    "restituicao": 0.21307660312453658,
+    "velocidade_bola_m_s": 8.57947584932736,
+    "velocidade_taco_m_s": 6.874863024331068,
+    "fracao_energia_cinetica_final": 0.8893254236445522
+  },
+  "corrigido": {
+    "solref": "-1000000 -200",
+    "restituicao": 0.7284923250206413,
+    "velocidade_bola_m_s": 12.22474996225763,
+    "velocidade_taco_m_s": 6.396811362092499,
+    "fracao_energia_cinetica_final": 0.9455902475460511
+  }
+}

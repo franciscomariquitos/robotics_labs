@@ -1,0 +1,5 @@
+mujoco==3.13.0
+numpy>=1.24,<3
+scipy>=1.10,<2
+osqp==1.1.3
+Pillow>=9

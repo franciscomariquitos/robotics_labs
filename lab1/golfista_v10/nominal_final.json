@@ -1,0 +1,77 @@
+{
+  "mujoco": "3.13.0",
+  "segundos_simulados": 60.000000000104464,
+  "segundos_calculo": 160.3978974529998,
+  "visual": true,
+  "desvio_bola_m": 0.0,
+  "fase": "CONCLUIDO",
+  "eventos": [
+    {
+      "fase": "SUBIR",
+      "instante_s": 0.2995000000000002
+    },
+    {
+      "fase": "DESCER",
+      "instante_s": 1.147999999999929
+    },
+    {
+      "fase": "ACOMPANHAR",
+      "instante_s": 1.547499999999885
+    },
+    {
+      "fase": "FINALIZAR",
+      "instante_s": 1.948499999999841
+    },
+    {
+      "fase": "CONCLUIDO",
+      "instante_s": 4.9819999999999585
+    }
+  ],
+  "impacto_s": 1.547499999999885,
+  "velocidade_bola_max_m_s": 7.966105580971077,
+  "velocidade_taco_contacto_m_s": [
+    0.14824223451465002,
+    5.8019761674034145,
+    -0.02273903395745669
+  ],
+  "contactos_taco_bola": 6,
+  "impulso_normal_bola_Ns": 0.5142377363832319,
+  "contactos_taco_chao": 0,
+  "folga_taco_chao_min_m": 0.0032910286381783276,
+  "contactos_cabeca": 0,
+  "erro_pega_max_m": 0.00015137893295968927,
+  "altura_bacia_min_m": 0.8983706176370734,
+  "fracao_limite_motor_max": 1.0,
+  "avisos_mujoco": 0,
+  "falhas_qp": 0,
+  "velocidade_base_final_m_s": 0.016373827848648676,
+  "velocidade_base_max_ultimos_2s": 0.047351302078855635,
+  "yaw_final_graus": {
+    "bacia": 48.93787911160385,
+    "tronco": 85.23314497533605,
+    "pe_esq": 8.566761408129752,
+    "pe_dir": 50.43875670597051
+  },
+  "forca_media_ultimos_2s_N": {
+    "esquerda": 510.13060540781765,
+    "direita": 209.20119956248448
+  },
+  "posicao_bola_final_m": [
+    7.115455490569463,
+    64.76775250005703,
+    0.02128879843198542
+  ],
+  "folga_cabeca_min_m": 0.07453074535995437,
+  "forcas_externas_aplicadas": false,
+  "excesso_limite_articular_graus": 0.0,
+  "apoio_esquerdo_percentagem": 70.91728766655585,
+  "altura_calcanhar_direito_m": 0.09009483469334269,
+  "articulacoes_finais_graus": {
+    "joelho_esq": 27.653534412478386,
+    "joelho_dir": 3.766346290512498,
+    "cotovelo_esq": 143.98881503340564,
+    "cotovelo_dir": 105.64839573818331,
+    "dedos_dir_pitch": -15.076128359152483
+  },
+  "aprovado": true
+}
