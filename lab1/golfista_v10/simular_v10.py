@@ -1,3 +1,5 @@
+"""Swing dinâmico por fases: mede o estado e envia binários aos motores."""
+
 import os
 
 os.environ["OPENBLAS_NUM_THREADS"] = os.environ.get("GOLF_BLAS_THREADS", "1")
@@ -12,6 +14,7 @@ P = Path(__file__).resolve().parent
 
 class Simulacao:
     def __init__(self, visual=True, bola_dx=0.0):
+        """Carrega o mesmo esqueleto, com ou sem as malhas de aparência."""
         self.bola_dx = bola_dx
         self.m = mujoco.MjModel.from_xml_path(
             str(P / ("golfista.xml" if visual else "golfista_fisica.xml"))
@@ -25,6 +28,7 @@ class Simulacao:
         self.reiniciar()
 
     def reiniciar(self):
+        """Repõe a preparação e limpa o controlador; aqui é legítimo definir qpos."""
         m, d = self.m, self.d
         mujoco.mj_resetDataKeyframe(m, d, 0)
         mujoco.mj_forward(m, d)
@@ -60,6 +64,7 @@ class Simulacao:
         print(round(self.d.time, 3), f, flush=True)
 
     def passo(self):
+        """Avança 0,5 ms de física, usando a medição atual para controlar o gesto."""
         m, d = self.m, self.d
         tip = d.geom("cabeca_taco").xpos.copy()
         grip = d.body("taco").xpos.copy()
@@ -67,6 +72,7 @@ class Simulacao:
         v = self.J @ d.qvel
         omega = self.Jr @ d.qvel
         g1, g2 = d.contact.geom1, d.contact.geom2
+        # Só há lançamento registado quando MuJoCo deteta contacto taco-bola.
         hit = bool(
             np.any(
                 ((g1 == self.clubgeom) & (g2 == self.ballgeom))
@@ -77,6 +83,8 @@ class Simulacao:
             self.impacto = d.time
             self.lancamento = d.time
             self.mudar("ACOMPANHAR")
+        # As fases mudam por condições do estado: equilíbrio, proximidade ao
+        # alvo, impacto e imobilidade. Não se lê uma sequência gravada de poses.
         if self.fase == "ESTABILIZAR":
             self.stable = (
                 self.stable + m.opt.timestep
@@ -108,6 +116,8 @@ class Simulacao:
                 self.mudar("CONCLUIDO")
         if self.lancamento is not None:
             self.finish = min(1.0, self.finish + 0.8 * m.opt.timestep)
+        # Física a 2000 Hz; novo cálculo de binários de 8 em 8 passos = 250 Hz.
+        # Entre cálculos, os motores mantêm o último comando.
         if self.count % 8 == 0:
             phase = self.fase
             point = tip
@@ -186,6 +196,8 @@ class Simulacao:
             ) * er - (
                 12 if phase == "SUBIR" else 28 if phase == "DESCER" else 14
             ) * omega
+            # Objetivos articulares suaves: o otimizador concilia-os com a pega,
+            # o equilíbrio e os limites dos motores. Não são posições impostas.
             post["tronco_yaw"] = np.deg2rad(
                 -35 if phase == "SUBIR" else (35 * self.finish)
             )
@@ -213,7 +225,7 @@ class Simulacao:
                 self.finish,
             )
         self.count += 1
-        mujoco.mj_step(m, d)
+        mujoco.mj_step(m, d)  # Integra velocidades/posições a partir das forças.
 
 
 def main():

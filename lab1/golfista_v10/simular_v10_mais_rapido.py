@@ -18,6 +18,7 @@ FATOR_VELOCIDADE_SWING = 1.25
 
 class Simulacao:
     def __init__(self, visual=True, bola_dx=0.0):
+        """Carrega o esqueleto físico e, opcionalmente, a aparência humana."""
         self.bola_dx = bola_dx
         self.m = mujoco.MjModel.from_xml_path(
             str(P / ("golfista.xml" if visual else "golfista_fisica.xml"))
@@ -31,6 +32,7 @@ class Simulacao:
         self.reiniciar()
 
     def reiniciar(self):
+        """Define a pose apenas no reinício e limpa todos os estados de controlo."""
         m, d = self.m, self.d
         mujoco.mj_resetDataKeyframe(m, d, 0)
         mujoco.mj_forward(m, d)
@@ -66,6 +68,7 @@ class Simulacao:
         print(round(self.d.time, 3), f, flush=True)
 
     def passo(self):
+        """Mede contactos e estado; comanda motores antes de avançar a física."""
         m, d = self.m, self.d
         tip = d.geom("cabeca_taco").xpos.copy()
         grip = d.body("taco").xpos.copy()
@@ -73,6 +76,7 @@ class Simulacao:
         v = self.J @ d.qvel
         omega = self.Jr @ d.qvel
         g1, g2 = d.contact.geom1, d.contact.geom2
+        # A bola só conta como atingida quando existe um contacto físico real.
         hit = bool(
             np.any(
                 ((g1 == self.clubgeom) & (g2 == self.ballgeom))
@@ -117,6 +121,8 @@ class Simulacao:
                 1.0,
                 self.finish + 0.8 * FATOR_VELOCIDADE_SWING * m.opt.timestep,
             )
+        # O ritmo mais rápido muda os objetivos do controlador. A física
+        # continua a 2000 Hz e os binários são recalculados a 250 Hz.
         if self.count % 8 == 0:
             phase = self.fase
             point = tip
@@ -276,7 +282,8 @@ def main():
         from verificar import verificar
 
         result = verificar(
-            "simular_v10.py", args.duracao, True, args.bola_dx, "resultado"
+            # Testar este controlador, e não o ficheiro da variante normal.
+            Path(__file__).name, args.duracao, True, args.bola_dx, "resultado_rapido"
         )
         raise SystemExit(0 if result["aprovado"] else 1)
 

@@ -10,6 +10,7 @@ from rotacoes import rotvec, rot_z, rot_y
 
 
 class ControleCorpo:
+    """Calcula binários conciliando o gesto, apoio, pega e limites articulares."""
     def __init__(self, m, d, ids):
         self.m = m
         self.ids = ids
@@ -34,12 +35,14 @@ class ControleCorpo:
         self.last = np.zeros(m.nu)
 
     def jac(self, d, point, body):
+        """Jacobiano de posição/orientação: relaciona velocidades articulares e do ponto."""
         jp = np.zeros((3, self.m.nv))
         jr = jp.copy()
         mujoco.mj_jac(self.m, d, jp, jr, point, body)
         return np.vstack([jp, jr])[:, : self.n]
 
     def drift(self, key, J, d, dt):
+        """Estima a parcela de aceleração causada pela variação do Jacobiano."""
         out = (
             np.zeros(J.shape[0])
             if key not in self.previous
@@ -49,6 +52,11 @@ class ControleCorpo:
         return np.clip(out, -180, 180)
 
     def solve(self, d, phase, point, body, acc, rotacc, postgoals, finish):
+        """Resolve a dinâmica inversa limitada e devolve apenas comandos dos motores.
+
+        As forças de apoio são variáveis do problema de otimização. Não são
+        aplicadas como forças externas: MuJoCo calcula os contactos efetivos.
+        """
         m = self.m
         n = self.n
         nx = self.nx
