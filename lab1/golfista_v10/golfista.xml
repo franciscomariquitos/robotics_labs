@@ -1,14 +1,23 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mujoco model="golfista_humano">
+  <!-- ângulos em graus e range com limites  -->
   <compiler angle="degree" autolimits="true" />
+  <!-- 2000 steps/seg. ; grav. ; integrador temporal implícito rápido : 100 max iterações do solver de restrições/contactos 
+       1e-10 de critério de tolerância usado pelo solver iterativo ; modelo de cone de atrito elíptico-->
   <option timestep=".0005" gravity="0 0 -9.81" integrator="implicitfast" iterations="100" tolerance="1e-10" cone="elliptic" />
+  <!-- informações de escala e centro da cena -->
   <statistic center="0.15 0 0.9" extent="2.4" />
   <visual>
+    <!--resolução por defeito do framebuffer de renderização -->
     <global offwidth="1280" offheight="960" />
+    <!-- iluminação ambiente, difusa e especular da cena -->
     <headlight ambient=".35 .35 .35" diffuse=".6 .6 .6" specular=".1 .1 .1" />
   </visual>
   <default>
+    <!-- amortecimento passivo da articulação ; inércia adicional refletida na articulação -->
     <joint damping="1" armature=".015" />
+    <!--geometrias não participam na geração automática de contactos por máscaras ; 
+        cor por defeito, com componentes vermelha, verde, azul e opacidade-->
     <geom contype="0" conaffinity="0" rgba=".83 .64 .49 1" />
   </default>
   <worldbody>

@@ -54,7 +54,7 @@ class ControleCorpo:
         nx = self.nx
         dt = 0.002 if self.lasttime is None else max(d.time - self.lasttime, 1e-5)
         self.lasttime = d.time
-        mujoco.mj_fullM(m, self.M, d.qM)
+        mujoco.mj_fullM(m, d, self.M)
         M = self.M[:n, :n]
         bias = d.qfrc_bias[:n] - d.qfrc_passive[:n]
         Jfeet = []

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
-<mujoco model="golfista_dinamico">
-  <compiler angle="degree" autolimits="true" />
-  <option timestep=".0005" gravity="0 0 -9.81" integrator="implicitfast" iterations="100" tolerance="1e-10" cone="elliptic" />
+<mujoco model="golfista_dinamico">  
+  <compiler angle="degree" autolimits="true" /> 
+  <option timestep=".0005" gravity="0 0 -9.81" integrator="implicitfast" iterations="100" tolerance="1e-10" cone="elliptic" />  
   <statistic center="0.15 0 0.9" extent="2.4" />
   <visual>
     <global offwidth="1280" offheight="960" />
