@@ -1,5 +1,7 @@
 # Golf Swing - Simulação física do swing de um jogador de golf em MuJoCo
 
+![Animação do swing de golfe](outputs/animacoes/swing.gif)
+
 Desenvolvido em WSL Ubuntu 22.04, utilizando Python 3.10.  
 As dependências encontram-se identificadas no ficheiro `requirements.txt`.
 
