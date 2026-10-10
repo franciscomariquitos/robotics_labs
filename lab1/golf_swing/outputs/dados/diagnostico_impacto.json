@@ -1,0 +1,9 @@
+{
+  "metodo": "Compara o choque normal com os motores mantidos no comando pré-contacto.\n\nÉ uma bifurcação curta de diagnóstico (30 ms), iniciada no mesmo estado.\nNão modifica o controlador nem o resultado do swing principal.\n",
+  "impacto_s": 2.5660000000000243,
+  "velocidade_antes_m_s": 6.824682598241249,
+  "minima_normal_primeiros_4ms_m_s": 5.191580331972818,
+  "minima_comando_constante_primeiros_4ms_m_s": 5.1805328247065745,
+  "diferenca_max_velocidade_primeiros_4ms_m_s": 0.02371827884240041,
+  "interpretacao": "A perda no choque persiste com o comando dos motores congelado. A diferença entre as curvas mede o efeito da atualização do comando neste intervalo, incluindo a resposta às restrições."
+}

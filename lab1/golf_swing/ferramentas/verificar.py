@@ -1,0 +1,409 @@
+"""Mede a dinâmica real; não escreve posições nem velocidades da simulação."""
+
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import os
+
+os.environ["OPENBLAS_NUM_THREADS"] = os.environ.get("GOLF_BLAS_THREADS", "1")
+import argparse, importlib.util, json, time
+from pathlib import Path
+import numpy as np
+import mujoco
+from protecao_corpo import pares_corpo
+from caminhos import ficheiro_dados
+from telemetria import Telemetria, COLUNAS, avaliar_impacto
+
+P = Path(__file__).resolve().parents[1]
+
+
+def verificar(
+    arquivo="simular.py",
+    segundos=15.0,
+    visual=False,
+    desvio=0.0,
+    prefixo="verificacao",
+):
+    spec = importlib.util.spec_from_file_location("swing", P / arquivo)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    s = mod.Simulacao(visual=visual, bola_dx=desvio)
+    m, d = s.m, s.d
+    floor = m.geom("chao").id
+    head = m.geom("cabeca").id
+    left = m.geom("sola_esq").id
+    right = {m.geom("sola_dir").id, m.geom("sola_dir_traseira").id}
+    rows = []
+    metrics = []
+    cinematica = []
+    telemetria = Telemetria(s)
+    fases = ["ESTABILIZAR", "SUBIR", "DESCER", "ACOMPANHAR", "FINALIZAR", "CONCLUIDO"]
+    contacto_fisico_s = None
+    minsole = 10.0
+    minhead = 10.0
+    external_forces = False
+    limit_violation = 0.0
+    shaft = m.geom("haste_taco").id
+    clubgeoms = {s.clubgeom, shaft, m.geom("punho_taco").id}
+    # MuJoCo pode trocar a ordem dos geoms ao compilar. Procurar nos dois
+    # lados evita ignorar silenciosamente os contactos cabeça–membros.
+    headpairs = list(
+        {
+            (
+                int(m.pair_geom2[k])
+                if int(m.pair_geom1[k]) == head
+                else int(m.pair_geom1[k])
+            )
+            for k in range(m.npair)
+            if head in (int(m.pair_geom1[k]), int(m.pair_geom2[k]))
+        }
+        | clubgeoms
+    )
+    bodypairs = pares_corpo(m)
+    bodysets = {frozenset(pair) for pair in bodypairs}
+    bodyminimum = {pair: float("inf") for pair in bodypairs}
+    bodytouch = 0
+    anatomy = []
+    bracos = []
+    elbow_top = None
+    minroot = 10.0
+    maxweld = 0.0
+    hits = 0
+    ground = 0
+    headtouch = 0
+    impulse = 0.0
+    maxball = 0.0
+    ball_at_peak = np.zeros(3)
+    maxcontrol = 0.0
+    force = np.zeros(6)
+    impact_velocity = None
+    J = np.zeros((3, m.nv))
+    start = time.perf_counter()
+    previous = ""
+    count = int(round(segundos / m.opt.timestep))
+    warn0 = sum(w.number for w in d.warning)
+    for i in range(count):
+        # Medições e controlador usam o mesmo estado, antes da integração.
+        mujoco.mj_step1(m, d)
+        mujoco.mj_jac(m, d, J, None, d.geom("cabeca_taco").xpos, s.club)
+        tipvelocity = J @ d.qvel
+        # Alta resolução durante o gesto; 100 Hz no repouso prolongado.
+        # Os tempos explícitos permitem integrar mesmo com intervalo variável.
+        telemetria.antes(tipvelocity, fases.index(s.fase), d.time < 8 or i % 20 == 0)
+        # Medir ANTES de integrar evita confundir a perda de velocidade
+        # causada pelo choque com uma travagem anterior ao impacto.
+        cinematica.append(
+            [
+                d.time,
+                float(np.linalg.norm(tipvelocity)),
+                float(
+                    np.linalg.norm(
+                        d.geom("cabeca_taco").xpos - d.geom("tronco_geom").xpos
+                    )
+                ),
+                float(d.geom("cabeca_taco").xpos[2]),
+                fases.index(s.fase),
+            ]
+        )
+        s.passo(estado_preparado=True)
+        if s.fase == "SUBIR":
+            relative = d.body("tronco").xmat.reshape(3, 3).T @ (
+                d.body("cotovelo_body_dir").xpos - d.body("braco_dir").xpos
+            )
+            elbow_top = {
+                "flexao_graus": float(np.rad2deg(d.joint("cotovelo_dir").qpos[0])),
+                "altura_relativa_ombro_m": float(relative[2]),
+                "altura_abaixo_pega_m": float(
+                    d.body("taco").xpos[2] - d.body("cotovelo_body_dir").xpos[2]
+                ),
+                "afastamento_lateral_m": float(-relative[1]),
+                "abducao_graus": float(
+                    np.rad2deg(np.arcsin(np.clip(-relative[1] / 0.35, -1, 1)))
+                ),
+            }
+        external_forces |= bool(np.any(d.qfrc_applied) or np.any(d.xfrc_applied))
+        q = d.qpos[s.qi]
+        ranges = m.jnt_range[s.ids]
+        limit_violation = max(
+            limit_violation,
+            float(np.max(ranges[:, 0] - q)),
+            float(np.max(q - ranges[:, 1])),
+        )
+        minroot = min(minroot, float(d.qpos[2]))
+        ball_speed = float(np.linalg.norm(d.qvel[s.ballv : s.ballv + 3]))
+        if ball_speed > maxball:
+            maxball = ball_speed
+            ball_at_peak = d.qvel[s.ballv : s.ballv + 3].copy()
+        g = d.geom("cabeca_taco")
+        sole = g.xpos[2] - abs(g.xmat.reshape(3, 3)[2]) @ m.geom_size[s.clubgeom]
+        minsole = min(minsole, float(sole))
+        totalL = 0.0
+        totalR = 0.0
+        strike = 0.0
+        forca_bola = np.zeros(3)
+        forca_chao_bola = np.zeros(3)
+        penetracao = 0.0
+        for k, c in enumerate(d.contact):
+            pair = {int(c.geom1), int(c.geom2)}
+            if pair == {s.clubgeom, s.ballgeom}:
+                hits += 1
+                mujoco.mj_contactForce(m, d, k, force)
+                strike += float(force[0])
+                mundial = c.frame.reshape(3, 3).T @ force[:3]
+                forca_bola += mundial if c.geom2 == s.ballgeom else -mundial
+                penetracao = max(penetracao, -float(c.dist))
+                impulse += float(force[0]) * m.opt.timestep
+                if impact_velocity is None:
+                    impact_velocity = tipvelocity.tolist()
+                    contacto_fisico_s = d.time - m.opt.timestep
+            if floor in pair and bool(pair.intersection(clubgeoms)):
+                ground += 1
+            if head in pair:
+                headtouch += 1
+            if frozenset(pair) in bodysets:
+                bodytouch += 1
+            if floor in pair:
+                mujoco.mj_contactForce(m, d, k, force)
+                if s.ballgeom in pair:
+                    mundial = c.frame.reshape(3, 3).T @ force[:3]
+                    forca_chao_bola += mundial if c.geom2 == s.ballgeom else -mundial
+                if left in pair:
+                    totalL += force[0]
+                if right.intersection(pair):
+                    totalR += force[0]
+        telemetria.depois(strike, forca_bola, forca_chao_bola, totalL, totalR, penetracao)
+        eq = np.asarray(d.efc_type) == 0
+        if np.any(eq):
+            maxweld = max(maxweld, float(np.linalg.norm(d.efc_pos[eq][:3])))
+        maxcontrol = max(
+            maxcontrol,
+            float(
+                np.max(
+                    abs(d.ctrl)
+                    / np.maximum(
+                        abs(m.actuator_ctrlrange[:, 0]), abs(m.actuator_ctrlrange[:, 1])
+                    )
+                )
+            ),
+        )
+        # Verificação geométrica a 250 Hz e contagem de contactos a 2000 Hz.
+        # Inclui braço, cotovelo, antebraço e mão, em ambos os lados.
+        if i % 8 == 0:
+            for gid in headpairs:
+                minhead = min(
+                    minhead, float(mujoco.mj_geomDistance(m, d, head, gid, 0.5, None))
+                )
+            distances = []
+            for pair in bodypairs:
+                dist = float(mujoco.mj_geomDistance(m, d, *pair, 0.5, None))
+                bodyminimum[pair] = min(bodyminimum[pair], dist)
+                distances.append(dist)
+            anatomy.append([d.time, *distances])
+        if i % 20 == 0:
+            rows.append(np.r_[d.time, d.qpos, d.qvel, d.ctrl])
+            bracos.append([
+                d.time, fases.index(s.fase),
+                float(np.rad2deg(d.joint("cotovelo_esq").qpos[0])),
+                float(np.rad2deg(d.joint("cotovelo_dir").qpos[0])),
+            ])
+            yaws = [
+                np.rad2deg(np.arctan2(d.body(n).xmat[3], d.body(n).xmat[0]))
+                for n in ["pelvis", "tronco", "pe_esq", "pe_dir"]
+            ]
+            metrics.append(
+                [
+                    d.time,
+                    *g.xpos,
+                    *tipvelocity,
+                    sole,
+                    totalL,
+                    totalR,
+                    *yaws,
+                    *d.qpos[:3],
+                    float(np.linalg.norm(d.qvel[:3])),
+                    float(np.linalg.norm(d.qvel[s.vi])),
+                    *d.qvel[s.ballv : s.ballv + 3],
+                ]
+            )
+        if s.fase != previous:
+            print("fase", s.fase, "t", round(d.time, 3), flush=True)
+            previous = s.fase
+        if not np.isfinite(d.qpos).all() or minroot < 0.55:
+            break
+    a = np.array(metrics)
+    tail = a[a[:, 0] > d.time - 2]
+    result = {
+        "mujoco": mujoco.__version__,
+        "segundos_simulados": float(d.time),
+        "segundos_calculo": time.perf_counter() - start,
+        "visual": visual,
+        "desvio_bola_m": desvio,
+        "fase": s.fase,
+        "eventos": s.eventos,
+        "impacto_s": s.impacto,
+        "primeiro_contacto_fisico_s": contacto_fisico_s,
+        "velocidade_bola_max_m_s": maxball,
+        "velocidade_bola_no_pico_xyz_m_s": ball_at_peak.tolist(),
+        "desvio_direcao_bola_graus": float(
+            np.rad2deg(np.arctan2(ball_at_peak[0], ball_at_peak[1]))
+        ),
+        "velocidade_taco_contacto_m_s": impact_velocity,
+        "contactos_taco_bola": hits,
+        "impulso_normal_bola_Ns": impulse,
+        "contactos_taco_chao": ground,
+        "folga_taco_chao_min_m": minsole,
+        "contactos_cabeca": headtouch,
+        "erro_pega_max_m": maxweld,
+        "altura_bacia_min_m": minroot,
+        "fracao_limite_motor_max": maxcontrol,
+        "avisos_mujoco": int(sum(w.number for w in d.warning) - warn0),
+        "falhas_qp": s.ctrl.failures,
+        "velocidade_base_final_m_s": float(np.linalg.norm(d.qvel[:3])),
+        "velocidade_base_max_ultimos_2s": float(tail[:, 17].max()),
+        "yaw_final_graus": dict(
+            zip(["bacia", "tronco", "pe_esq", "pe_dir"], map(float, a[-1, 10:14]))
+        ),
+        "forca_media_ultimos_2s_N": {
+            "esquerda": float(tail[:, 8].mean()),
+            "direita": float(tail[:, 9].mean()),
+        },
+        "posicao_bola_final_m": d.qpos[s.ballq : s.ballq + 3].tolist(),
+    }
+    result["folga_cabeca_min_m"] = minhead
+    result["contactos_bracos_corpo"] = bodytouch
+    result["folga_bracos_corpo_min_m"] = min(bodyminimum.values())
+    result["folgas_corpo_por_par_m"] = {
+        m.geom(a).name + "/" + m.geom(b).name: dist
+        for (a, b), dist in bodyminimum.items()
+    }
+    result["cotovelo_direito_topo"] = elbow_top
+    a_bracos = np.array(bracos)
+    descida = a_bracos[a_bracos[:, 1] == fases.index("DESCER")]
+    result["flexao_esquerda_25_descida_graus"] = None
+    result["tempo_ate_flexao_esquerda_60_graus_s"] = None
+    if len(descida):
+        t_quarto = descida[0, 0] + 0.25 * (descida[-1, 0] - descida[0, 0])
+        result["flexao_esquerda_25_descida_graus"] = float(
+            descida[np.argmin(abs(descida[:, 0] - t_quarto)), 2]
+        )
+        dobrado = descida[descida[:, 2] >= 60]
+        if len(dobrado):
+            result["tempo_ate_flexao_esquerda_60_graus_s"] = float(
+                dobrado[0, 0] - descida[0, 0]
+            )
+    result["cotovelos_corrigidos"] = bool(
+        elbow_top is not None
+        and elbow_top["flexao_graus"] > 95
+        and elbow_top["altura_relativa_ombro_m"] < -0.06
+        and elbow_top["altura_abaixo_pega_m"] > 0.06
+        and result["flexao_esquerda_25_descida_graus"] is not None
+        and result["flexao_esquerda_25_descida_graus"] > 55
+    )
+    result["intervalo_medicao_folgas_s"] = 8 * m.opt.timestep
+    result["forcas_externas_aplicadas"] = external_forces
+    result["excesso_limite_articular_graus"] = float(
+        np.rad2deg(max(0.0, limit_violation))
+    )
+    result["apoio_esquerdo_percentagem"] = (
+        100
+        * result["forca_media_ultimos_2s_N"]["esquerda"]
+        / max(1e-6, sum(result["forca_media_ultimos_2s_N"].values()))
+    )
+    result["altura_calcanhar_direito_m"] = float(
+        (
+            d.body("pe_dir").xpos
+            + d.body("pe_dir").xmat.reshape(3, 3) @ np.array([-0.095, 0, -0.09])
+        )[2]
+    )
+    result["altura_pega_relativa_cabeca_m"] = float(
+        d.body("taco").xpos[2] - d.geom("cabeca").xpos[2]
+    )
+    result["articulacoes_finais_graus"] = {
+        name: float(np.rad2deg(d.joint(name).qpos[0]))
+        for name in [
+            "joelho_esq",
+            "joelho_dir",
+            "cotovelo_esq",
+            "cotovelo_dir",
+            "dedos_dir_pitch",
+        ]
+    }
+    from metricas_swing import avaliar_swing
+
+    result.update(avaliar_swing(np.array(cinematica), contacto_fisico_s, s.raio_saida))
+    result.update(avaliar_impacto(cinematica, telemetria.rows, contacto_fisico_s, m.opt.timestep))
+    result["aprovado"] = bool(
+        result["cotovelos_corrigidos"]
+        and result["descida_progressiva"]
+        and result["raio_saida_estavel"]
+        and not external_forces
+        and limit_violation < np.deg2rad(2)
+        and minhead > 0.005
+        and s.fase == "CONCLUIDO"
+        and d.time >= 12
+        and hits > 0
+        and maxball > 6.0
+        and abs(result["desvio_direcao_bola_graus"]) < 15
+        and ground == 0
+        and headtouch == 0
+        and bodytouch == 0
+        and min(bodyminimum.values()) > 0.005
+        and minroot > 0.75
+        and result["altura_pega_relativa_cabeca_m"] > -0.12
+        and result["altura_calcanhar_direito_m"] > 0.03
+        and result["velocidade_base_max_ultimos_2s"] < 0.06
+        and maxweld < 0.015
+        and not result["avisos_mujoco"]
+        and not result["falhas_qp"]
+    )
+    np.savez_compressed(
+        ficheiro_dados(prefixo + ".npz"),
+        telemetria=np.asarray(telemetria.rows),
+        colunas_telemetria=np.array(COLUNAS),
+        nomes_articulacoes=np.array([m.joint(int(j)).name for j in s.ids]),
+        indices_qpos=s.qi,
+        indices_qvel=s.vi,
+        limites_motores=m.actuator_ctrlrange.copy(),
+        amostras=np.array(rows),
+        bracos=a_bracos,
+        colunas_bracos=np.array([
+            "tempo_s", "fase", "flexao_esquerda_graus", "flexao_direita_graus"
+        ]),
+        metricas=a,
+        cinematica=np.array(cinematica),
+        colunas_cinematica=np.array(
+            [
+                "tempo_s",
+                "velocidade_taco_m_s",
+                "distancia_peito_m",
+                "altura_taco_m",
+                "fase",
+            ]
+        ),
+        fases_cinematica=np.array(fases),
+        anatomia=np.array(anatomy),
+        pares_anatomia=np.array(
+            [m.geom(a).name + "/" + m.geom(b).name for a, b in bodypairs]
+        ),
+        nq=m.nq,
+        nv=m.nv,
+        nu=m.nu,
+    )
+    ficheiro_dados(prefixo + ".json").write_text(
+        json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return result
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("--arquivo", default="simular.py")
+    p.add_argument("--segundos", type=float, default=15.0)
+    p.add_argument("--visual", action="store_true")
+    p.add_argument("--desvio", type=float, default=0.0)
+    p.add_argument("--saida", default="verificacao")
+    a = p.parse_args()
+    resultado = verificar(a.arquivo, a.segundos, a.visual, a.desvio, a.saida)
+    raise SystemExit(0 if resultado["aprovado"] else 1)

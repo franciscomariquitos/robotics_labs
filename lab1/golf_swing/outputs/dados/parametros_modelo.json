@@ -1,0 +1,241 @@
+{
+  "mujoco": "3.3.7",
+  "nq": 47,
+  "nv": 45,
+  "motores": 33,
+  "massa_jogador_taco_kg": 73.15,
+  "massa_bola_kg": 0.0459,
+  "massa_taco_kg": 0.35000000000000003,
+  "raio_bola_m": 0.02135,
+  "timestep_s": 0.0005,
+  "periodo_controlador_s": 0.004,
+  "contactos_geometrias": [
+    {
+      "nome": "chao",
+      "friction": "0.9 0.01 0.001",
+      "condim": 6
+    },
+    {
+      "nome": "sola_esq",
+      "friction": "0.9 0.01 0.001",
+      "condim": 6
+    },
+    {
+      "nome": "sola_dir",
+      "friction": "1.15 0.012 0.001",
+      "condim": 6
+    },
+    {
+      "nome": "sola_dir_traseira",
+      "friction": "1.05 0.012 0.001",
+      "condim": 6
+    },
+    {
+      "nome": "bola_geom",
+      "friction": "0.35 0.001 0.0002",
+      "condim": 6
+    }
+  ],
+  "pares": [
+    {
+      "geom1": "pelvis_geom",
+      "geom2": "protecao_braco_esq",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "pelvis_geom",
+      "geom2": "segmento_cotovelo_body_esq",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "pelvis_geom",
+      "geom2": "segmento_antebraco_esq",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "pelvis_geom",
+      "geom2": "luva_esq",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "pelvis_geom",
+      "geom2": "protecao_braco_dir",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "pelvis_geom",
+      "geom2": "segmento_cotovelo_body_dir",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "pelvis_geom",
+      "geom2": "segmento_antebraco_dir",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "pelvis_geom",
+      "geom2": "luva_dir",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "tronco_geom",
+      "geom2": "protecao_braco_esq",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "tronco_geom",
+      "geom2": "segmento_cotovelo_body_esq",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "tronco_geom",
+      "geom2": "segmento_antebraco_esq",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "tronco_geom",
+      "geom2": "luva_esq",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "tronco_geom",
+      "geom2": "protecao_braco_dir",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "tronco_geom",
+      "geom2": "segmento_cotovelo_body_dir",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "tronco_geom",
+      "geom2": "segmento_antebraco_dir",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "tronco_geom",
+      "geom2": "luva_dir",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "segmento_braco_esq",
+      "geom2": "cabeca",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "segmento_cotovelo_body_esq",
+      "geom2": "cabeca",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "segmento_antebraco_esq",
+      "geom2": "cabeca",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "luva_esq",
+      "geom2": "cabeca",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "cabeca_taco",
+      "geom2": "bola_geom",
+      "condim": 3,
+      "solref": "-1000000 -200",
+      "solimp": "0.95 0.99 0.001 0.5 2",
+      "friction": "0.25 0.25 0.001 0.0001 0.0001"
+    },
+    {
+      "geom1": "segmento_braco_dir",
+      "geom2": "cabeca",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "segmento_cotovelo_body_dir",
+      "geom2": "cabeca",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "segmento_antebraco_dir",
+      "geom2": "cabeca",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    },
+    {
+      "geom1": "luva_dir",
+      "geom2": "cabeca",
+      "condim": 3,
+      "solref": "0.01 1",
+      "solimp": "0.9 0.95 0.001 0.5 2",
+      "friction": "1 1 0.005 0.0001 0.0001"
+    }
+  ]
+}
