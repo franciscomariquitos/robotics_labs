@@ -5,6 +5,7 @@ As dependências encontram-se identificadas no ficheiro `requirements.txt`.
 
 ## Arquitetura
 
+```mermaid
 flowchart TB
 
     subgraph MODELO["1. MODELO E RECURSOS"]
@@ -94,7 +95,7 @@ flowchart TB
     class MJ fisica
     class VERIFY,TELE,MET,PERT,DIAG,INTEG,CAL teste
     class DATA,GRAPH,RENDER,PNG,ANIM dados
-
+```
 
 ## Conteúdo
 
@@ -106,7 +107,7 @@ flowchart TB
 - `outputs/animacoes/` — GIF e imagens sequenciais.
 
 
-##Funcionamento
+## Funcionamento
 
 Todos os comandos devem ser executados dentro da pasta principal.
 
@@ -175,7 +176,8 @@ Permite verificar a estabilidade do movimento, a resposta do controlador e poss�
 **Analisar o impacto entre o taco e a bola:**
 
 ```bash
-python3 ferramentas/diagnosticar_impacto.py```
+python3 ferramentas/diagnosticar_impacto.py
+```
 
 Analisa o contacto físico entre o taco e a bola, incluindo velocidade, força de contacto, duração do impacto e transferência de energia.
 Os resultados são guardados em ficheiros JSON e CSV.
