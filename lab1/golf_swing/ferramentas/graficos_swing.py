@@ -9,6 +9,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from dados import DADOS,GRAFICOS,preparar_outputs
 
+
 BLUE='#126782';ORANGE='#de7b35';GREEN='#427b55';RED='#b33f45';GRAY='#73818a'
 COLORS=['#d8dfe2','#f1deb9','#c5e0ee','#cbe3d1','#ddd0e8','#e6e8e9']
 LABELS=['Preparação','Subida inicial','Descida','Saída / subida','Finalização','Repouso']
@@ -16,6 +17,7 @@ NAMES=['validacao_cotovelos','validacao_rapida','validacao_desvio_positivo','val
 LABELRUN=['Normal','Rápido','Bola +5 mm','Bola −5 mm']
 
 
+# Cada ensaio tem um resumo JSON e séries temporais guardadas em NPZ
 def ler(nome):
     return json.loads((DADOS/(nome+'.json')).read_text(encoding='utf-8')),np.load(DADOS/(nome+'.npz'))
 
@@ -29,11 +31,13 @@ def guardar(fig,nome,titulo,nota=''):
     plt.close(fig)
     print(nome,flush=True)
 
+
 def decorar(ax,xlabel,ylabel,title=''):
     ax.set(xlabel=xlabel,ylabel=ylabel,title=title)
     ax.grid(alpha=.2,linewidth=.7)
 
 
+# Identificar no gráfico as fases registadas e o instante do contacto.
 def fases(ax,r,fim=6.5):
     ev=[dict(fase='ESTABILIZAR',instante_s=0)]+r['eventos']
     ordem=['ESTABILIZAR','SUBIR','DESCER','ACOMPANHAR','FINALIZAR','CONCLUIDO']
@@ -52,6 +56,7 @@ def csv_dados(r,z):
     np.savetxt(DADOS/'serie_temporal_normal.csv',a[take],delimiter=',',header=','.join(cols),comments='')
     mask=abs(a[:,0]-r['impacto_s'])<=.025
     np.savetxt(DADOS/'impacto_normal_2000Hz.csv',a[mask],delimiter=',',header=','.join(cols),comments='')
+    # Extrair as posições articulares em graus e os binários dos motores para CSV.
     q=z['amostras'];nq=int(z['nq']);nv=int(z['nv']);names=z['nomes_articulacoes']
     angles=np.rad2deg(q[:,1+z['indices_qpos']])
     torques=q[:,1+nq+nv:]
@@ -64,9 +69,11 @@ def main():
     plt.rcParams.update({'font.family':'DejaVu Sans','font.size':10,'axes.spines.top':False,
                          'axes.spines.right':False,'axes.titleweight':'bold','axes.titlepad':12,
                          'savefig.pad_inches':.2})
+    # Usar o ensaio normal como referência; os restantes servem para comparação.
     records=[ler(n) for n in NAMES];r,z=records[0];a=z['telemetria'];c=z['cinematica'];b=z['bracos'];m=z['metricas']
     ti=r['impacto_s'];fim=6.5
     csv_dados(r,z)
+    # Figura 01: rapidez medida do taco e da bola e evolução durante a descida.
     fig,axes=plt.subplots(2,1,figsize=(11,8.2),layout='constrained')
     ax=axes[0];fases(ax,r,fim);mask=a[:,0]<=fim
     ax.plot(a[mask,0],a[mask,2],color=BLUE,label='Cabeça do taco',lw=1.8)
@@ -75,6 +82,7 @@ def main():
     for e in r['eventos'][:4]:
         ax.text(e['instante_s']+.015,.97,e['fase'].capitalize(),transform=ax.get_xaxis_transform(),va='top',fontsize=8)
     ax=axes[1]
+    # Alinhar o tempo de ambos os ensaios pelo respetivo primeiro contacto.
     for (rr,zz),label,col in zip(records[:2],LABELRUN[:2],[BLUE,ORANGE]):
         cc=zz['cinematica'];mask=(cc[:,4]==2)&(cc[:,0]<=rr['impacto_s']+1e-9)
         ax.plot(cc[mask,0]-rr['impacto_s'],cc[mask,1],color=col,label=label,lw=1.6)
@@ -83,25 +91,32 @@ def main():
     guardar(fig,'01_velocidade_tempo','Velocidade ao longo do tempo',
             'Dados físicos; a queda de velocidade no choque é visível. As cores de fundo indicam as fases do ensaio normal.')
 
+
+    # Figura 02: ampliar o choque numa janela de -10 a +22 ms, sem suavização.
     fig,axes=plt.subplots(2,2,figsize=(12,8.2),layout='constrained');ms=1000*(a[:,0]-ti);mask=(ms>=-10)&(ms<=22)
     ax=axes[0,0];ax.plot(ms[mask],a[mask,2],label='Taco',color=BLUE);ax.plot(ms[mask],a[mask,3],label='Bola',color=ORANGE)
+    # Sobrepor a medição do ensaio de diagnóstico com comando pré-contacto mantido.
     diag=np.loadtxt(DADOS/'diagnostico_impacto.csv',delimiter=',',skiprows=1)
     ax.plot(diag[:,1]*1000,diag[:,3],color=GRAY,ls='--',label='Comando pré-contacto mantido',lw=1.3)
     ax.set_xlim(-10,22);ax.legend(frameon=False,fontsize=8)
     decorar(ax,'Tempo relativamente ao contacto (ms)','Velocidade (m/s)',f"Perda no choque: {r['analise_impacto']['perda_no_contacto_percentagem']:.1f}%")
+    # Comparar a força normal taco–bola com a componente vertical chão–bola.
     ax=axes[0,1];ax.plot(ms[mask],a[mask,17],color=RED,label='Taco–bola: normal')
     ax.plot(ms[mask],a[mask,23],color=GRAY,label='Chão–bola: vertical',ls='--');ax.legend(frameon=False,fontsize=8)
     decorar(ax,'Tempo relativamente ao contacto (ms)','Força (N)','Pulso de contacto medido')
     ax=axes[1,0];ax.plot(ms[mask],a[mask,10],color=ORANGE,label='Translação');ax.plot(ms[mask],a[mask,11],color=BLUE,label='Rotação')
     ax.legend(frameon=False);decorar(ax,'Tempo relativamente ao contacto (ms)','Energia cinética da bola (J)','Energia transferida à bola')
+    # Interpenetração numérica dos geoms, não deformação elástica real da bola.
     ax=axes[1,1];ax.plot(ms[mask],1000*a[mask,31],color=RED)
     decorar(ax,'Tempo relativamente ao contacto (ms)','Interpenetração geométrica (mm)','Contacto macio: limitação do modelo')
     for ax in axes.flat:ax.axvline(0,color=GRAY,ls=':',lw=1)
     guardar(fig,'02_impacto','O que acontece nos milissegundos do choque',
             'A curva tracejada repete 30 ms com os motores no comando anterior ao impacto. A deformação real da bola não é modelada.')
 
+
     fig,axes=plt.subplots(2,1,figsize=(11,8.2),layout='constrained')
     for ax in axes:fases(ax,r,fim)
+    # Figura 03: verificar a coordenação das flexões e das rotações corporais.
     axes[0].plot(b[:,0],b[:,2],color=BLUE,label='Cotovelo esquerdo');axes[0].plot(b[:,0],b[:,3],color=ORANGE,label='Cotovelo direito')
     decorar(axes[0],'Tempo (s)','Flexão (°)','Os cotovelos dobram em momentos diferentes');axes[0].legend(frameon=False)
     for j,(label,col) in enumerate([('Bacia',BLUE),('Tronco',ORANGE),('Pé esquerdo',GRAY),('Pé direito',GREEN)]):
@@ -110,11 +125,14 @@ def main():
     guardar(fig,'03_cotovelos_rotacoes','Coordenação dos braços e do corpo',
             'Flexões articulares em graus; rotações dos corpos medidas no referencial global. Registo a 100 Hz.')
 
+
     fig,axes=plt.subplots(3,1,figsize=(11,9),layout='constrained')
     for ax in axes:fases(ax,r,fim)
     mask=a[:,0]<=fim
+    # Figura 04: reações normais dos pés e evolução do equilíbrio do golfista.
     axes[0].plot(a[mask,0],a[mask,24],color=BLUE,label='Pé esquerdo',lw=1)
     axes[0].plot(a[mask,0],a[mask,25],color=ORANGE,label='Pé direito',lw=1)
+    # Peso de referência: massa fixa de 73,15 kg multiplicada por g = 9,81 m/s².
     axes[0].axhline(73.15*9.81,color=GRAY,ls=':',label='Peso jogador + taco')
     decorar(axes[0],'Tempo (s)','Reação normal (N)','Distribuição do apoio no chão');axes[0].legend(frameon=False,ncol=3)
     axes[1].plot(a[mask,0],a[mask,16],color=GREEN,label='Centro de massa')
@@ -126,17 +144,22 @@ def main():
     guardar(fig,'04_equilibrio','Equilíbrio e transferência do apoio',
             'As reações resultam dos contactos MuJoCo. O limiar de repouso só é exigido no fim do ensaio, não durante o swing.')
 
+
     fig=plt.figure(figsize=(12,12),layout='constrained');gs=fig.add_gridspec(3,1,height_ratios=[1.1,1.1,3.8])
     ax1=fig.add_subplot(gs[0]);ax2=fig.add_subplot(gs[1]);ax3=fig.add_subplot(gs[2]);mask=a[:,0]<=fim
     for ax in [ax1,ax2]:fases(ax,r,fim)
+    # Figura 05: potência mecânica, trabalho acumulado e utilização dos motores.
     ax1.plot(a[mask,0],a[mask,26],color=BLUE,label='Potência líquida')
     ax1.fill_between(a[mask,0],0,a[mask,27],color=ORANGE,alpha=.2,label='Soma das potências positivas')
     ax1.legend(frameon=False,fontsize=8,ncol=2);decorar(ax1,'Tempo (s)','Potência mecânica (W)')
+    # Integrar numericamente P = Σ(τ·q̇) para obter o trabalho dos motores em joules.
     dt=np.diff(a[:,0]);work=np.r_[0,np.cumsum(a[:-1,26]*dt)]
     ax2.plot(a[mask,0],work[mask],color=ORANGE,label='Trabalho líquido dos motores')
+    # Comparar trabalho motor com a variação de energia mecânica do sistema.
     mechanical=a[:,12]+a[:,13];ax2.plot(a[mask,0],mechanical[mask]-mechanical[0],color=BLUE,label='Variação de energia mecânica')
     ax2.legend(frameon=False,fontsize=8,ncol=2);decorar(ax2,'Tempo (s)','Energia / trabalho (J)')
     samples=z['amostras'];q=samples[samples[:,0]<=fim];nq=int(z['nq']);nv=int(z['nv']);names=z['nomes_articulacoes']
+    # Normalizar cada binário pelo respetivo limite: 1 indica limite atingido.
     frac=abs(q[:,1+nq+nv:])/np.max(abs(z['limites_motores']),axis=1)
     im=ax3.imshow(frac.T,origin='upper',aspect='auto',interpolation='nearest',extent=[q[0,0],q[-1,0],len(names)-.5,-.5],vmin=0,vmax=1,cmap='YlOrRd')
     ax3.set_yticks(np.arange(len(names)),[str(n).replace('_',' ') for n in names],fontsize=8)
@@ -145,7 +168,9 @@ def main():
     guardar(fig,'05_motores_energia','Esforço dos motores e balanço energético',
             'Potência = Σ τ·q̇. Trabalho integrado com os tempos reais. Atrito, amortecimento e contactos impedem a conservação isolada da energia mecânica.')
 
+
     fig,axes=plt.subplots(1,3,figsize=(14,5.7),layout='constrained')
+    # Figura 06: reconstruir as fases a partir dos eventos para colorir o arco.
     times=m[:,0];phase=np.zeros(len(m),int)
     for j,e in enumerate(r['eventos'],1):phase[times>=e['instante_s']]=j
     for j in [1,2,3,4]:
@@ -155,6 +180,7 @@ def main():
     decorar(axes[0],'y global (m)','z global (m)','Arco do centro da cabeça do taco')
     for (rr,zz),label,col in zip(records[:2],LABELRUN[:2],[BLUE,ORANGE]):
         cc=zz['cinematica'];keep=cc[:,4]==3
+        # Representar em milímetros o erro do raio medido relativamente ao alvo.
         axes[1].plot(cc[keep,0]-rr['impacto_s'],1000*(cc[keep,2]-rr['raio_saida_alvo_m']),color=col,label=label)
     axes[1].axhline(15,color=GRAY,ls=':',label='Tolerância do teste');axes[1].legend(frameon=False,fontsize=8)
     decorar(axes[1],'Tempo após contacto (s)','Variação da distância ao peito (mm)','Conservação do raio na saída')
@@ -165,6 +191,8 @@ def main():
     guardar(fig,'06_trajetoria_raio','Geometria do gesto e saída da bola',
             'O raio constante aplica-se à fase ACOMPANHAR. O modelo não inclui aerodinâmica; a trajetória da bola não prevê a distância de um drive real.')
 
+
+    # Figura 08: comparar os quatro ensaios pelas métricas reais de validação.
     fig,axes=plt.subplots(2,2,figsize=(11,8),layout='constrained');x=np.arange(4)
     metrics=[('velocidade_taco_pre_impacto_m_s','Velocidade do taco antes do contacto','m/s',1),('velocidade_bola_max_m_s','Pico de velocidade da bola','m/s',1),('erro_raio_saida_max_m','Erro máximo do raio de saída','mm',1000),('perda','Perda de velocidade durante o choque','%',1)]
     for ax,(key,title,unit,scale) in zip(axes.flat,metrics):

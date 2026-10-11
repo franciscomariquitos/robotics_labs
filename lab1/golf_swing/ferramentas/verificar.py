@@ -1,11 +1,8 @@
 """Mede a dinâmica real; não escreve posições nem velocidades da simulação."""
-
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
 import os
-
 os.environ["OPENBLAS_NUM_THREADS"] = os.environ.get("GOLF_BLAS_THREADS", "1")
 import argparse, json, time, copy
 from simular import Simulacao
@@ -15,9 +12,10 @@ import mujoco
 from arco_taco import pares_corpo
 from dados import DADOS, ficheiro_dados, preparar_outputs
 from dados import Telemetria, COLUNAS, avaliar_impacto
-
 P = Path(__file__).resolve().parents[1]
 
+# Executa o swing e valida o resultado a partir das medições do MuJoCo.
+# O desvio desloca a bola em X; fator_velocidade altera a rapidez pretendida.
 
 def verificar(
     segundos=15.0,
@@ -34,6 +32,9 @@ def verificar(
     head = m.geom("cabeca").id
     left = m.geom("sola_esq").id
     right = {m.geom("sola_dir").id, m.geom("sola_dir_traseira").id}
+
+    # Guardar estados completos para reprodução e gráficos, além das
+    # medições específicas de cinemática, equilíbrio e contactos.
     rows = []
     metrics = []
     cinematica = []
@@ -46,6 +47,7 @@ def verificar(
     limit_violation = 0.0
     shaft = m.geom("haste_taco").id
     clubgeoms = {s.clubgeom, shaft, m.geom("punho_taco").id}
+
     # MuJoCo pode trocar a ordem dos geoms ao compilar. Procurar nos dois
     # lados evita ignorar silenciosamente os contactos cabeça–membros.
     headpairs = list(
@@ -83,14 +85,20 @@ def verificar(
     previous = ""
     count = int(round(segundos / m.opt.timestep))
     warn0 = sum(w.number for w in d.warning)
+
+    # Separar a preparação do estado (mj_step1) da integração posterior
+    # para medir a velocidade imediatamente antes de cada passo físico.
     for i in range(count):
+
         # Medições e controlador usam o mesmo estado, antes da integração.
         mujoco.mj_step1(m, d)
         mujoco.mj_jac(m, d, J, None, d.geom("cabeca_taco").xpos, s.club)
         tipvelocity = J @ d.qvel
+
         # Alta resolução durante o gesto; 100 Hz no repouso prolongado.
         # Os tempos explícitos permitem integrar mesmo com intervalo variável.
         telemetria.antes(tipvelocity, fases.index(s.fase), d.time < 8 or i % 20 == 0)
+
         # Medir ANTES de integrar evita confundir a perda de velocidade
         # causada pelo choque com uma travagem anterior ao impacto.
         cinematica.append(
@@ -107,6 +115,9 @@ def verificar(
             ]
         )
         s.passo(estado_preparado=True)
+
+        # Caracterizar a posição do cotovelo direito no referencial do tronco,
+        # sem a confundir com a orientação global do golfista.
         if s.fase == "SUBIR":
             relative = d.body("tronco").xmat.reshape(3, 3).T @ (
                 d.body("cotovelo_body_dir").xpos - d.body("braco_dir").xpos
@@ -122,9 +133,15 @@ def verificar(
                     np.rad2deg(np.arcsin(np.clip(-relative[1] / 0.35, -1, 1)))
                 ),
             }
+
+        # Confirmar que o ensaio nominal não recebeu forças externas impostas
+        # através de qfrc_applied ou xfrc_applied.
         external_forces |= bool(np.any(d.qfrc_applied) or np.any(d.xfrc_applied))
         q = d.qpos[s.qi]
         ranges = m.jnt_range[s.ids]
+
+        # Guardar o maior excesso relativamente aos limites definidos no XML,
+        # considerando ambos os extremos de cada articulação.
         limit_violation = max(
             limit_violation,
             float(np.max(ranges[:, 0] - q)),
@@ -135,6 +152,9 @@ def verificar(
         if ball_speed > maxball:
             maxball = ball_speed
             ball_at_peak = d.qvel[s.ballv : s.ballv + 3].copy()
+
+        # Estimar a menor altura da caixa do taco a partir da sua orientação
+        # e sem depender apenas da posição do seu centro.
         g = d.geom("cabeca_taco")
         sole = g.xpos[2] - abs(g.xmat.reshape(3, 3)[2]) @ m.geom_size[s.clubgeom]
         minsole = min(minsole, float(sole))
@@ -144,12 +164,18 @@ def verificar(
         forca_bola = np.zeros(3)
         forca_chao_bola = np.zeros(3)
         penetracao = 0.0
+
+        # Analisar os contactos resolvidos pelo MuJoCo: impacto taco–bola,
+        # apoio da bola e dos pés, e eventuais contactos indesejados.
         for k, c in enumerate(d.contact):
             pair = {int(c.geom1), int(c.geom2)}
             if pair == {s.clubgeom, s.ballgeom}:
                 hits += 1
                 mujoco.mj_contactForce(m, d, k, force)
                 strike += float(force[0])
+
+                # Converter a força do referencial local de contacto para o global;
+                # o sinal depende da posição da bola no par geom1/geom2.
                 mundial = c.frame.reshape(3, 3).T @ force[:3]
                 forca_bola += mundial if c.geom2 == s.ballgeom else -mundial
                 penetracao = max(penetracao, -float(c.dist))
@@ -163,6 +189,9 @@ def verificar(
                 headtouch += 1
             if frozenset(pair) in bodysets:
                 bodytouch += 1
+
+            # Somar as reações normais de apoio para quantificar a
+            # transferência de peso entre os pés.
             if floor in pair:
                 mujoco.mj_contactForce(m, d, k, force)
                 if s.ballgeom in pair:
@@ -173,9 +202,15 @@ def verificar(
                 if right.intersection(pair):
                     totalR += force[0]
         telemetria.depois(strike, forca_bola, forca_chao_bola, totalL, totalR, penetracao)
+
+        # Medir o erro geométrico das igualdades (pega bilateral),
+        # que devem manter as mãos ligadas ao taco.
         eq = np.asarray(d.efc_type) == 0
         if np.any(eq):
             maxweld = max(maxweld, float(np.linalg.norm(d.efc_pos[eq][:3])))
+
+        # Registar a maior fração do limite de comando utilizada
+        # por qualquer motor ao longo do ensaio.
         maxcontrol = max(
             maxcontrol,
             float(
@@ -187,6 +222,7 @@ def verificar(
                 )
             ),
         )
+
         # Verificação geométrica a 250 Hz e contagem de contactos a 2000 Hz.
         # Inclui braço, cotovelo, antebraço e mão, em ambos os lados.
         if i % 8 == 0:
@@ -200,6 +236,9 @@ def verificar(
                 bodyminimum[pair] = min(bodyminimum[pair], dist)
                 distances.append(dist)
             anatomy.append([d.time, *distances])
+
+        # Amostragem reduzida dos estados e ângulos articulares,
+        # sem alterar a integração física feita a cada passo.
         if i % 20 == 0:
             rows.append(np.r_[d.time, d.qpos, d.qvel, d.ctrl])
             bracos.append([
@@ -231,6 +270,9 @@ def verificar(
             previous = s.fase
         if not np.isfinite(d.qpos).all() or minroot < 0.55:
             break
+
+    # Resumir as séries temporais e calcular as métricas finais,
+    # incluindo a estabilidade da base nos últimos dois segundos.
     a = np.array(metrics)
     tail = a[a[:, 0] > d.time - 2]
     result = {
@@ -292,6 +334,9 @@ def verificar(
             result["tempo_ate_flexao_esquerda_60_graus_s"] = float(
                 dobrado[0, 0] - descida[0, 0]
             )
+
+    # Validar a geometria dos cotovelos no topo e no início da descida,
+    # com limites quantitativos para a flexão e posição do braço direito.
     result["cotovelos_corrigidos"] = bool(
         elbow_top is not None
         and elbow_top["flexao_graus"] > 95
@@ -305,6 +350,9 @@ def verificar(
     result["excesso_limite_articular_graus"] = float(
         np.rad2deg(max(0.0, limit_violation))
     )
+
+    # Estimar a distribuição média das forças verticais de apoio
+    # nos últimos dois segundos da simulação.
     result["apoio_esquerdo_percentagem"] = (
         100
         * result["forca_media_ultimos_2s_N"]["esquerda"]
@@ -331,8 +379,13 @@ def verificar(
     }
     from dados import avaliar_swing
 
+    # Avaliar a progressão da rapidez e a estabilidade do raio com dados
+    # medidos, não apenas com os objetivos pedidos ao controlador.
     result.update(avaliar_swing(np.array(cinematica), contacto_fisico_s, s.raio_saida))
     result.update(avaliar_impacto(cinematica, telemetria.rows, contacto_fisico_s, m.opt.timestep))
+
+    # Aprovar apenas se todos os critérios forem cumpridos: impacto,
+    # trajetória, equilíbrio, folgas, limites e ausência de falhas.
     result["aprovado"] = bool(
         result["cotovelos_corrigidos"]
         and result["descida_progressiva"]
@@ -357,6 +410,9 @@ def verificar(
         and not result["avisos_mujoco"]
         and not result["falhas_qp"]
     )
+
+    # Guardar no NPZ as séries numéricas completas para gráficos e
+    # análises; o JSON seguinte contém o resumo legível do ensaio.
     np.savez_compressed(
         ficheiro_dados(prefixo + ".npz"),
         telemetria=np.asarray(telemetria.rows),
@@ -396,17 +452,15 @@ def verificar(
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return result
 
-
-
-# ==========================================================================
 # Testes auxiliares anteriormente distribuídos por três scripts
-# ==========================================================================
+
 # Executar com --integridade, --diagnostico-impacto ou --calibrar-contacto.
 # Estes testes são independentes de verificar() e não modificam o swing nominal.
-
 # Verifica compatibilidade física e reinício determinístico; não requer janela.
+
 def testar_integridade():
     """Verifica compatibilidade física e reinício determinístico; não requer janela."""
+
     # Um único ficheiro XML contém tanto colisores como malhas MakeHuman.
     s = Simulacao(visual=False)
     visual = Simulacao(visual=True)
@@ -431,6 +485,7 @@ def testar_integridade():
                        s.m.geom(int(s.m.pair_geom2[i])).name))
             for i in range(s.m.npair)
         }, nomes
+
     # Todos os vértices visuais devem ter pesos finitos e normalizados.
     for skin in range(visual.m.nskin):
         total = np.zeros(visual.m.skin_vertnum[skin])
@@ -443,6 +498,7 @@ def testar_integridade():
             assert np.all(np.isfinite(weights)) and np.all(weights >= 0)
             np.add.at(total, ids, weights)
         assert np.allclose(total, 1, rtol=0, atol=2e-6), skin
+
     # Percorrer o impacto, a troca do ponto de controlo e a finalização.
     # O reinício deve limpar o campo do arco, o raio capturado e os Jacobianos.
     initial = s.d.qpos.copy()
@@ -458,6 +514,7 @@ def testar_integridade():
     for i in range(12000):
         s.passo()
         if i % 20 == 19:
+
             # Recalcular o estado como faz a sincronização da janela não
             # deve mudar o swing. O controlo prepara sempre o passo atual.
             mujoco.mj_forward(s.m, s.d)
@@ -468,15 +525,8 @@ def testar_integridade():
         "APROVADO: XML único, grupos de desenho, skins, reinício e sincronização durante 6 s."
     )
 
-
-# Compara o choque normal com os motores mantidos no comando pré-contacto.
-# É uma bifurcação curta de diagnóstico (30 ms), iniciada no mesmo estado.
-# Não modifica o controlador nem o resultado do swing principal.
 def diagnosticar_impacto():
     """Compara o choque normal com os motores mantidos no comando pré-contacto.
-
-    É uma bifurcação curta de diagnóstico (30 ms), iniciada no mesmo estado.
-    Não modifica o controlador nem o resultado do swing principal.
     """
     preparar_outputs();s=Simulacao(False);m,d=s.m,s.d
     J=np.zeros((3,m.nv));rows=[];fixed=None;t0=None
@@ -486,6 +536,9 @@ def diagnosticar_impacto():
         v=float(np.linalg.norm(J@d.qvel));t=d.time
         hit=any({c.geom1,c.geom2}=={s.clubgeom,s.ballgeom} for c in d.contact)
         if hit and fixed is None:
+
+            # Criar um segundo estado no instante do primeiro contacto,
+            # para comparar o controlo normal com um comando de motores constante.
             fixed=copy.copy(d);ctrl=d.ctrl.copy();t0=d.time
         s.passo(estado_preparado=True)
         if fixed is not None:
@@ -508,14 +561,18 @@ def diagnosticar_impacto():
     print(json.dumps(r,ensure_ascii=False,indent=2))
 
 
-# Ensaio isolado de restituição; não representa o swing nem altera o seu estado.
 def ensaio_contacto_isolado(solref):
     """Ensaio isolado de restituição; não representa o swing nem altera o seu estado."""
-    # Dois corpos livres, impacto normal centrado, sem gravidade nem relva.
+
+    # Dois corpos livres, impacto normal centrado
     xml = f'''<mujoco><option timestep=".0005" gravity="0 0 0" integrator="implicitfast"/>
+
     <worldbody><body><freejoint/><geom name="face" type="box" size=".014 .055 .016" mass=".35"/></body>
+
     <body pos=".06535 0 0"><freejoint/><geom name="bola" type="sphere" size=".02135" mass=".0459"/></body></worldbody>
+
     <contact><pair geom1="face" geom2="bola" condim="3" friction=".25 .25 .001 .0001 .0001"
+
     solref="{solref}" solimp=".95 .99 .001"/></contact></mujoco>'''
     m = mujoco.MjModel.from_xml_string(xml)
     d = mujoco.MjData(m)
@@ -527,6 +584,8 @@ def ensaio_contacto_isolado(solref):
             "velocidade_bola_m_s": v2, "velocidade_taco_m_s": v1,
             "fracao_energia_cinetica_final": (.35*v1*v1+.0459*v2*v2)/(.35*64)}
 
+# Comparar dois parâmetros de contacto num choque isolado,
+# sem introduzir alterações no modelo principal.
 
 def calibrar_contacto():
     result = {"timestep_s": .0005, "original": ensaio_contacto_isolado(".002 .6"),
@@ -537,7 +596,8 @@ def calibrar_contacto():
     ficheiro_dados("calibracao.json").write_text(output, encoding="utf-8")
     print(output)
 
-
+# Escolher entre a validação completa e os diagnósticos opcionais.
+# O código de saída indica se o ensaio principal foi aprovado.
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
@@ -546,6 +606,7 @@ if __name__ == "__main__":
     p.add_argument("--visual", action="store_true")
     p.add_argument("--desvio", type=float, default=0.0)
     p.add_argument("--saida", default="verificacao")
+
     # Modos opcionais: os ensaios originais continuam acessíveis pelo mesmo script.
     modos = p.add_mutually_exclusive_group()
     modos.add_argument("--integridade", action="store_true",
