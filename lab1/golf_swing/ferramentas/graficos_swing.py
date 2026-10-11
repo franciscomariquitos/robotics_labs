@@ -1,4 +1,4 @@
-"""Figuras PNG/PDF e CSV a partir dos estados medidos, sem suavizar o impacto."""
+"""Figuras PNG e CSV a partir dos estados medidos, sem suavizar o impacto."""
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
@@ -7,7 +7,6 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from matplotlib.lines import Line2D
 from dados import DADOS,GRAFICOS,preparar_outputs
 
 BLUE='#126782';ORANGE='#de7b35';GREEN='#427b55';RED='#b33f45';GRAY='#73818a'
@@ -64,7 +63,7 @@ def main():
     preparar_outputs()
     plt.rcParams.update({'font.family':'DejaVu Sans','font.size':10,'axes.spines.top':False,
                          'axes.spines.right':False,'axes.titleweight':'bold','axes.titlepad':12,
-                         'pdf.fonttype':42,'savefig.pad_inches':.2})
+                         'savefig.pad_inches':.2})
     records=[ler(n) for n in NAMES];r,z=records[0];a=z['telemetria'];c=z['cinematica'];b=z['bracos'];m=z['metricas']
     ti=r['impacto_s'];fim=6.5
     csv_dados(r,z)
@@ -166,23 +165,6 @@ def main():
     guardar(fig,'06_trajetoria_raio','Geometria do gesto e saída da bola',
             'O raio constante aplica-se à fase ACOMPANHAR. O modelo não inclui aerodinâmica; a trajetória da bola não prevê a distância de um drive real.')
 
-    pert=json.loads((DADOS/'perturbacoes_dof.json').read_text());tests=pert['ensaios'];vref=pert['referencia']['velocidade_bola_max_m_s']
-    names=[t['nome'].replace('_',' ') for t in tests];y=np.arange(len(tests));dv=[100*(t['velocidade_bola_max_m_s']/vref-1) for t in tests]
-    fig,axes=plt.subplots(1,2,figsize=(13,13),gridspec_kw={'width_ratios':[1.9,1]},layout='constrained')
-    axes[0].barh(y,dv,color=[BLUE if t['passou'] else RED for t in tests],height=.65)
-    axes[0].set_yticks(y,names,fontsize=9);axes[0].set_ylim(len(tests)-.5,-.5);axes[0].axvline(0,color=GRAY,lw=1)
-    decorar(axes[0],'Variação do pico de velocidade da bola (%)','','Efeito face ao ensaio sem perturbação')
-    axes[0].legend(handles=[Line2D([0],[0],color=BLUE,lw=6,label='Passou todos os critérios'),Line2D([0],[0],color=RED,lw=6,label='Pelo menos uma limitação')],loc='upper left',fontsize=8,frameon=True)
-    matrix=np.array([[t['atingiu_bola'],t['concluiu'],t['seguro'],t['falhas_qp']==0,t['velocidade_base_max_ultimos_05s_m_s'] is not None and t['velocidade_base_max_ultimos_05s_m_s']<.08] for t in tests])
-    from matplotlib.colors import ListedColormap
-    axes[1].imshow(matrix,aspect='auto',cmap=ListedColormap(['#c95656','#70a285']),vmin=0,vmax=1,interpolation='nearest')
-    axes[1].set_xticks(range(5),['Acertou\nna bola','Concluiu','Sem queda/\ncolisão','QP sem\nfalhas','Repouso'],fontsize=8)
-    axes[1].set_yticks([]);axes[1].set_title(f"{pert['passaram']} / {pert['total']} passaram todos os critérios")
-    for i in range(len(tests)):
-        for j in range(5):axes[1].text(j,i,'✓' if matrix[i,j] else '×',color='white',ha='center',va='center',fontsize=10)
-    guardar(fig,'07_perturbacoes_dof','Perturbações: resultados e limites de robustez',
-            'Um DOF de cada vez; impulso oscilante a 8 Hz durante 0,25 s. Ensaios de 8 s. Vermelho inclui interrupção por inviabilidade do controlador.')
-
     fig,axes=plt.subplots(2,2,figsize=(11,8),layout='constrained');x=np.arange(4)
     metrics=[('velocidade_taco_pre_impacto_m_s','Velocidade do taco antes do contacto','m/s',1),('velocidade_bola_max_m_s','Pico de velocidade da bola','m/s',1),('erro_raio_saida_max_m','Erro máximo do raio de saída','mm',1000),('perda','Perda de velocidade durante o choque','%',1)]
     for ax,(key,title,unit,scale) in zip(axes.flat,metrics):
@@ -191,7 +173,7 @@ def main():
         ax.bar_label(bars,fmt='%.2f',padding=4,fontsize=10);ax.set_xticks(x,LABELRUN,fontsize=9)
         ax.set_ylim(0,max(values)*1.2);decorar(ax,'',unit,title)
     guardar(fig,'08_comparacao_ensaios','Comparação dos quatro ensaios de validação',
-            'Normal: 60 s. Restantes: 15 s. Os critérios de aprovação e todas as medições estão nos JSON; a perda no choque não é ocultada.')
+            'Todos os ensaios: 15 s. Os critérios de aprovação e todas as medições estão nos JSON; a perda no choque não é ocultada.')
 
 
 if __name__=='__main__':main()

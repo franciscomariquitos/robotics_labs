@@ -3,6 +3,23 @@
 <!-- Unidades do modelo: comprimento em metros (m), massa em quilogramas (kg), tempo em segundos (s), -->
 <!-- forças em newtons (N) e binários articulares em N.m. Ângulos declarados no XML em graus. -->
 
+<!-- GRUPOS DE VISUALIZACAO DO MODELO:
+     group=0: malhas 3D realistas (skin), incluindo pele, roupa,
+              sapatos e cabelo do golfista.
+     group=2: elementos visuais complementares, como as malhas
+              das maos, olhos, iris e pupilas.
+     group=3: geometrias simplificadas do modelo fisico, incluindo
+              bacia, tronco, membros, articulacoes representadas
+              visualmente e geometrias auxiliares de colisao.
+     group=4: geometria fisica da bola de golfe.
+
+     Os grupos permitem organizar e ativar/desativar a visualizacao
+     dos elementos no MuJoCo, sem alterar a dinamica da simulacao.
+     Mesmo quando uma geometria esta oculta, continua a contribuir
+     para a massa, inercia e contactos, conforme os seus parametros.
+     Os numeros dos grupos sao identificadores de organizacao visual,
+     nao representam diferentes tipos de comportamento fisico. -->
+
 <mujoco model="golfista_humano">
  
   <compiler angle="degree" autolimits="true" />
@@ -99,45 +116,53 @@
         <geom name="tronco_geom" type="ellipsoid" pos="0 0 .20" size=".12 .14 .25" mass="25" rgba=".08 .42 .65 1" group="3" />
         <geom type="capsule" fromto="0 0 .43 0 0 .50" size=".043" mass=".5" group="3" />
         <geom name="ombro_visual_esq" type="sphere" pos="0 0.145 .40" size=".063" mass="0" rgba=".08 .42 .65 1" group="3" />
-        <!-- O ombro tem três eixos; axis é expresso no referencial local. A aparência dos deltoides vem dos pesos da skin, não das esferas de diagnóstico. -->
+        <!-- BRACO ESQUERDO: corpo filho do tronco, fixado geometricamente no ombro em (0,0.16,0.40). -->
         <body name="braco_esq" pos="0 0.16 .40">
           <joint name="ombro_esq_pitch" type="hinge" axis="0 -1 0" range="-70 170" />
           <joint name="ombro_esq_roll" type="hinge" axis="1 0 0" range="-80 150" />
           <joint name="ombro_esq_axial" type="hinge" axis="0 0 1" range="-90 90" />
           <geom type="capsule" fromto="0 0 0 0 0 -.35" size=".043" mass="3" name="segmento_braco_esq" group="3" />
-          <!-- Flexão do cotovelo, separada da rotação axial do antebraço. Essa separação também permite distribuir a torção da pele. -->
-          <!-- Colisor sem massa para a parte livre do braço. Os primeiros 8 cm pertencem à ligação do ombro; não são tratados como dois tecidos separados. -->
+          <!-- Geometria auxiliar de colisão do braço esquerdo -->
           <geom name="protecao_braco_esq" type="capsule" fromto="0 0 -.08 0 0 -.35" size=".043" mass="0" group="3" />
+          <!-- COTOVELO ESQUERDO: corpo filho do braço, posicionado 0.35 m abaixo do ombro -->
           <body name="cotovelo_body_esq" pos="0 0 -.35">
             <joint name="cotovelo_esq" type="hinge" axis="0 -1 0" range="0 145" />
+            <!-- ESFERA FÍSICA DO COTOVELO -->
             <geom type="sphere" size=".035" mass=".1" name="segmento_cotovelo_body_esq" group="3" />
-            <!-- Pronação/supinação em torno do eixo do antebraço. O corpo filho transporta o pulso sem criar uma translação livre. -->
+            <!-- ANTEBRAÇO ESQUERDO: corpo separado para representar pronacao/supinacao independente da flexão do cotovelo -->
             <body name="antebraco_esq">
               <joint name="pronacao_esq" type="hinge" axis="0 0 1" range="-100 100" />
               <geom type="capsule" fromto="0 0 0 0 0 -.27" size=".032" mass="1.4" name="segmento_antebraco_esq" group="3" />
-              <!-- Dois eixos no pulso: flexão e desvio lateral. A mão visual tem dedos já fechados; os dedos não têm motores individuais. -->
+              <!-- MAO ESQUERDA: corpo filho do antebraço, posicionado 27 cm abaixo do cotovelo. -->
               <body name="mao_esq" pos="0 0 -.27">
                 <joint name="pulso_esq_flex" type="hinge" axis="0 1 0" range="-70 70" />
                 <joint name="pulso_esq_desvio" type="hinge" axis="1 0 0" range="-35 35" />
                 <geom name="luva_esq" type="box" pos="0 0 -.04" size=".025 .036 .04" mass=".4" rgba=".92 .92 .87 1" group="3" />
                 <site name="pega_mao_esq" pos="0 0 -.04" size=".006" rgba="1 .2 .1 1" quat="0.7784730782562252 -0.18906701824806832 0.2608505308128975 -0.5386931683395393" group="3" />
-                <!-- Taco rígido relativamente à mão esquerda, colocado na orientação da pega. Punho, haste e cabeça somam 0,35 kg. -->
+                <!-- TACO: corpo filho da mao esquerda, SEM junta própria. A relação relativa e rigida. -->
+                <!-- quat define a orientação inicial da pega. O taco acompanha a mao esquerda. -->
                 <body name="taco" pos="0 0 -.04" quat="0.7784730782562252 -0.18906701824806832 0.2608505308128975 -0.5386931683395393">
+                  <!-- PUNHO DO TACO: cápsula em torno do cabo; de z=+0.035 a z=-0.17, raio 1.4 cm. -->
                   <geom name="punho_taco" type="capsule" fromto="0 0 .035 0 0 -.17" size=".014" mass=".05" rgba=".1 .1 .1 1" />
+                  <!-- HASTE DO TACO: cápsula fina de -0.17 a -1.00 m no eixo local z. -->
                   <geom name="haste_taco" type="capsule" fromto="0 0 -.17 0 0 -1.00" size=".005" mass=".10" rgba=".65 .68 .72 1" contype="4" conaffinity="9" />
-                  <!-- Cabeça física do taco: este volume é usado no impacto e na folga ao chão. Alterar apenas a aparência não deve alterar size, pos, quat ou a inércia. -->
+                  <!-- CABECA FÍSICA DO TACO: caixa centrada em (0.025,0,-1.00) m. -->
                   <geom name="cabeca_taco" type="box" pos=".025 0 -1.00" size=".014 .055 .016" mass=".20" rgba=".55 .57 .60 1" contype="4" conaffinity="9" solref=".002 .6" quat="-0.05582662424 0.1982418975 0.2802274536 0.9375799232" />
+                  <!-- PONTO DE ENCAIXE DA MAO DIREITA NA PEGA DO TACO. -->
                   <site name="pega_taco_dir" pos="0 0 -.09" size=".006" rgba=".2 1 .1 1" group="3" />
+                  <!-- CENTRO DE REFERENCIA DA CABECA DO TACO: site de diagnóstico, sem massa. -->
+                  <!-- Permite medir trajetoria, velocidade e distância ao chao no Python. -->
                   <site name="centro_cabeca_taco" pos=".025 0 -1.00" size=".004" group="3" />
                   <inertial pos="0.01428571429 0 -0.7482142857" quat="0.7070356441 -0.0100298541 -0.0100298541 0.7070356441" mass="0.35000000000000003" diaginertia="0.04484478536 0.04467387223 0.000274179351" />
                 </body>
+                <!-- MALHA 3D DA MAO ESQUERDA: recurso OBJ definido em <asset>; mass=0. -->
                 <geom name="mao_visual_esq" type="mesh" mesh="mao_visual_esq" mass="0" group="2" contype="0" conaffinity="0" rgba=".88 .88 .82 1" />
               </body>
             </body>
           </body>
         </body>
         <geom name="ombro_visual_dir" type="sphere" pos="0 -0.145 .40" size=".063" mass="0" rgba=".08 .42 .65 1" group="3" />
-        <!-- O eixo roll do ombro direito tem sinal oposto ao esquerdo para manter o sentido anatómico de abertura dos braços. -->
+        <!-- BRACO DIREITO: origem em (0,-0.16,0.40) -->
         <body name="braco_dir" pos="0 -0.16 .40">
           <joint name="ombro_dir_pitch" type="hinge" axis="0 -1 0" range="-70 170" />
           <joint name="ombro_dir_roll" type="hinge" axis="-1 0 0" range="-80 150" />
@@ -151,25 +176,31 @@
             <body name="antebraco_dir">
               <joint name="pronacao_dir" type="hinge" axis="0 0 1" range="-100 100" />
               <geom type="capsule" fromto="0 0 0 0 0 -.27" size=".032" mass="1.4" name="segmento_antebraco_dir" group="3" />
-              <!-- A mão direita pertence ao braço direito. A restrição pega_direita fecha a cadeia até ao taco; não há teletransporte da mão a cada passo. -->
+              <!-- A mão direita pertence ao braço direito. A restrição pega_direita fecha a cadeia até ao taco -->
               <body name="mao_dir" pos="0 0 -.27">
                 <joint name="pulso_dir_flex" type="hinge" axis="0 1 0" range="-70 70" />
                 <joint name="pulso_dir_desvio" type="hinge" axis="1 0 0" range="-35 35" />
                 <geom name="luva_dir" type="box" pos="0 0 -.04" size=".025 .036 .04" mass=".4" rgba=".92 .92 .87 1" group="3" />
+                <!-- A orientação quat e necessária para alinhar corretamente a mao com o taco. -->
                 <site name="pega_mao_dir" pos="0 0 -.04" size=".006" rgba="1 .2 .1 1" quat="-0.27090251793423203 0.39115694985781774 0.10517380405190724 0.87323910660029" group="3" />
+                <!-- MALHA 3D DA MAO DIREITA: desenha a forma da mao -->
                 <geom name="mao_visual_dir" type="mesh" mesh="mao_visual_dir" mass="0" group="2" contype="0" conaffinity="0" rgba=".88 .88 .82 1" />
               </body>
             </body>
           </body>
         </body>
-        <!-- Cabeça com yaw, pitch e roll. A esfera define massa e colisão; pele, cabelo e olhos só desenham a aparência. -->
+        <!-- CABECA/PESCOCO: corpo filho do tronco, origem local em z=0.50 m. -->
         <body name="cabeca_body" pos="0 0 .50">
           <joint name="pescoco_yaw" type="hinge" axis="0 0 1" range="-65 65" damping="1" armature=".01" />
           <joint name="pescoco_pitch" type="hinge" axis="0 1 0" range="-30 45" damping="1" armature=".01" />
           <joint name="pescoco_roll" type="hinge" axis="1 0 0" range="-30 30" damping="1" armature=".01" />
+          <!-- ESFERA FÍSICA DA CABECA: centro local em z=0.09 m, raio 9.5 cm, massa 4.5 kg. -->
           <geom name="cabeca" type="sphere" pos="0 0 .09" size=".095" mass="4.5" group="3" />
+          <!-- ESFERA VISUAL DE UM OLHO -->
           <geom name="olhoL" type="sphere" pos="0.09290544906214422 0.02923625102313216 0.08564425000000009" size="0.012" mass="0" group="2" rgba=".88 .88 .82 1" />
+          <!-- IRIS: esfera visual pequena -->
           <geom name="irisL" type="sphere" pos="0.10290544906214422 0.02923625102313216 0.08564425000000009" size="0.0055" mass="0" group="2" rgba=".16 .23 .19 1" />
+          <!-- PUPILA: geometria apenas para aparência -->
           <geom name="pupilaL" type="sphere" pos="0.10690544906214422 0.02923625102313216 0.08564425000000009" size="0.0028" mass="0" group="2" rgba=".02 .02 .02 1" />
           <geom name="olhoR" type="sphere" pos="0.09290544906214422 -0.02923625102313216 0.08564425000000009" size="0.012" mass="0" group="2" rgba=".88 .88 .82 1" />
           <geom name="irisR" type="sphere" pos="0.10290544906214422 -0.02923625102313216 0.08564425000000009" size="0.0055" mass="0" group="2" rgba=".16 .23 .19 1" />
@@ -177,33 +208,43 @@
         </body>
       </body>
     </body>
-    <!-- Bola livre com raio de 21,35 mm e massa de 45,9 g. A velocidade após a pancada resulta do contacto; não é atribuída pelo programa. -->
+    <!-- BOLA: corpo independente do jogador, com posição inicial (0.8, 0, 0.0216) m. -->
+    <!-- A bola so e acelerada pelas forças da dinâmica, especialmente pelo impacto com o taco. -->
     <body name="bola" pos="0.8 0.0 0.0216">
+      <!-- JUNTA LIVRE DA BOLA: 6 GDL; 3 de translação e 3 de rotação. -->
       <freejoint name="bola_livre" />
+      <!-- ESFERA FÍSICA DA BOLA: raio 0.02135 m = 21.35 mm; massa 0.0459 kg = 45.9 g. -->
+      <!-- condim=6 habilita atrito de deslizamento, torção e rolamento nos contactos automáticos. -->
       <geom name="bola_geom" type="sphere" size=".02135" mass=".0459" rgba=".98 .98 .98 1" contype="8" conaffinity="21" condim="6" friction=".35 .001 .0002" solref=".005 1" group="4" />
     </body>
   </worldbody>
-  <!-- Restrição física entre a segunda mão e o taco. solref/solimp regulam a resposta do solver; não prendem a bacia nem os pés ao mundo. -->
+  <!-- RESTRICOES DE IGUALDADE: ligacoes impostas sem prender o golfista ao mundo. -->
+  <!-- Aqui, o objetivo e manter a MAO DIREITA ligada ao TACO que já e filho rígido da mao esquerda. -->
   <equality>
+    <!-- PEGA DIREITA: weld obriga os referenciais dos sites pega_mao_dir e pega_taco_dir -->
     <weld name="pega_direita" site1="pega_mao_dir" site2="pega_taco_dir" solref=".005 1" solimp=".95 .99 .001" torquescale=".2" />
   </equality>
-  <!-- Motores de binário com gear=1. ctrlrange limita o comando e forcerange limita a força generalizada; nestas articulações de rotação a unidade é N.m. -->
+  <!-- ATUADORES: 33 motores associados a 33 juntas hinge do golfista. -->
   <actuator>
+    <!-- PERNA ESQUERDA: anca 3, joelho 1 e tornozelo 2 motores. -->
     <motor name="motor_anca_esq_yaw" joint="anca_esq_yaw" gear="1" ctrllimited="true" ctrlrange="-150 150" forcelimited="true" forcerange="-150 150" />
     <motor name="motor_anca_esq_roll" joint="anca_esq_roll" gear="1" ctrllimited="true" ctrlrange="-150 150" forcelimited="true" forcerange="-150 150" />
     <motor name="motor_anca_esq_pitch" joint="anca_esq_pitch" gear="1" ctrllimited="true" ctrlrange="-180 180" forcelimited="true" forcerange="-180 180" />
     <motor name="motor_joelho_esq" joint="joelho_esq" gear="1" ctrllimited="true" ctrlrange="-150 150" forcelimited="true" forcerange="-150 150" />
     <motor name="motor_tornozelo_esq_pitch" joint="tornozelo_esq_pitch" gear="1" ctrllimited="true" ctrlrange="-120 120" forcelimited="true" forcerange="-120 120" />
     <motor name="motor_tornozelo_esq_roll" joint="tornozelo_esq_roll" gear="1" ctrllimited="true" ctrlrange="-90 90" forcelimited="true" forcerange="-90 90" />
+    <!-- PERNA DIREITA: anca 3, joelho 1, tornozelo 2 e antepé 1 motor. -->
     <motor name="motor_anca_dir_yaw" joint="anca_dir_yaw" gear="1" ctrllimited="true" ctrlrange="-150 150" forcelimited="true" forcerange="-150 150" />
     <motor name="motor_anca_dir_roll" joint="anca_dir_roll" gear="1" ctrllimited="true" ctrlrange="-150 150" forcelimited="true" forcerange="-150 150" />
     <motor name="motor_anca_dir_pitch" joint="anca_dir_pitch" gear="1" ctrllimited="true" ctrlrange="-180 180" forcelimited="true" forcerange="-180 180" />
     <motor name="motor_joelho_dir" joint="joelho_dir" gear="1" ctrllimited="true" ctrlrange="-150 150" forcelimited="true" forcerange="-150 150" />
     <motor name="motor_tornozelo_dir_pitch" joint="tornozelo_dir_pitch" gear="1" ctrllimited="true" ctrlrange="-120 120" forcelimited="true" forcerange="-120 120" />
     <motor name="motor_tornozelo_dir_roll" joint="tornozelo_dir_roll" gear="1" ctrllimited="true" ctrlrange="-90 90" forcelimited="true" forcerange="-90 90" />
+    <!-- TRONCO: três motores (yaw, roll, pitch) entre bacia e caixa toracica. -->
     <motor name="motor_tronco_yaw" joint="tronco_yaw" gear="1" ctrllimited="true" ctrlrange="-120 120" forcelimited="true" forcerange="-120 120" />
     <motor name="motor_tronco_roll" joint="tronco_roll" gear="1" ctrllimited="true" ctrlrange="-120 120" forcelimited="true" forcerange="-120 120" />
     <motor name="motor_tronco_pitch" joint="tronco_pitch" gear="1" ctrllimited="true" ctrlrange="-160 160" forcelimited="true" forcerange="-160 160" />
+    <!-- MEMBRO SUPERIOR ESQUERDO: 3 ombro + 1 cotovelo + 1 pronacao + 2 pulso = 7 motores. -->
     <motor name="motor_ombro_esq_pitch" joint="ombro_esq_pitch" gear="1" ctrllimited="true" ctrlrange="-80 80" forcelimited="true" forcerange="-80 80" />
     <motor name="motor_ombro_esq_roll" joint="ombro_esq_roll" gear="1" ctrllimited="true" ctrlrange="-80 80" forcelimited="true" forcerange="-80 80" />
     <motor name="motor_ombro_esq_axial" joint="ombro_esq_axial" gear="1" ctrllimited="true" ctrlrange="-50 50" forcelimited="true" forcerange="-50 50" />
@@ -211,6 +252,7 @@
     <motor name="motor_pronacao_esq" joint="pronacao_esq" gear="1" ctrllimited="true" ctrlrange="-20 20" forcelimited="true" forcerange="-20 20" />
     <motor name="motor_pulso_esq_flex" joint="pulso_esq_flex" gear="1" ctrllimited="true" ctrlrange="-20 20" forcelimited="true" forcerange="-20 20" />
     <motor name="motor_pulso_esq_desvio" joint="pulso_esq_desvio" gear="1" ctrllimited="true" ctrlrange="-20 20" forcelimited="true" forcerange="-20 20" />
+    <!-- MEMBRO SUPERIOR DIREITO: 3 ombro + 1 cotovelo + 1 pronacao + 2 pulso = 7 motores. -->
     <motor name="motor_ombro_dir_pitch" joint="ombro_dir_pitch" gear="1" ctrllimited="true" ctrlrange="-80 80" forcelimited="true" forcerange="-80 80" />
     <motor name="motor_ombro_dir_roll" joint="ombro_dir_roll" gear="1" ctrllimited="true" ctrlrange="-80 80" forcelimited="true" forcerange="-80 80" />
     <motor name="motor_ombro_dir_axial" joint="ombro_dir_axial" gear="1" ctrllimited="true" ctrlrange="-50 50" forcelimited="true" forcerange="-50 50" />
@@ -218,65 +260,216 @@
     <motor name="motor_pronacao_dir" joint="pronacao_dir" gear="1" ctrllimited="true" ctrlrange="-20 20" forcelimited="true" forcerange="-20 20" />
     <motor name="motor_pulso_dir_flex" joint="pulso_dir_flex" gear="1" ctrllimited="true" ctrlrange="-20 20" forcelimited="true" forcerange="-20 20" />
     <motor name="motor_pulso_dir_desvio" joint="pulso_dir_desvio" gear="1" ctrllimited="true" ctrlrange="-20 20" forcelimited="true" forcerange="-20 20" />
+    <!-- ANTEPE DIREITO: 1 motor para a articulação dedos_dir_pitch. -->
+    <!-- Permite apoiar a biqueira e elevar o calcanhar na fase final. -->
     <motor name="motor_dedos_dir_pitch" joint="dedos_dir_pitch" gear="1" ctrllimited="true" ctrlrange="-45 45" forcelimited="true" forcerange="-45 45" />
+    <!-- PESCOCO: 3 motores (yaw, pitch, roll) para orientar a cabeça. -->
     <motor name="motor_pescoco_yaw" joint="pescoco_yaw" gear="1" ctrllimited="true" ctrlrange="-18 18" forcelimited="true" forcerange="-18 18" />
     <motor name="motor_pescoco_pitch" joint="pescoco_pitch" gear="1" ctrllimited="true" ctrlrange="-18 18" forcelimited="true" forcerange="-18 18" />
     <motor name="motor_pescoco_roll" joint="pescoco_roll" gear="1" ctrllimited="true" ctrlrange="-18 18" forcelimited="true" forcerange="-18 18" />
   </actuator>
+
+  <!-- DADOS PERSONALIZADOS: numeric guarda listas acessiveis a codigo externo, sem -->
+  <!-- criar automaticamente controladores no MuJoCo -->
+  <!-- Neste XML, os vetores kp e kd têm 30 numeros cada, e existem 33 motores. -->
   <custom>
+    <!-- GANHOS PROPORCIONAIS: se o Python os utilizar, uma lei PD tipica usa -->
+    <!-- binario_P = Kp * (angulo_desejado - angulo_atual). -->
     <numeric name="kp" data="1500 1500 1500 1500 1200 1200 1500 1500 1500 1500 1200 1200 700 700 900 450 450 250 250 100 100 100 450 450 250 250 100 100 100 90" />
+    <!-- Pode contribuir para amortecer erros de velocidade, se lido e usado pelo .py -->
     <numeric name="kd" data="80 80 80 70 60 60 80 80 80 70 60 60 45 45 55 25 25 15 15 6 6 6 25 25 15 15 6 6 6 12" />
   </custom>
   <!-- Pares explícitos são avaliados mesmo com máscaras automáticas a zero. Protegem tronco, bacia e cabeça; o contacto taco-bola e o chão continuam ativos -->
   <contact>
-    <!-- Contactos reais entre membros e corpo, incluindo a parte livre dos braços. O controlador antecipa-os para evitar pancadas durante o swing. -->
+
+    <!-- Contactos explicitos entre o tronco e os membros superiores. -->
+    <!-- Estes pares permitem calcular forcas de contacto quando as geometrias se tocam. -->
+
+    <!-- PAR DE COLISAO: tronco_geom <-> protecao_braco_esq. -->
+    <!-- Permite o contacto entre o tronco e a geometria de protecao do braco esquerdo. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="tronco_geom" geom2="protecao_braco_esq" condim="3" solref=".01 1" />
+
+    <!-- PAR DE COLISAO: tronco_geom <-> protecao_braco_dir. -->
+    <!-- Permite o contacto entre o tronco e a geometria de protecao do braco direito. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="tronco_geom" geom2="protecao_braco_dir" condim="3" solref=".01 1" />
+
+    <!-- PAR DE COLISAO: tronco_geom <-> segmento_cotovelo_body_esq. -->
+    <!-- Permite o contacto entre o tronco e o cotovelo esquerdo. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="tronco_geom" geom2="segmento_cotovelo_body_esq" condim="3" solref=".01 1" />
+
+    <!-- PAR DE COLISAO: tronco_geom <-> segmento_antebraco_esq. -->
+    <!-- Permite o contacto entre o tronco e o antebraco esquerdo. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="tronco_geom" geom2="segmento_antebraco_esq" condim="3" solref=".01 1" />
+
+    <!-- PAR DE COLISAO: tronco_geom <-> segmento_cotovelo_body_dir. -->
+    <!-- Permite o contacto entre o tronco e o cotovelo direito. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="tronco_geom" geom2="segmento_cotovelo_body_dir" condim="3" solref=".01 1" />
+
+    <!-- PAR DE COLISAO: tronco_geom <-> segmento_antebraco_dir. -->
+    <!-- Permite o contacto entre o tronco e o antebraco direito. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="tronco_geom" geom2="segmento_antebraco_dir" condim="3" solref=".01 1" />
+
+    <!-- PAR DE COLISAO: tronco_geom <-> luva_esq. -->
+    <!-- Permite o contacto entre o tronco e a geometria fisica da mao esquerda. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="tronco_geom" geom2="luva_esq" condim="3" solref=".01 1" />
+
+    <!-- PAR DE COLISAO: tronco_geom <-> luva_dir. -->
+    <!-- Permite o contacto entre o tronco e a geometria fisica da mao direita. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="tronco_geom" geom2="luva_dir" condim="3" solref=".01 1" />
+
+
+    <!-- Contactos explicitos entre a bacia e os membros superiores. -->
+
+    <!-- PAR DE COLISAO: pelvis_geom <-> protecao_braco_esq. -->
+    <!-- Permite o contacto entre a bacia e a geometria de protecao do braco esquerdo. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="pelvis_geom" geom2="protecao_braco_esq" condim="3" solref=".01 1" />
+
+    <!-- PAR DE COLISAO: pelvis_geom <-> protecao_braco_dir. -->
+    <!-- Permite o contacto entre a bacia e a geometria de protecao do braco direito. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="pelvis_geom" geom2="protecao_braco_dir" condim="3" solref=".01 1" />
+
+    <!-- PAR DE COLISAO: pelvis_geom <-> segmento_cotovelo_body_esq. -->
+    <!-- Permite o contacto entre a bacia e o cotovelo esquerdo. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="pelvis_geom" geom2="segmento_cotovelo_body_esq" condim="3" solref=".01 1" />
+
+    <!-- PAR DE COLISAO: pelvis_geom <-> segmento_antebraco_esq. -->
+    <!-- Permite o contacto entre a bacia e o antebraco esquerdo. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="pelvis_geom" geom2="segmento_antebraco_esq" condim="3" solref=".01 1" />
+
+    <!-- PAR DE COLISAO: pelvis_geom <-> segmento_cotovelo_body_dir. -->
+    <!-- Permite o contacto entre a bacia e o cotovelo direito. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="pelvis_geom" geom2="segmento_cotovelo_body_dir" condim="3" solref=".01 1" />
+
+    <!-- PAR DE COLISAO: pelvis_geom <-> segmento_antebraco_dir. -->
+    <!-- Permite o contacto entre a bacia e o antebraco direito. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="pelvis_geom" geom2="segmento_antebraco_dir" condim="3" solref=".01 1" />
+
+    <!-- PAR DE COLISAO: pelvis_geom <-> luva_esq. -->
+    <!-- Permite o contacto entre a bacia e a geometria fisica da mao esquerda. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="pelvis_geom" geom2="luva_esq" condim="3" solref=".01 1" />
+
+    <!-- PAR DE COLISAO: pelvis_geom <-> luva_dir. -->
+    <!-- Permite o contacto entre a bacia e a geometria fisica da mao direita. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="pelvis_geom" geom2="luva_dir" condim="3" solref=".01 1" />
+
+
+    <!-- Contactos explicitos entre a cabeca e os membros superiores. -->
+
+    <!-- PAR DE COLISAO: cabeca <-> segmento_braco_esq. -->
+    <!-- Permite o contacto entre a cabeca e o braco esquerdo. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="cabeca" geom2="segmento_braco_esq" condim="3" solref=".01 1" />
+
+    <!-- PAR DE COLISAO: cabeca <-> segmento_cotovelo_body_esq. -->
+    <!-- Permite o contacto entre a cabeca e o cotovelo esquerdo. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="cabeca" geom2="segmento_cotovelo_body_esq" condim="3" solref=".01 1" />
+
+    <!-- PAR DE COLISAO: cabeca <-> segmento_antebraco_esq. -->
+    <!-- Permite o contacto entre a cabeca e o antebraco esquerdo. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="cabeca" geom2="segmento_antebraco_esq" condim="3" solref=".01 1" />
+
+    <!-- PAR DE COLISAO: cabeca <-> luva_esq. -->
+    <!-- Permite o contacto entre a cabeca e a geometria fisica da mao esquerda. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="cabeca" geom2="luva_esq" condim="3" solref=".01 1" />
+
+    <!-- PAR DE COLISAO: cabeca <-> segmento_braco_dir. -->
+    <!-- Permite o contacto entre a cabeca e o braco direito. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="cabeca" geom2="segmento_braco_dir" condim="3" solref=".01 1" />
+
+    <!-- PAR DE COLISAO: cabeca <-> segmento_cotovelo_body_dir. -->
+    <!-- Permite o contacto entre a cabeca e o cotovelo direito. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="cabeca" geom2="segmento_cotovelo_body_dir" condim="3" solref=".01 1" />
+
+    <!-- PAR DE COLISAO: cabeca <-> segmento_antebraco_dir. -->
+    <!-- Permite o contacto entre a cabeca e o antebraco direito. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="cabeca" geom2="segmento_antebraco_dir" condim="3" solref=".01 1" />
+
+    <!-- PAR DE COLISAO: cabeca <-> luva_dir. -->
+    <!-- Permite o contacto entre a cabeca e a geometria fisica da mao direita. -->
+    <!-- solref=(0.01,1): resposta de contacto do solver; nao e uma distancia minima fixa. -->
     <pair geom1="cabeca" geom2="luva_dir" condim="3" solref=".01 1" />
-    <!-- solref negativo especifica rigidez e amortecimento do solver (-1e6, -200). São parâmetros numéricos de aceleração da restrição, dependentes da impedância; não uma mola universal em N/m nem propriedades medidas da bola. -->
+
+
+    <!-- IMPACTO TACO-BOLA: par explicito entre cabeca_taco e bola_geom. -->
+    <!-- condim=3: contacto com uma direcao normal e duas direcoes tangenciais de atrito. -->
+    <!-- friction contem coeficientes de atrito; com condim=3 sao relevantes os tangenciais. -->
+    <!-- solref=(-1e6,-200) utiliza a parametrizacao negativa do solver, -->
+    <!-- especificando diretamente os parametros de rigidez e amortecimento da restricao. -->
+    <!-- Estes valores nao representam necessariamente propriedades fisicas medidas da bola. -->
+    <!-- solimp=(0.95,0.99,0.001) regula a impedancia numerica do contacto. -->
+    <!-- A velocidade da bola resulta das forcas de contacto e da dinamica da simulacao. -->
     <pair geom1="cabeca_taco" geom2="bola_geom" condim="3" friction=".25 .25 .001 .0001 .0001" solref="-1000000 -200" solimp=".95 .99 .001" />
-  </contact>
+
+</contact>
   <!-- Preparação revista para afastar ambos os braços do tórax sem separar a pega. A cabeça do taco conserva a posição de preparação; ajustam-se as articulações e a orientação inicial. qpos contém metros, quaterniões e ângulos em radianos. Esta configuração é aplicada apenas ao reiniciar. -->
   <keyframe>
+    <!-- PREPARACAO GEOMETRICA: vetor qpos da postura inicial, incluindo a posição da bola. -->
+    <!-- Neste sistema ha 33 juntas hinge + 2 juntas livres: nq=33+7+7=47 coordenadas. -->
+    <!-- Ja as velocidades generalizadas são nv=33+6+6=45 GDL. -->
+    <!-- Os ângulos em qpos estão em RADIANOS e as orientacoes livres em quaterniões. -->
     <key name="preparacao_geometrica" qpos="-0.05 0 0.9 1 0 0 0 -7.66970714307e-18 0.0918220982 -0.328682789201 0.604981490488 -0.276298701287 -0.0918220982 2.53571221819e-18 -0.0918220982 -0.3286827892 0.604981490488 -0.276298701287 0.0918220982 0 0 0 0.349065850399 0.3106611312957 0.1728051046551 -0.6545224268309 1.450802127562 0.04536083178079 0.1548348648389 0.171021543665 0.7009800470023 0.01931536958221 1.188119952588 0.8113558103491 -0.2950871733438 0.05131061556389 -0.01494461857766 0 0 0 0.8 0 0.0216 1 0 0 0" />
   </keyframe>
   <asset>
-    <!-- Recursos visuais CC0; materiais não alteram massas, atrito ou motores. -->
+    <!-- RECURSOS VISUAIS: texturas PNG, materiais, malhas OBJ e skybox. -->
+    <!-- Os caminhos dos ficheiros são relativos ao XML e precisam de existir no projeto. -->
+    <!-- Estes recursos não alteram os corpos rígidos nem criam motores. -->
+    <!-- Textura PNG da pele: imagem 2D aplicada a malha visual. -->
     <texture name="pele_foto" type="2d" file="assets/fontes_makehuman/skins/young_caucasian_male/young_lightskinned_male_diffuse.png" />
+
+    <!-- Material da pele: associa textura e brilho especular. -->
     <material name="pele_foto" texture="pele_foto" specular=".08" shininess=".12" />
+
+    <!-- Textura PNG usada na roupa MakeHuman. -->
     <texture name="roupa_foto" type="2d" file="assets/fontes_makehuman/clothes/male_casualsuit06/male_casualsuit06_diffuse.png" />
+
+    <!-- Material visual da roupa; não altera inércia nem atrito físico. -->
     <material name="roupa_foto" texture="roupa_foto" specular=".08" shininess=".12" />
+
+    <!-- Textura dos sapatos; o contacto físico continua a ser feito pelas caixas das solas. -->
     <texture name="sapato_foto" type="2d" file="assets/fontes_makehuman/clothes/shoes05/shoes05_diffuse.png" />
+
+    <!-- Material gráfico dos sapatos. -->
     <material name="sapato_foto" texture="sapato_foto" specular=".08" shininess=".12" />
+
+    <!-- Textura para a malha visual do cabelo. -->
     <texture name="cabelo_foto" type="2d" file="assets/fontes_makehuman/hair/short04/short04_diffuse.png" />
+
+    <!-- Material de iluminação do cabelo. -->
     <material name="cabelo_foto" texture="cabelo_foto" specular=".08" shininess=".12" />
+
+    <!-- Malha OBJ da mao esquerda. A sua geometria visual não é uma articulação. -->
     <mesh name="mao_visual_esq" file="assets/mao_esq.obj" />
+
+    <!-- Malha OBJ da mao direita; dedos sem juntas independentes. -->
     <mesh name="mao_visual_dir" file="assets/mao_dir.obj" />
+
+    <!-- Skybox em gradiente RGB para o fundo; não representa uma superfície de contacto. -->
     <texture name="ceu" type="skybox" builtin="gradient" rgb1=".45 .65 .82" rgb2=".82 .89 .94" width="512" height="3072" />
   </asset>
   <deformable>
-    <!-- SKN contém a malha, as coordenadas UV e os pesos ligados aos corpos físicos. -->
+    <!-- SKINS VISUAIS-->
     <skin name="pele_realista" file="assets/pele_realista.skn" material="pele_foto" group="0" inflate="0" />
     <skin name="roupa_realista" file="assets/roupa_realista.skn" material="roupa_foto" group="0" inflate="0" />
     <skin name="sapatos_realistas" file="assets/sapatos_realistas.skn" material="sapato_foto" group="0" inflate="0" />

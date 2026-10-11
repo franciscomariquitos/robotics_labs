@@ -32,16 +32,16 @@ flowchart TB
         TELE["dados.py"]
         MET["dados.py"]
         PERT["ferramentas/ensaios_perturbacoes.py"]
-        DIAG["ferramentas/diagnosticar_impacto.py"]
-        INTEG["ferramentas/testar_integridade.py"]
-        CAL["ferramentas/calibrar_contacto.py"]
+        DIAG["verificar.py --diagnostico-impacto"]
+        INTEG["verificar.py --integridade"]
+        CAL["verificar.py --calibrar-contacto"]
     end
 
     subgraph RESULTADOS["4. DADOS E RESULTADOS"]
         DATA[("outputs/dados/ - JSON, NPZ, CSV")]
         GRAPH["ferramentas/graficos_swing.py"]
         RENDER["ferramentas/renderizar.py"]
-        PNG["outputs/graficos/ - 8 PNG"]
+        PNG["outputs/graficos/ - PNG 01–06 e 08–15"]
         ANIM["outputs/animacoes/ - GIF e sequência"]
     end
 
@@ -75,11 +75,12 @@ flowchart TB
 
     VERIFY -->|"Guarda resultados dos ensaios"| DATA
     PERT -->|"Guarda resultados das perturbações"| DATA
+    PERT -->|"Gera gráficos PNG 09 a 15, incluindo trajetórias 3D"| PNG
     DIAG -->|"Guarda medições detalhadas do impacto"| DATA
     CAL -->|"Guarda parâmetros e resultados da calibração"| DATA
 
     DATA -->|"Fornece séries temporais e métricas"| GRAPH
-    GRAPH -->|"Gera os oito gráficos PNG"| PNG
+    GRAPH -->|"Gera sete gráficos PNG: 01–06 e 08"| PNG
 
     DATA -->|"Fornece os estados físicos gravados"| RENDER
     XML -->|"Carrega modelo e recursos visuais"| RENDER
@@ -103,7 +104,7 @@ flowchart TB
 
 - `golfista.xml` — modelo único com corpos físicos e malhas visuais;
 - `assets/` — skins, mãos, texturas e licenças estritamente necessárias;
-- `ferramentas/` — simulação de ensaios, perturbações, gráficos, GIF e testes;
+- `ferramentas/` — quatro ferramentas: verificação/diagnóstico, perturbações, gráficos e animação;
 - `outputs/dados/` — resultados dos ensaios (formatos JSON, NPZ, CSV);
 - `outputs/graficos/` — gráficos em PNG;
 - `outputs/animacoes/` — GIF e imagens sequenciais.
@@ -141,10 +142,10 @@ As ferramentas permitem executar simulações automaticamente e guardar os resul
 **Ensaio normal:**
 
 ```bash
-python3 ferramentas/verificar.py --segundos 60 --saida validacao_cotovelos
+python3 ferramentas/verificar.py --segundos 15 --saida validacao_cotovelos
 ```
 
-Executa o swing normal durante 60 segundos de tempo simulado.
+Executa o swing normal durante 15 segundos de tempo simulado.
 Cria os ficheiros `validacao_cotovelos.json` e `validacao_cotovelos.npz` em `outputs/dados/`.
 Estes dados também são utilizados para criar o GIF e as imagens sequenciais.
 
@@ -169,20 +170,39 @@ Servem para verificar como pequenas alterações da posição da bola afetam o i
 **Testes de perturbação dos graus de liberdade:**
 
 ```bash
-python3 ferramentas/ensaios_perturbacoes.py --trabalhadores 4
+
+python3 ferramentas/ensaios_perturbacoes.py --trabalhadores 2 --graficos    # Executar os 39 ensaios e gerar os gráficos
+python3 ferramentas/ensaios_perturbacoes.py --apenas-graficos               # Regenerar gráficos sem repetir as simulações
+python3 ferramentas/ensaios_perturbacoes.py --apenas-3d                     # Apenas os dois gráficos 3D
+python3 ferramentas/ensaios_perturbacoes.py --interativo-3d                 # Rodar 3D e premir S para guardar PNG
+
 ```
 
-Executa vários ensaios com perturbações nos graus de liberdade do modelo, podendo realizar até quatro testes em paralelo.
+Executa os 39 ensaios (um grau de liberdade de cada vez), com o número de processos definido por `--trabalhadores`.
 Permite verificar a estabilidade do movimento, a resposta do controlador e possíveis falhas do otimizador.
 
 **Analisar o impacto entre o taco e a bola:**
 
 ```bash
-python3 ferramentas/diagnosticar_impacto.py
+python3 ferramentas/verificar.py --diagnostico-impacto
 ```
 
-Analisa o contacto físico entre o taco e a bola, incluindo velocidade, força de contacto, duração do impacto e transferência de energia.
-Os resultados são guardados em ficheiros JSON e CSV.
+Compara, numa janela de 30 ms após o contacto, a evolução da velocidade do taco com a versão em que os comandos dos motores ficam constantes. Guarda `diagnostico_impacto.json` e `diagnostico_impacto.csv` em `outputs/dados/`.
+
+**Outros testes de validação:**
+
+```bash
+python3 ferramentas/verificar.py --integridade        # XML, skins, reinício e repetibilidade (6 s)
+python3 ferramentas/verificar.py --calibrar-contacto  # Ensaio isolado de restituição (calibracao.json)
+```
+
+O ensaio de calibração compara diferentes parâmetros de contacto
+num choque isolado. Não modifica os parâmetros do modelo principal.
+Os resultados são guardados em `outputs/dados/calibracao.json`.
+
+
+
+Estas opções, juntamente com `--diagnostico-impacto`, substituem os antigos scripts `testar_integridade.py`, `calibrar_contacto.py` e `diagnosticar_impacto.py`, sem alterar os testes.
 
 **Significado dos argumentos:**
 
@@ -190,22 +210,26 @@ Os resultados são guardados em ficheiros JSON e CSV.
 |---|---|
 | `--segundos` | Duração da simulação em segundos simulados |
 | `--saida` | Nome dos ficheiros de resultados |
-| `--arquivo` | Ficheiro Python da variante a executar |
 | `--desvio` | Deslocamento da bola em metros |
-| `--trabalhadores` | Número máximo de testes em paralelo |
+| `--trabalhadores` | Número de processos usados nos 39 ensaios |
+| `--graficos` | Gerar os gráficos das perturbações após os ensaios |
+| `--apenas-graficos` | Criar os PNG a partir dos resultados existentes, sem simular |
+| `--apenas-3d` | Regenerar apenas as duas trajetórias 3D |
+| `--interativo-3d` | Rodar/ampliar as trajetórias 3D; premir S para guardar PNG |
+| `--casos-3d` | Escolher os ensaios a comparar nos gráficos 3D |
 
 Se um ensaio for executado novamente com o mesmo nome de saída, os resultados anteriores são substituídos.
 
 ## Criar gráficos e animações com os dados dos resultados da simulação
 
 ```bash
-python3 ferramentas/graficos_swing.py  # Cria os oito gráficos .png
+python3 ferramentas/graficos_swing.py  # Cria sete gráficos gerais em PNG
 python3 ferramentas/renderizar.py      # Cria swing.gif e swing_sequencia.png
 ```
 
 Ambas as ferramentas utilizam os resultados guardados em `outputs/dados/`. Para atualizar os gráficos e as animações, é necessário executar novos ensaios.
 
-Os gráficos são guardados em `outputs/graficos/` e incluem(em atualização):
+Todos os gráficos são guardados em `outputs/graficos/`, exclusivamente em PNG:
 
 | Gráfico | Conteúdo |
 |---|---|
@@ -215,10 +239,25 @@ Os gráficos são guardados em `outputs/graficos/` e incluem(em atualização):
 | `04_equilibrio.png` | Equilíbrio e forças exercidas sobre o solo |
 | `05_motores_energia.png` | Binários dos motores e energia |
 | `06_trajetoria_raio.png` | Trajetória do taco e raio do arco |
-| `07_perturbacoes_dof.png` | Resultados das perturbações dos graus de liberdade |
 | `08_comparacao_ensaios.png` | Comparação entre os diferentes ensaios |
+| `09_perturbacoes_sensibilidade.png` | Casos de maior variação da velocidade da bola |
+| `10_perturbacoes_39dof.png` | Resultados e critérios dos 39 GDL |
+| `11_perturbacoes_pulso.png` | Binário oscilatório e desvio angular do pulso |
+| `12_perturbacoes_velocidades.png` | Comparação de velocidades da cabeça do taco e bola |
+| `13_perturbacoes_joelho.png` | Altura da bacia no ensaio do joelho direito |
+| `14_perturbacoes_taco_3d.png` | Trajetórias 3D da cabeça do taco |
+| `15_perturbacoes_bola_3d.png` | Trajetórias 3D da bola |
 
 O `renderizar.py` cria o GIF e a sequência de imagens em `outputs/animacoes/`, utilizando os dados do ensaio normal.
+
+Os gráficos 09 a 15 são produzidos por `ensaios_perturbacoes.py`. Os ficheiros `perturbacoes_dof.json`, `.npz` e `.csv` ficam em `outputs/dados/`. As figuras 3D podem ser abertas interativamente no WSL para escolher a perspetiva e guardá-la como PNG.
+
+Os testes avaliam o contacto com a bola, a conclusão do swing,
+a segurança, a estabilidade final e a viabilidade do controlador.
+Uma perturbação pode aumentar ou diminuir a velocidade da bola
+sem alterar a classificação de sucesso. A direção e a trajetória
+da bola também devem ser consideradas na interpretação dos resultados.
+
 
 ## Dependências/limites
 

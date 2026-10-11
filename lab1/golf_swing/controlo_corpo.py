@@ -375,10 +375,42 @@ class ControloCorpo:
             peso_posicao = 12.0 + 38 * np.clip(
                 (0.65 - d.geom("cabeca_taco").xpos[2]) / 0.55, 0, 1
             )
+
         peso_rotacao = 6.0 if phase == "DESCER" or finish > 0 else 0.6
+
         task(pad(J[:3]), wanted[:3], peso_posicao)
         task(pad(J[3:]), wanted[3:], peso_rotacao)
+
+        # Travagem dinâmica da cabeça do taco após o impacto.
+        peso_travagem = getattr(self, "travar_saida", 0.0)
+
+        if phase in ("ACOMPANHAR", "FINALIZAR") and peso_travagem > 0:
+            Jp = self.jac(
+                d,
+                d.geom("cabeca_taco").xpos,
+                m.body("taco").id
+            )[:3]
+
+            velocidade = Jp @ d.qvel[:n]
+            rapidez = np.linalg.norm(velocidade)
+
+            if rapidez > 0.25:
+                direcao = velocidade / rapidez
+                linha = (direcao @ Jp)[None, :]
+
+                deriva = self.drift("travar_saida", linha, d, dt)[0]
+                aceleracao = -rapidez / 0.6 - deriva
+
+                task(
+                    pad(linha),
+                    np.array([aceleracao]),
+                    peso_travagem
+                )
+        else:
+            self.previous.pop("travar_saida", None)
+
         if phase == "DESCER":
+
             velocidade = J[:3] @ d.qvel[:n]
             norma = np.linalg.norm(velocidade)
             if norma > 0.5:

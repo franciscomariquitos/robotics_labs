@@ -7,13 +7,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import os
 
 os.environ["OPENBLAS_NUM_THREADS"] = os.environ.get("GOLF_BLAS_THREADS", "1")
-import argparse, json, time
+import argparse, json, time, copy
 from simular import Simulacao
 from pathlib import Path
 import numpy as np
 import mujoco
 from arco_taco import pares_corpo
-from dados import ficheiro_dados
+from dados import DADOS, ficheiro_dados, preparar_outputs
 from dados import Telemetria, COLUNAS, avaliar_impacto
 
 P = Path(__file__).resolve().parents[1]
@@ -397,6 +397,148 @@ def verificar(
     return result
 
 
+
+# ==========================================================================
+# Testes auxiliares anteriormente distribuídos por três scripts
+# ==========================================================================
+# Executar com --integridade, --diagnostico-impacto ou --calibrar-contacto.
+# Estes testes são independentes de verificar() e não modificam o swing nominal.
+
+# Verifica compatibilidade física e reinício determinístico; não requer janela.
+def testar_integridade():
+    """Verifica compatibilidade física e reinício determinístico; não requer janela."""
+    # Um único ficheiro XML contém tanto colisores como malhas MakeHuman.
+    s = Simulacao(visual=False)
+    visual = Simulacao(visual=True)
+    assert s.m.nq == visual.m.nq and s.m.nv == visual.m.nv
+    assert np.array_equal(s.m.body_mass, visual.m.body_mass)
+    assert np.array_equal(s.m.jnt_axis, visual.m.jnt_axis)
+    assert np.array_equal(s.m.actuator_ctrlrange, visual.m.actuator_ctrlrange)
+    assert s.m.nskin >= 1, "Malhas MakeHuman não encontradas."
+    assert np.any(s.m.geom_group == 3), "Corpos físicos do grupo 3 não encontrados."
+    from aux import aplicar_modo
+    opt = mujoco.MjvOption()
+    aplicar_modo(opt, True)
+    assert opt.geomgroup[3] == 0 and opt.geomgroup[2] == 1
+    assert opt.flags[mujoco.mjtVisFlag.mjVIS_SKIN] == 1
+    aplicar_modo(opt, False)
+    assert opt.geomgroup[3] == 1 and opt.geomgroup[2] == 0
+    assert opt.flags[mujoco.mjtVisFlag.mjVIS_SKIN] == 0
+    for pair in pares_corpo(s.m):
+        nomes = frozenset(s.m.geom(gid).name for gid in pair)
+        assert nomes in {
+            frozenset((s.m.geom(int(s.m.pair_geom1[i])).name,
+                       s.m.geom(int(s.m.pair_geom2[i])).name))
+            for i in range(s.m.npair)
+        }, nomes
+    # Todos os vértices visuais devem ter pesos finitos e normalizados.
+    for skin in range(visual.m.nskin):
+        total = np.zeros(visual.m.skin_vertnum[skin])
+        start = visual.m.skin_boneadr[skin]
+        for bone in range(start, start + visual.m.skin_bonenum[skin]):
+            off = visual.m.skin_bonevertadr[bone]
+            end = off + visual.m.skin_bonevertnum[bone]
+            ids = visual.m.skin_bonevertid[off:end]
+            weights = visual.m.skin_bonevertweight[off:end]
+            assert np.all(np.isfinite(weights)) and np.all(weights >= 0)
+            np.add.at(total, ids, weights)
+        assert np.allclose(total, 1, rtol=0, atol=2e-6), skin
+    # Percorrer o impacto, a troca do ponto de controlo e a finalização.
+    # O reinício deve limpar o campo do arco, o raio capturado e os Jacobianos.
+    initial = s.d.qpos.copy()
+    percurso = []
+    for i in range(12000):
+        s.passo()
+        if i % 20 == 19:
+            percurso.append(s.d.qpos.copy())
+    first = s.d.qpos.copy()
+    s.reiniciar()
+    assert np.array_equal(initial, s.d.qpos)
+    assert s.d.time == 0 and s.count == 0 and not s.eventos
+    for i in range(12000):
+        s.passo()
+        if i % 20 == 19:
+            # Recalcular o estado como faz a sincronização da janela não
+            # deve mudar o swing. O controlo prepara sempre o passo atual.
+            mujoco.mj_forward(s.m, s.d)
+            assert np.allclose(percurso[i // 20], s.d.qpos, rtol=0, atol=1e-10)
+    assert np.allclose(first, s.d.qpos, rtol=0, atol=1e-10)
+    assert not np.any(s.d.qfrc_applied) and not np.any(s.d.xfrc_applied)
+    print(
+        "APROVADO: XML único, grupos de desenho, skins, reinício e sincronização durante 6 s."
+    )
+
+
+# Compara o choque normal com os motores mantidos no comando pré-contacto.
+# É uma bifurcação curta de diagnóstico (30 ms), iniciada no mesmo estado.
+# Não modifica o controlador nem o resultado do swing principal.
+def diagnosticar_impacto():
+    """Compara o choque normal com os motores mantidos no comando pré-contacto.
+
+    É uma bifurcação curta de diagnóstico (30 ms), iniciada no mesmo estado.
+    Não modifica o controlador nem o resultado do swing principal.
+    """
+    preparar_outputs();s=Simulacao(False);m,d=s.m,s.d
+    J=np.zeros((3,m.nv));rows=[];fixed=None;t0=None
+    for _ in range(12000):
+        mujoco.mj_step1(m,d)
+        mujoco.mj_jac(m,d,J,None,d.geom('cabeca_taco').xpos,s.club)
+        v=float(np.linalg.norm(J@d.qvel));t=d.time
+        hit=any({c.geom1,c.geom2}=={s.clubgeom,s.ballgeom} for c in d.contact)
+        if hit and fixed is None:
+            fixed=copy.copy(d);ctrl=d.ctrl.copy();t0=d.time
+        s.passo(estado_preparado=True)
+        if fixed is not None:
+            mujoco.mj_step1(m,fixed)
+            mujoco.mj_jac(m,fixed,J,None,fixed.geom('cabeca_taco').xpos,s.club)
+            vf=float(np.linalg.norm(J@fixed.qvel))
+            rows.append([t,t-t0,v,vf,float(np.linalg.norm(d.ctrl-ctrl))])
+            fixed.ctrl[:]=ctrl;mujoco.mj_step2(m,fixed)
+            if t>=t0+.03:break
+    if not rows:raise RuntimeError('Não ocorreu contacto no ensaio de diagnóstico.')
+    a=np.asarray(rows);critical=a[a[:,1]<=.004+1e-10]
+    r=dict(metodo=diagnosticar_impacto.__doc__.strip(),impacto_s=t0,
+           velocidade_antes_m_s=float(a[0,2]),
+           minima_normal_primeiros_4ms_m_s=float(critical[:,2].min()),
+           minima_comando_constante_primeiros_4ms_m_s=float(critical[:,3].min()),
+           diferenca_max_velocidade_primeiros_4ms_m_s=float(np.max(abs(critical[:,2]-critical[:,3]))),
+           interpretacao='A perda no choque persiste com o comando dos motores congelado. A diferença entre as curvas mede o efeito da atualização do comando neste intervalo, incluindo a resposta às restrições.')
+    np.savetxt(DADOS/'diagnostico_impacto.csv',a,delimiter=',',header='tempo_s,tempo_apos_contacto_s,velocidade_normal_m_s,velocidade_comando_constante_m_s,alteracao_comando_Nm',comments='')
+    (DADOS/'diagnostico_impacto.json').write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding='utf-8')
+    print(json.dumps(r,ensure_ascii=False,indent=2))
+
+
+# Ensaio isolado de restituição; não representa o swing nem altera o seu estado.
+def ensaio_contacto_isolado(solref):
+    """Ensaio isolado de restituição; não representa o swing nem altera o seu estado."""
+    # Dois corpos livres, impacto normal centrado, sem gravidade nem relva.
+    xml = f'''<mujoco><option timestep=".0005" gravity="0 0 0" integrator="implicitfast"/>
+    <worldbody><body><freejoint/><geom name="face" type="box" size=".014 .055 .016" mass=".35"/></body>
+    <body pos=".06535 0 0"><freejoint/><geom name="bola" type="sphere" size=".02135" mass=".0459"/></body></worldbody>
+    <contact><pair geom1="face" geom2="bola" condim="3" friction=".25 .25 .001 .0001 .0001"
+    solref="{solref}" solimp=".95 .99 .001"/></contact></mujoco>'''
+    m = mujoco.MjModel.from_xml_string(xml)
+    d = mujoco.MjData(m)
+    d.qvel[0] = 8.0  # Condição inicial deste ensaio, não um impulso no golfista.
+    for _ in range(600):
+        mujoco.mj_step(m, d)
+    v1, v2 = float(d.qvel[0]), float(d.qvel[6])
+    return {"solref": solref, "restituicao": (v2-v1)/8,
+            "velocidade_bola_m_s": v2, "velocidade_taco_m_s": v1,
+            "fracao_energia_cinetica_final": (.35*v1*v1+.0459*v2*v2)/(.35*64)}
+
+
+def calibrar_contacto():
+    result = {"timestep_s": .0005, "original": ensaio_contacto_isolado(".002 .6"),
+              "corrigido": ensaio_contacto_isolado("-1000000 -200")}
+    assert 0 < result["corrigido"]["restituicao"] < 1
+    assert result["corrigido"]["fracao_energia_cinetica_final"] <= 1.001
+    output = json.dumps(result, indent=2, ensure_ascii=False)
+    ficheiro_dados("calibracao.json").write_text(output, encoding="utf-8")
+    print(output)
+
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--segundos", type=float, default=15.0)
@@ -404,7 +546,24 @@ if __name__ == "__main__":
     p.add_argument("--visual", action="store_true")
     p.add_argument("--desvio", type=float, default=0.0)
     p.add_argument("--saida", default="verificacao")
+    # Modos opcionais: os ensaios originais continuam acessíveis pelo mesmo script.
+    modos = p.add_mutually_exclusive_group()
+    modos.add_argument("--integridade", action="store_true",
+                       help="Verificar o XML, skins e reinício determinístico.")
+    modos.add_argument("--diagnostico-impacto", action="store_true",
+                       help="Comparar o impacto normal com comandos de motor constantes.")
+    modos.add_argument("--calibrar-contacto", action="store_true",
+                       help="Executar o ensaio isolado de restituição.")
     a = p.parse_args()
+    if a.integridade:
+        testar_integridade()
+        raise SystemExit(0)
+    if a.diagnostico_impacto:
+        diagnosticar_impacto()
+        raise SystemExit(0)
+    if a.calibrar_contacto:
+        calibrar_contacto()
+        raise SystemExit(0)
     if not np.isfinite(a.fator_velocidade) or a.fator_velocidade <= 0:
         p.error("--fator-velocidade tem de ser positivo e finito.")
     resultado = verificar(
