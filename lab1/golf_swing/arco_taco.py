@@ -82,3 +82,66 @@ class ArcoTaco:
         orient = Rotation.from_rotvec(normal * angulo).as_matrix() @ self.Rimpacto
         omega = normal * max(vt, 0) / max(rho, 0.5)
         return acc, orient, omega
+
+
+# ==========================================================================
+# Postura de finalização
+# ==========================================================================
+
+"""Preferência terminal, em graus; não é uma sequência de poses a reproduzir.
+
+Depois do impacto, os motores recuperam uma pega com cotovelos fletidos e
+antebraços desenrolados. A dinâmica inversa pode afastar-se destes ângulos
+para respeitar contactos, limites, equilíbrio e a união das duas mãos ao taco.
+"""
+
+POSTURA_FINAL = {
+    "ombro_esq_pitch": 110,
+    "ombro_esq_roll": 25,
+    "ombro_esq_axial": 0,
+    "cotovelo_esq": 125,
+    "pronacao_esq": -70,
+    "pulso_esq_flex": -25,
+    "pulso_esq_desvio": 25,
+    "ombro_dir_pitch": 128,
+    "ombro_dir_roll": -40,
+    "ombro_dir_axial": 50,
+    "cotovelo_dir": 100,
+    "pronacao_dir": 60,
+    "pulso_dir_flex": -50,
+    "pulso_dir_desvio": 0,
+}
+
+
+# ==========================================================================
+# Proteção contra colisões com o corpo
+# ==========================================================================
+
+"""Pares anatómicos usados pelo controlo e pela verificação independente.
+
+As distâncias são entre superfícies físicas, em metros. A pequena folga também
+deixa espaço para a roupa, que é visual e não participa na colisão do MuJoCo.
+"""
+
+
+def pares_corpo(m):
+    """Não comparar tecidos que estão unidos pela própria articulação do ombro."""
+    membros = [
+        nome
+        for lado in ("esq", "dir")
+        for nome in (
+            f"protecao_braco_{lado}",
+            f"segmento_cotovelo_body_{lado}",
+            f"segmento_antebraco_{lado}",
+            f"luva_{lado}",
+        )
+    ]
+    return [
+        (m.geom(corpo).id, m.geom(membro).id)
+        for corpo in ("tronco_geom", "pelvis_geom")
+        for membro in membros
+    ]
+
+
+FOLGA_CORPO = 0.018
+DISTANCIA_ATIVACAO = 0.16

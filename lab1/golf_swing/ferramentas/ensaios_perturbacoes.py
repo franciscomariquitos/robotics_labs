@@ -13,8 +13,8 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import mujoco
 from simular import Simulacao
-from protecao_corpo import pares_corpo
-from caminhos import DADOS, preparar_outputs
+from arco_taco import pares_corpo
+from dados import DADOS, preparar_outputs
 
 
 def casos():

@@ -1,33 +1,47 @@
 <?xml version='1.0' encoding='utf-8'?>
+<!-- FICHEIRO MJCF (MuJoCo XML). Os elementos descrevem o modelo; não executam uma animação. -->
+<!-- Unidades do modelo: comprimento em metros (m), massa em quilogramas (kg), tempo em segundos (s), -->
+<!-- forças em newtons (N) e binários articulares em N.m. Ângulos declarados no XML em graus. -->
+
 <mujoco model="golfista_humano">
-  <!-- ângulos em graus e range com limites  -->
-  <!-- Grupo visual 3: primitivas físicas e sites de diagnóstico, ocultos pelo script. Grupos 0/2: pele, roupa, olhos e mãos; grupo 4: bola. -->
+ 
   <compiler angle="degree" autolimits="true" />
-  <!-- 2000 steps/seg. ; grav. ; integrador temporal implícito rápido : 100 max iterações do solver de restrições/contactos 
-       1e-10 de critério de tolerância usado pelo solver iterativo ; modelo de cone de atrito elíptico-->
+  <!-- FÍSICA GLOBAL: timestep=0.0005 s => 1/0.0005 = 2000 passos físicos por segundo simulado. -->
+  <!-- gravity=(0, 0, -9.81) m/s^2: z é o eixo vertical; gravidade aponta para baixo. -->
+  <!-- integrator="implicitfast": integração temporal implícita otimizada para dinâmica com amortecimento. -->
+  <!-- iterations=100: limite de iterações do solucionador de contactos/restrições. -->
+  <!-- tolerance=1e-10: critério numérico de convergência; NÃO é uma precisão de 1e-10 metros. -->
+  <!-- cone="elliptic": formulação elíptica do cone de atrito nos contactos. -->
   <option timestep=".0005" gravity="0 0 -9.81" integrator="implicitfast" iterations="100" tolerance="1e-10" cone="elliptic" />
   <!-- informações de escala e centro da cena -->
   <statistic center="0.15 0 0.9" extent="2.4" />
+
+   <!-- RENDERIZAÇÃO: parâmetros apenas visuais-->
   <visual>
-    <!-- A luz difusa mantém as texturas legíveis. Sombras projetadas desligadas para evitar faixas de auto-sombra nas skins finas do renderizador OpenGL; não altera contactos. -->
-    <!--resolução por defeito do framebuffer de renderização -->
     <global offwidth="1280" offheight="960" />
     <!-- iluminação ambiente, difusa e especular da cena -->
     <headlight ambient=".35 .35 .35" diffuse=".45 .45 .45" specular=".03 .03 .03" />
     <quality shadowsize="4096" offsamples="4" />
   </visual>
+
+  <!-- VALORES POR DEFEITO: herdados pelas juntas/geometrias que não especificam valores proprios. -->
   <default>
     <!-- amortecimento passivo da articulação ; inércia adicional refletida na articulação -->
     <joint damping="1" armature=".015" />
-    <!--geometrias não participam na geração automática de contactos por máscaras ; 
-        cor por defeito, com componentes vermelha, verde, azul e opacidade-->
+    <!--contype: identifica os bits de contacto atribuídos à geometria
+        conaffinity: identifica os bits de contacto com os quais essa geometria é compatível; 
+        rgba=(R,G,B,A): cor e opacidade visual; não altera a dinâmica. -->
     <geom contype="0" conaffinity="0" rgba=".83 .64 .49 1" />
   </default>
-  <!-- Referencial global: x para a frente do corpo, y lateral, z para cima. O lançamento nominal segue +y. Posições e comprimentos em metros; massas em kg. -->
+
+  <!-- MUNDO FÍSICO: x aponta para a frente do corpo na postura inicial, y e lateral, z e vertical. -->
+  <!-- O lançamento nominal e no sentido +y. <worldbody> organiza a hierarquia dos corpos. -->
+  <!-- A bola e independente do golfista; a bacia é a raiz livre da árvore articulada. -->
   <worldbody>
+  <!-- Definições de luz-->
     <light name="sol" type="directional" pos="0 0 5" dir="0 0 -1" diffuse=".5 .5 .5" specular=".05 .05 .05" castshadow="false" />
     <light name="preenchimento" pos="-2 2 3" diffuse=".2 .2 .2" specular="0 0 0" castshadow="false" />
-    <!-- Plano de apoio. As máscaras contype/conaffinity são bits de contacto, não grupos visuais. condim=6 inclui atrito de deslizamento, torção e rolamento. -->
+    <!-- Chão:plano horizontal z=0 -->
     <geom name="chao" type="plane" size="50 50 .1" rgba=".28 .42 .23 1" contype="1" conaffinity="6" friction=".9 .01 .001" condim="6" solref=".01 1" />
     <!-- Bacia livre: três translações e três rotações. Não há ligação fixa ao mundo; o equilíbrio depende dos motores e das forças de contacto nos pés. -->
     <body name="pelvis" pos="-.05 0 .90">
@@ -77,7 +91,7 @@
           </body>
         </body>
       </body>
-      <!-- Três rotações entre bacia e tronco permitem enrolar o corpo, inclinar e fletir. Os limites do XML estão em graus por causa de compiler angle. -->
+      <!-- TRONCO: corpo filho da bacia, pos=(0,0,+0.08) m relativamente a ela. -->
       <body name="tronco" pos="0 0 .08">
         <joint name="tronco_yaw" type="hinge" axis="0 0 1" range="-70 70" />
         <joint name="tronco_roll" type="hinge" axis="1 0 0" range="-35 35" />
@@ -213,7 +227,7 @@
     <numeric name="kp" data="1500 1500 1500 1500 1200 1200 1500 1500 1500 1500 1200 1200 700 700 900 450 450 250 250 100 100 100 450 450 250 250 100 100 100 90" />
     <numeric name="kd" data="80 80 80 70 60 60 80 80 80 70 60 60 45 45 55 25 25 15 15 6 6 6 25 25 15 15 6 6 6 12" />
   </custom>
-  <!-- Pares explícitos são avaliados mesmo com máscaras automáticas a zero. Protegem tronco, bacia e cabeça; o contacto taco-bola e o chão continuam ativos. -->
+  <!-- Pares explícitos são avaliados mesmo com máscaras automáticas a zero. Protegem tronco, bacia e cabeça; o contacto taco-bola e o chão continuam ativos -->
   <contact>
     <!-- Contactos reais entre membros e corpo, incluindo a parte livre dos braços. O controlador antecipa-os para evitar pancadas durante o swing. -->
     <pair geom1="tronco_geom" geom2="protecao_braco_esq" condim="3" solref=".01 1" />

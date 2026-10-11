@@ -11,7 +11,7 @@ os.environ['OPENBLAS_NUM_THREADS']='1'
 import copy,json
 import numpy as np,mujoco
 from simular import Simulacao
-from caminhos import DADOS,preparar_outputs
+from dados import DADOS,preparar_outputs
 
 
 def main():

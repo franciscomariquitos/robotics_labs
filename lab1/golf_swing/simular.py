@@ -6,11 +6,11 @@ os.environ["OPENBLAS_NUM_THREADS"] = os.environ.get("GOLF_BLAS_THREADS", "1")
 from pathlib import Path
 import numpy as np, mujoco
 from scipy.spatial.transform import Rotation
-from controle_corpo import ControleCorpo
-from rotacoes import rotvec
-from postura_final import POSTURA_FINAL
+from controlo_corpo import ControloCorpo
+from aux import rotvec
+from arco_taco import POSTURA_FINAL
 from arco_taco import ArcoTaco
-from visualizacao import aplicar_modo
+from aux import aplicar_modo
 
 P = Path(__file__).resolve().parent
 
@@ -56,7 +56,7 @@ class Simulacao:
         self.stable = 0.0
         self.finish = 0.0
         self.raio_saida = None
-        self.ctrl = ControleCorpo(m, d, self.ids, fator=self.fator)
+        self.ctrl = ControloCorpo(m, d, self.ids, fator=self.fator)
         self.arco = ArcoTaco(m, self.ball0, self.R0, self.fator)
         self.J = np.zeros((3, m.nv))
         self.Jr = self.J.copy()
@@ -328,7 +328,7 @@ class Simulacao:
         mujoco.mj_step2(m, d)  # Integra velocidades/posições a partir das forças.
 
 
-def main(classe_simulacao=Simulacao, arquivo="simular.py", prefixo="resultado"):
+def main():
     import argparse
     import threading
     import time
@@ -357,18 +357,42 @@ def main(classe_simulacao=Simulacao, arquivo="simular.py", prefixo="resultado"):
     parser.add_argument(
         "--fisica", action="store_true", help="Mostrar apenas os corpos físicos, sem MakeHuman."
     )
+    parser.add_argument(
+        "--fator-velocidade", type=float, default=1.0,
+        help="Fator de velocidade/ganhos do swing: 1.0 normal, 1.10 variante rápida.",
+    )
+    parser.add_argument(
+        "--visualizacao", choices=("realista", "fisica"), default="realista",
+        help="Representação gráfica; não modifica a física (tecla V alterna).",
+    )
+    parser.add_argument(
+        "--saida", default=None,
+        help="Prefixo dos ficheiros do ensaio quando se utiliza --testar.",
+    )
     args = parser.parse_args()
+    if not np.isfinite(args.fator_velocidade) or args.fator_velocidade <= 0:
+        parser.error("--fator-velocidade tem de ser positivo e finito.")
+    realista = not (args.fisica or args.visualizacao == "fisica")
+    prefixo = args.saida or (
+        "resultado_rapido" if args.fator_velocidade != 1.0 else "resultado"
+    )
     if args.testar:
         from ferramentas.verificar import verificar
 
-        result = verificar(arquivo, args.duracao, not args.fisica, args.bola_dx, prefixo)
+        result = verificar(
+            segundos=args.duracao, visual=realista, desvio=args.bola_dx,
+            prefixo=prefixo, fator_velocidade=args.fator_velocidade,
+        )
         raise SystemExit(0 if result["aprovado"] else 1)
 
     import mujoco.viewer
 
-    sim = classe_simulacao(visual=not args.fisica, bola_dx=args.bola_dx)
+    sim = Simulacao(
+        visual=realista, bola_dx=args.bola_dx,
+        fator_velocidade=args.fator_velocidade,
+    )
     state = {"pause": args.estatico, "reset": False, "follow": False,
-             "realista": not args.fisica}
+             "realista": realista}
     lock = threading.Lock()
 
     def key(code):
@@ -391,7 +415,7 @@ def main(classe_simulacao=Simulacao, arquivo="simular.py", prefixo="resultado"):
         viewer.cam.distance = 4.0
         viewer.cam.azimuth = 135
         viewer.cam.elevation = -12
-        aplicar_modo(viewer.opt, not args.fisica)
+        aplicar_modo(viewer.opt, realista)
         while viewer.is_running():
             start = time.perf_counter()
             with lock:

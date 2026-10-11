@@ -6,12 +6,12 @@ import numpy as np
 import scipy.sparse as sp
 import osqp
 import mujoco
-from rotacoes import rotvec, rot_z, rot_y
-from protecao_corpo import pares_corpo, FOLGA_CORPO, DISTANCIA_ATIVACAO
-from postura_final import POSTURA_FINAL
+from aux import rotvec, rot_z, rot_y
+from arco_taco import pares_corpo, FOLGA_CORPO, DISTANCIA_ATIVACAO
+from arco_taco import POSTURA_FINAL
 
 
-class ControleCorpo:
+class ControloCorpo:
     """Calcula binários conciliando o gesto, apoio, pega e limites articulares."""
 
     def __init__(self, m, d, ids, fator=1.0):

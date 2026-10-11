@@ -7,28 +7,28 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import os
 
 os.environ["OPENBLAS_NUM_THREADS"] = os.environ.get("GOLF_BLAS_THREADS", "1")
-import argparse, importlib.util, json, time
+import argparse, json, time
+from simular import Simulacao
 from pathlib import Path
 import numpy as np
 import mujoco
-from protecao_corpo import pares_corpo
-from caminhos import ficheiro_dados
-from telemetria import Telemetria, COLUNAS, avaliar_impacto
+from arco_taco import pares_corpo
+from dados import ficheiro_dados
+from dados import Telemetria, COLUNAS, avaliar_impacto
 
 P = Path(__file__).resolve().parents[1]
 
 
 def verificar(
-    arquivo="simular.py",
     segundos=15.0,
     visual=False,
     desvio=0.0,
     prefixo="verificacao",
+    fator_velocidade=1.0,
 ):
-    spec = importlib.util.spec_from_file_location("swing", P / arquivo)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    s = mod.Simulacao(visual=visual, bola_dx=desvio)
+    s = Simulacao(
+        visual=visual, bola_dx=desvio, fator_velocidade=fator_velocidade
+    )
     m, d = s.m, s.d
     floor = m.geom("chao").id
     head = m.geom("cabeca").id
@@ -329,7 +329,7 @@ def verificar(
             "dedos_dir_pitch",
         ]
     }
-    from metricas_swing import avaliar_swing
+    from dados import avaliar_swing
 
     result.update(avaliar_swing(np.array(cinematica), contacto_fisico_s, s.raio_saida))
     result.update(avaliar_impacto(cinematica, telemetria.rows, contacto_fisico_s, m.opt.timestep))
@@ -399,11 +399,16 @@ def verificar(
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--arquivo", default="simular.py")
     p.add_argument("--segundos", type=float, default=15.0)
+    p.add_argument("--fator-velocidade", type=float, default=1.0)
     p.add_argument("--visual", action="store_true")
     p.add_argument("--desvio", type=float, default=0.0)
     p.add_argument("--saida", default="verificacao")
     a = p.parse_args()
-    resultado = verificar(a.arquivo, a.segundos, a.visual, a.desvio, a.saida)
+    if not np.isfinite(a.fator_velocidade) or a.fator_velocidade <= 0:
+        p.error("--fator-velocidade tem de ser positivo e finito.")
+    resultado = verificar(
+        segundos=a.segundos, visual=a.visual, desvio=a.desvio,
+        prefixo=a.saida, fator_velocidade=a.fator_velocidade,
+    )
     raise SystemExit(0 if resultado["aprovado"] else 1)

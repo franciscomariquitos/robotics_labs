@@ -10,7 +10,7 @@ os.environ["OPENBLAS_NUM_THREADS"] = "1"
 import numpy as np
 import mujoco
 from simular import Simulacao
-from protecao_corpo import pares_corpo
+from arco_taco import pares_corpo
 
 
 def main():
@@ -23,7 +23,7 @@ def main():
     assert np.array_equal(s.m.actuator_ctrlrange, visual.m.actuator_ctrlrange)
     assert s.m.nskin >= 1, "Malhas MakeHuman não encontradas."
     assert np.any(s.m.geom_group == 3), "Corpos físicos do grupo 3 não encontrados."
-    from visualizacao import aplicar_modo
+    from aux import aplicar_modo
     opt = mujoco.MjvOption()
     aplicar_modo(opt, True)
     assert opt.geomgroup[3] == 0 and opt.geomgroup[2] == 1

@@ -13,24 +13,24 @@ flowchart TB
     subgraph MODELO["1. MODELO E RECURSOS"]
         XML["golfista.xml"]
         ASSETS["assets/"]
-        VIS["visualizacao.py"]
+        VIS["aux.py: aplicar_modo"]
     end
 
     subgraph SIM["2. SIMULAÇÃO E CONTROLO"]
-        FAST["simular_mais_rapido.py"]
+        CMD_RAPIDO["CLI: --fator-velocidade 1.10"]
         MAIN["simular.py"]
         ARC["arco_taco.py"]
-        POST["postura_final.py"]
-        ROT["rotacoes.py"]
-        PROT["protecao_corpo.py"]
-        CTRL["controle_corpo.py"]
+        POST["arco_taco.py"]
+        ROT["aux.py"]
+        PROT["arco_taco.py"]
+        CTRL["controlo_corpo.py"]
         MJ["MuJoCo - Motor físico"]
     end
 
     subgraph TESTES["3. TESTES E MEDIÇÕES"]
         VERIFY["ferramentas/verificar.py"]
-        TELE["telemetria.py"]
-        MET["metricas_swing.py"]
+        TELE["dados.py"]
+        MET["dados.py"]
         PERT["ferramentas/ensaios_perturbacoes.py"]
         DIAG["ferramentas/diagnosticar_impacto.py"]
         INTEG["ferramentas/testar_integridade.py"]
@@ -49,7 +49,7 @@ flowchart TB
     XML -->|"Corpos, massas, juntas e contactos"| MJ
     VIS -->|"Configuração da aparência"| MAIN
 
-    FAST -->|"Reutiliza simulação com velocidade aumentada"| MAIN
+    CMD_RAPIDO -->|"Reutiliza simulação com velocidade aumentada"| MAIN
     ARC -->|"Trajetória e aceleração do taco"| MAIN
     POST -->|"Referências da postura final"| MAIN
 
@@ -93,7 +93,7 @@ flowchart TB
     classDef dados fill:#f1eaff,stroke:#9264be,color:#513477
 
     class XML,ASSETS,VIS modelo
-    class FAST,MAIN,ARC,POST,ROT,PROT,CTRL simulacao
+    class CMD_RAPIDO,MAIN,ARC,POST,ROT,PROT,CTRL simulacao
     class MJ fisica
     class VERIFY,TELE,MET,PERT,DIAG,INTEG,CAL teste
     class DATA,GRAPH,RENDER,PNG,ANIM dados
@@ -125,7 +125,7 @@ python3 -m pip install -r requirements.txt
 python3 simular.py               # Humano MakeHuman, velocidade normal
 python3 simular.py --fisica      # Mesmo XML, geometrias do MuJoCo
 python3 simular.py --estatico    # Inicia em pausa
-python3 simular_mais_rapido.py   # Variante rápida para comparação de resultados
+python3 simular.py --fator-velocidade 1.10   # Variante rápida para comparação de resultados
 ```
 
 O `golfista.xml` permite visualizar o humano a partir da package MakeHuman ou o corpo com as formas geométricas do MuJoCo (`--fisica` / tecla V).
@@ -151,7 +151,7 @@ Estes dados também são utilizados para criar o GIF e as imagens sequenciais.
 **Ensaio com velocidade aumentada:**
 
 ```bash
-python3 ferramentas/verificar.py --arquivo simular_mais_rapido.py --segundos 15 --saida validacao_rapida
+python3 ferramentas/verificar.py --fator-velocidade 1.10 --segundos 15 --saida validacao_rapida
 ```
 
 Executa a variante rápida durante 15 segundos simulados. Permite comparar a velocidade do taco, o instante do impacto e a velocidade da bola com o ensaio normal.
@@ -225,3 +225,5 @@ O `renderizar.py` cria o GIF e a sequência de imagens em `outputs/animacoes/`, 
 As skins MakeHuman são meramente visuais; a dinâmica deriva dos corpos rígidos, contactos e motores MuJoCo.
 
 Licenças em `assets/FONTES.md`.
+
+<!-- Organização: variante rápida via --fator-velocidade; representação via --visualizacao. -->

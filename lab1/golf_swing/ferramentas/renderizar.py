@@ -18,8 +18,8 @@ import mujoco
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from caminhos import DADOS, ANIMACOES, preparar_outputs
-from visualizacao import aplicar_modo
+from dados import DADOS, ANIMACOES, preparar_outputs
+from aux import aplicar_modo
 P = Path(__file__).resolve().parents[1]
 
 

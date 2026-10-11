@@ -1,0 +1,188 @@
+{
+  "mujoco": "3.13.0",
+  "segundos_simulados": 15.00000000000684,
+  "segundos_calculo": 31.995649284001047,
+  "visual": false,
+  "desvio_bola_m": 0.0,
+  "fase": "CONCLUIDO",
+  "eventos": [
+    {
+      "fase": "SUBIR",
+      "instante_s": 0.35800000000000026
+    },
+    {
+      "fase": "DESCER",
+      "instante_s": 1.520999999999888
+    },
+    {
+      "fase": "ACOMPANHAR",
+      "instante_s": 2.4379999999999815
+    },
+    {
+      "fase": "FINALIZAR",
+      "instante_s": 3.146500000000218
+    },
+    {
+      "fase": "CONCLUIDO",
+      "instante_s": 6.009499999999389
+    }
+  ],
+  "impacto_s": 2.4379999999999815,
+  "primeiro_contacto_fisico_s": 2.4379999999999815,
+  "velocidade_bola_max_m_s": 9.534892869083103,
+  "velocidade_bola_no_pico_xyz_m_s": [
+    0.715368960573707,
+    9.483713079771729,
+    -0.6794229137335074
+  ],
+  "desvio_direcao_bola_graus": 4.313726906939777,
+  "velocidade_taco_contacto_m_s": [
+    0.2095899663895726,
+    7.474451936496411,
+    -0.14515815461498605
+  ],
+  "contactos_taco_bola": 6,
+  "impulso_normal_bola_Ns": 0.9933227091751484,
+  "contactos_taco_chao": 0,
+  "folga_taco_chao_min_m": 0.008450827514929843,
+  "contactos_cabeca": 0,
+  "erro_pega_max_m": 0.00011946469280528225,
+  "altura_bacia_min_m": 0.8845676159678563,
+  "fracao_limite_motor_max": 1.0,
+  "avisos_mujoco": 0,
+  "falhas_qp": 0,
+  "velocidade_base_final_m_s": 0.018799609978265904,
+  "velocidade_base_max_ultimos_2s": 0.04037142982548845,
+  "yaw_final_graus": {
+    "bacia": 45.22012380058483,
+    "tronco": 85.15320311538358,
+    "pe_esq": 1.5092693184426855,
+    "pe_dir": 42.177490645498864
+  },
+  "forca_media_ultimos_2s_N": {
+    "esquerda": 531.9622104950661,
+    "direita": 185.28451731129942
+  },
+  "posicao_bola_final_m": [
+    7.667554325781545,
+    90.82719719623427,
+    0.021404749327067214
+  ],
+  "folga_cabeca_min_m": 0.01797388019589409,
+  "contactos_bracos_corpo": 0,
+  "folga_bracos_corpo_min_m": 0.008999999945394736,
+  "folgas_corpo_por_par_m": {
+    "tronco_geom/protecao_braco_esq": 0.00900000021062334,
+    "tronco_geom/segmento_cotovelo_body_esq": 0.08772898968542142,
+    "tronco_geom/segmento_antebraco_esq": 0.08935924063051069,
+    "tronco_geom/luva_esq": 0.13832468351385244,
+    "tronco_geom/protecao_braco_dir": 0.008999999945394736,
+    "tronco_geom/segmento_cotovelo_body_dir": 0.1223636501660895,
+    "tronco_geom/segmento_antebraco_dir": 0.12536365016786968,
+    "tronco_geom/luva_dir": 0.13720153821661313,
+    "pelvis_geom/protecao_braco_esq": 0.08761161667358021,
+    "pelvis_geom/segmento_cotovelo_body_esq": 0.09561161667311932,
+    "pelvis_geom/segmento_antebraco_esq": 0.09730881259223395,
+    "pelvis_geom/luva_esq": 0.19224317548282902,
+    "pelvis_geom/protecao_braco_dir": 0.11967678031659217,
+    "pelvis_geom/segmento_cotovelo_body_dir": 0.12767678031783342,
+    "pelvis_geom/segmento_antebraco_dir": 0.13067678031630195,
+    "pelvis_geom/luva_dir": 0.23881644603597077
+  },
+  "cotovelo_direito_topo": {
+    "flexao_graus": 102.55403298066314,
+    "altura_relativa_ombro_m": -0.117008404373168,
+    "altura_abaixo_pega_m": 0.1461751895835226,
+    "afastamento_lateral_m": 0.22265376075499724,
+    "abducao_graus": 39.5055975892471
+  },
+  "flexao_esquerda_25_descida_graus": 63.49564904123559,
+  "tempo_ate_flexao_esquerda_60_graus_s": 0.17999999999998018,
+  "cotovelos_corrigidos": true,
+  "intervalo_medicao_folgas_s": 0.004,
+  "forcas_externas_aplicadas": false,
+  "excesso_limite_articular_graus": 0.0,
+  "apoio_esquerdo_percentagem": 74.16725512600449,
+  "altura_calcanhar_direito_m": 0.09378445543377673,
+  "altura_pega_relativa_cabeca_m": -0.004786604917816906,
+  "articulacoes_finais_graus": {
+    "joelho_esq": 27.524540685848294,
+    "joelho_dir": 7.4043765529328445,
+    "cotovelo_esq": 144.16488074366734,
+    "cotovelo_dir": 107.48654978452434,
+    "dedos_dir_pitch": -16.532569278524754
+  },
+  "descida_progressiva": true,
+  "raio_saida_estavel": true,
+  "instante_altura_maxima_descida_s": 1.5264999999998874,
+  "duracao_inversao_apos_topo_s": 0.0009999999999998899,
+  "reducao_velocidade_inversao_m_s": 0.027289640959105396,
+  "inicio_descida_geometrica_s": 1.5274999999998873,
+  "velocidade_taco_pre_impacto_m_s": 7.478798740095723,
+  "velocidade_taco_max_descida_m_s": 7.478798740095723,
+  "instante_velocidade_max_descida_s": 2.4379999999999815,
+  "reducao_max_velocidade_descida_m_s": 0.0,
+  "amostragem_cinematica_s": 0.0005,
+  "tolerancia_monotonia_m_s": 0.02,
+  "velocidades_por_descida": {
+    "0": {
+      "instante_s": 1.5274999999998873,
+      "velocidade_m_s": 0.04921194556567815
+    },
+    "25": {
+      "instante_s": 1.9544999999998403,
+      "velocidade_m_s": 2.9799380249523333
+    },
+    "50": {
+      "instante_s": 2.1259999999998773,
+      "velocidade_m_s": 4.614456155333501
+    },
+    "75": {
+      "instante_s": 2.25399999999992,
+      "velocidade_m_s": 5.991547817110685
+    },
+    "90": {
+      "instante_s": 2.331499999999946,
+      "velocidade_m_s": 6.30131510935482
+    },
+    "100": {
+      "instante_s": 2.4379999999999815,
+      "velocidade_m_s": 7.478798740095723
+    }
+  },
+  "raio_saida_alvo_m": 1.374200973932495,
+  "raio_saida_min_m": 1.3644273723608245,
+  "raio_saida_max_m": 1.382134138131061,
+  "erro_raio_saida_max_m": 0.00977360157167051,
+  "fim_arco_raio_constante_s": 3.146500000000218,
+  "analise_impacto": {
+    "houve_contacto": true,
+    "primeiro_contacto_s": 2.4379999999999815,
+    "fim_contacto_s": 2.4409999999999825,
+    "duracao_contacto_ms": 3.000000000001002,
+    "velocidade_antes_m_s": 7.478798740095723,
+    "velocidade_apos_contacto_m_s": 4.494581682329741,
+    "velocidade_minima_no_contacto_m_s": 4.455027768661787,
+    "perda_no_contacto_percentagem": 39.902358138972815,
+    "pico_forca_normal_N": 559.5447227791634,
+    "penetracao_maxima_m": 0.005006991484603866,
+    "pico_velocidade_subida_m_s": 7.05507793286102,
+    "instante_pico_subida_s": 2.520000000000009,
+    "altura_taco_no_pico_subida_m": 0.1676226683532367,
+    "energia_bola_translacao_max_J": 2.086480477471267,
+    "velocidade_bola_saida_m_s": 9.491022558554231,
+    "velocidade_bola_saida_xyz_m_s": [
+      0.7129731948750455,
+      9.449685759411883,
+      -0.5240395774588146
+    ],
+    "energia_bola_translacao_saida_J": 2.0673247363003124,
+    "impulso_total_bola_xyz_Ns": [
+      0.03272546964477551,
+      0.4337405763571503,
+      -0.024053416605367774
+    ],
+    "erro_balanco_quantidade_movimento_Ns": 1.4546135415631153e-13
+  },
+  "aprovado": true
+}

@@ -8,7 +8,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
-from caminhos import DADOS,GRAFICOS,preparar_outputs
+from dados import DADOS,GRAFICOS,preparar_outputs
 
 BLUE='#126782';ORANGE='#de7b35';GREEN='#427b55';RED='#b33f45';GRAY='#73818a'
 COLORS=['#d8dfe2','#f1deb9','#c5e0ee','#cbe3d1','#ddd0e8','#e6e8e9']
