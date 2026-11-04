@@ -1,0 +1,59 @@
+{
+  "passed": true,
+  "failures": [],
+  "source": "SIMULATION_ONLY",
+  "feedforward": true,
+  "physics_timestep_s": 0.002,
+  "control_period_s": 0.002,
+  "record_period_s": 0.002,
+  "steps": 12734,
+  "integrator": "implicitfast",
+  "minimum_joint_margin_rad": 0.5578005784825324,
+  "max_joint_speed_rad_s": 0.5915543482378781,
+  "max_tcp_speed_m_s": 0.23156174314682895,
+  "minimum_clearance_m": 0.008180501099293979,
+  "minimum_ball_clearance_m": 0.027174044872693225,
+  "minimum_environment_clearance_m": 0.14306955914801084,
+  "minimum_self_clearance_m": 0.008180501099293979,
+  "end_joint_speed_rad_s": 7.162183266390231e-11,
+  "closest_pair": [
+    "link4_c",
+    "link6_c"
+  ],
+  "closest_time_s": 11.094,
+  "forbidden_contacts": [],
+  "min_finger_margin_m": 0.002032540098223577,
+  "max_torque_fraction": 0.20621010838509335,
+  "warnings": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "position_error_m": {
+    "mean": 5.116590513032038e-05,
+    "rms": 6.535144181881034e-05,
+    "max": 0.00012652960499479003,
+    "p95": 0.00012176655088493238
+  },
+  "orientation_error_rad": {
+    "mean": 0.00014607915404978863,
+    "rms": 0.00018543381274835856,
+    "max": 0.00035937862466997546,
+    "p95": 0.00034640786970503956
+  },
+  "max_joint_acceleration_rad_s2": 0.7809380110837802,
+  "velocity_tracking_max_rad_s": 0.0003928974386750994,
+  "finite_difference_acceleration_max_rad_s2": 0.2551199304771501,
+  "criteria": {
+    "tracking_position_max_m": 0.003,
+    "tracking_orientation_max_deg": 1.0,
+    "clearance_m": 0.005,
+    "joint_speed_rad_s": 1.0,
+    "tcp_speed_m_s": 0.25
+  },
+  "scope": "Contacts/finite state/joint and TCP speeds at every physics step; distances at record_period. No hardware fidelity claim."
+}

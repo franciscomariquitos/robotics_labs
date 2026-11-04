@@ -1,0 +1,120 @@
+{
+  "passed": true,
+  "source": "OFFLINE_ARTIFACT_AUDIT",
+  "simulation_samples_reconstructed": 301,
+  "simulation_sha256": "4d7c28e05cdb2714f459f84116300ae763b4c5e019a3b1581a237ecab00a09d2",
+  "animations": {
+    "three_quarter": {
+      "frames": 229,
+      "duration_s": 11.41,
+      "robot_pixel_bounds_xyxy": [
+        217,
+        91,
+        496,
+        408
+      ],
+      "all_display_configurations_inside_frame_and_labels": true,
+      "sha256": "442a12f7c969ba4dfac239e5f32c6d72799236471441a962ba6d0b254e1854b9"
+    },
+    "side": {
+      "frames": 229,
+      "duration_s": 11.41,
+      "robot_pixel_bounds_xyxy": [
+        224,
+        84,
+        537,
+        416
+      ],
+      "all_display_configurations_inside_frame_and_labels": true,
+      "sha256": "2899960b28b122bf3ede789ce6251300b4874a9e9fb6c0817b6db60a490bae13"
+    }
+  },
+  "cli_socket_guard_results": {
+    "dry-run": {
+      "mode": "DRY_RUN",
+      "connected": false,
+      "command_count": 4545,
+      "duration_s": 45.440000000000005,
+      "max_joint_speed_rad_s": 0.16106276846049705,
+      "first_q_rad": [
+        0.2000004247452205,
+        0.4795135649202465,
+        1.1344573774738724,
+        5.17653131204554e-06,
+        0.6549395698941826,
+        0.1500022928313518
+      ],
+      "last_q_rad": [
+        0.9582129523142751,
+        -0.13891170580484366,
+        1.2485258016428271,
+        0.38392909123836344,
+        1.1661655668813853,
+        0.5711032741979902
+      ]
+    },
+    "execute": {
+      "mode": "DRY_RUN",
+      "connected": false,
+      "command_count": 4545,
+      "duration_s": 45.440000000000005,
+      "max_joint_speed_rad_s": 0.16106276846049705,
+      "first_q_rad": [
+        0.2000004247452205,
+        0.4795135649202465,
+        1.1344573774738724,
+        5.17653131204554e-06,
+        0.6549395698941826,
+        0.1500022928313518
+      ],
+      "last_q_rad": [
+        0.9582129523142751,
+        -0.13891170580484366,
+        1.2485258016428271,
+        0.38392909123836344,
+        1.1661655668813853,
+        0.5711032741979902
+      ]
+    },
+    "acquire-ik": {
+      "source": "ACQUISITION_DRY_RUN",
+      "connected": false,
+      "requested_count": 208,
+      "hardware_results_available": false
+    }
+  },
+  "task4_analysis_reproduced": true,
+  "tex_braces_balanced": true,
+  "latex_compiled": false,
+  "preservation": {
+    "passed": true,
+    "checked_files": 99,
+    "changes": []
+  },
+  "source_sha256_at_handoff": {
+    "lite6lab/arm_swing.py": "8f695c6a2d0ef5e2d0c13dbfc24926fd31656b191a1c26d74872dcbbfb939262",
+    "lite6lab/experiments.py": "ac497656bb76cd0b73c91335a3298ca970a3294b1ae2f0f36b0946334b1b362d",
+    "lite6lab/figures.py": "88dc5862adc83bdfbce68b12b390437196029d6e477a870ab4fb9d1459cfc5b1",
+    "lite6lab/hardware.py": "19a90f26ba88d1f57e7982b55a446bd4a649b2509e594f2e6ca6085d2054b04a",
+    "lite6lab/kinematics.py": "12333652c651dacff8b5d9b5f2e9426882dc82bf08cdeeb36b69c3d266c206c6",
+    "lite6lab/redesign.py": "e99a15913cde726ce0e02605d01a5c8fc7eb7b134d9d74dc4cf03d2a97288ae5",
+    "lite6lab/redesign_figures.py": "c31046c0ee070d53dffa570b12fd4eda7cde0768d4aee18baf53243c57008c57",
+    "lite6lab/reporting.py": "f130ce0898e3a1360dbc9b63cf315c55b77b5fa22d4efa7c5a811a64e942a1a0",
+    "lite6lab/simulation.py": "dc888c1a3bb85c388095fbc4c92be8834a1da84a3008d679ddf68741709b1eb7",
+    "lite6lab/task4.py": "ef20cb305c3b43ba3b5bfea4120c8e79c04d9d6ee81cd1dc721c38fa88c0d670",
+    "lite6lab/trajectory.py": "eae903dfc4422d9ae0790cf0c5e0f7b82aab2431ea8a44c5073647657c523e2f",
+    "lite6lab/validation.py": "f092db497e0262299806c65b9175bfaea0409cb72e041618b881e6966f221c4f",
+    "lite6lab/__init__.py": "0f0f3b6b7cb4ed72c6f7aa34b6ef70d4266b2934d56392559297f5f23b147264",
+    "tests/test_arm_swing_redesign.py": "167d8109cbc3762ac6844008c42f115f284ae1226c14e909b332ebdfd132ab62",
+    "tests/test_hardware_task4.py": "490a40c984c2f136896b7700d0117a26e0dd635c9a81990613dea3ce0834b27b",
+    "tests/test_kinematics.py": "c8226378caba31392c207f5b1627bd8c297cba4f00c386428f2a695a60d0de82",
+    "tests/test_trajectory_safety.py": "bf383bf263a3521a93973ed0bf7980a6ab30e157d0e2a509fdd2d8ec938c78e4",
+    "run_lab.py": "4a2a371fb1fd9e6566c22ef046fd9f93dd76f542b49de2df4d7b2075fae50cbb",
+    "verify_outputs.py": "3c8b2fdd4ff5cacf8eb2603041a6bd5b4a775cf08c5bd27c4943a40a50c0ca83"
+  },
+  "visual_review": {
+    "method": "Two fixed-camera seven-phase panels, quantitative design gates and per-frame robot segmentation bounds.",
+    "assessment": "Rising backswing, faster distinct descent, continuous ball passage and elevated follow-through/finish visible; six-joint participation verified in telemetry.",
+    "user_aesthetic_approval_claimed": false
+  }
+}

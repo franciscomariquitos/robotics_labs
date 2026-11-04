@@ -1,0 +1,139 @@
+"""Task 4 pose requests, gated SDK acquisition and independent DH reconstruction."""
+import json
+import numpy as np
+from scipy.spatial.transform import Rotation
+from .kinematics import Kinematics,LIMITS,validate_transform,pose_error,transform
+from .trajectory import reference,JointPlan,Swing
+from .validation import summary
+from .hardware import (SOURCE_REAL,SOURCE_SIM,MOTION_KEYS,config_hash,validate_config,
+                       preflight,connect_real,sdk_pose,sdk_joints,checked)
+
+def prepare_requests(swing,extra_times=()):
+    times=np.unique(np.r_[np.linspace(0,swing.duration,201),swing.knots,swing.passage_time,extra_times])
+    return {"schema_version":1,"source":"REFERENCE_POSES_ONLY","units":"m,rad,s",
+            "frame":"world","swing":swing.to_dict(),"T_flange_tcp_simulation":transform(p=[0,0,.0811]).tolist(),
+            "samples":[{"index":i,"t_s":float(t),"T_world_tcp":reference(t,swing)[0].tolist()} for i,t in enumerate(times)]}
+
+def validate_requests(requests):
+    if requests.get("units")!="m,rad,s" or requests.get("frame")!="world":
+        raise ValueError("Requests must use SI units in world coordinates")
+    samples=requests.get("samples",[])
+    if len(samples)<101:raise ValueError("At least 101 full-trajectory requests required by this workflow")
+    t=np.array([s["t_s"] for s in samples])
+    if not np.isfinite(t).all() or np.any(np.diff(t)<=0):raise ValueError("Invalid request timestamps")
+    for s in samples:validate_transform(s["T_world_tcp"])
+    return samples
+
+def acquire(requests,config=None,execute=False,factory=None):
+    samples=validate_requests(requests)
+    if not execute:
+        return {"source":"ACQUISITION_DRY_RUN","connected":False,"requested_count":len(samples),
+                "hardware_results_available":False}
+    validate_config(config)
+    # No enabling, reset, mode/state changes or motion are used during acquisition.
+    base={k:v for k,v in config.items() if k not in MOTION_KEYS}
+    arm=(factory or connect_real)(config)
+    rows=[]
+    metadata={"schema_version":1,"source":SOURCE_REAL,"configuration":base,
+              "configuration_sha256":config_hash(base),"units":"m,rad,s","requests":requests,"records":rows}
+    try:
+        metadata["controller"]=preflight(arm,config)
+        B=np.asarray(config["T_world_base"]);F=np.asarray(config["T_flange_tcp"])
+        for sample in samples:
+            target=np.linalg.inv(B)@np.asarray(sample["T_world_tcp"])
+            if config["ik_pose_frame"]=="flange":target=target@np.linalg.inv(F)
+            pose=sdk_pose(target)
+            # Use basic signature common to older firmware; do not assume newer ref_angles/limited support.
+            code,angles=arm.get_inverse_kinematics(pose,input_is_radian=True,return_is_radian=True)
+            row={"index":sample["index"],"t_s":sample["t_s"],"sdk_requested_pose_mm_rad":pose,
+                 "status_code":int(code),"raw_returned_angles":list(angles),"q_rad":None,"validation_error":None}
+            if code==0:
+                try:
+                    q=sdk_joints(angles)
+                    if np.any(q<LIMITS[:,0]) or np.any(q>LIMITS[:,1]):raise ValueError("Joint limits violated")
+                    row["q_rad"]=q.tolist()
+                except ValueError as exc:row["validation_error"]=str(exc)
+            rows.append(row)
+    finally:
+        arm.disconnect()
+    return metadata
+
+def synthetic_records(requests,plan):
+    """Exercise analysis with exact model-matched simulation q, never fake SDK status."""
+    validate_requests(requests)
+    return {"schema_version":1,"source":SOURCE_SIM,"units":"m,rad,s","requests":requests,
+            "configuration":{"T_world_base":np.eye(4).tolist(),"T_flange_tcp":transform(p=[0,0,.0811]).tolist()},
+            "records":[{"index":s["index"],"t_s":s["t_s"],"q_rad":plan.at(s["t_s"]).tolist(),
+                        "status_code":None,"simulation_valid":True} for s in requests["samples"]]}
+
+def analyze(record):
+    source=record.get("source")
+    if source not in (SOURCE_REAL,SOURCE_SIM):raise ValueError("Unrecognized provenance")
+    if record.get("units")!="m,rad,s":raise ValueError("Record units must be explicit SI")
+    requests={s["index"]:s for s in validate_requests(record["requests"])}
+    if len(requests)!=len(record["requests"]["samples"]):raise ValueError("Duplicate requested indices")
+    c=record["configuration"];B=validate_transform(c["T_world_base"]);F=validate_transform(c["T_flange_tcp"])
+    kin=Kinematics("nominal"); rows=[];failed=[];seen=set();previous=None;jumps=[]
+    for r in record["records"]:
+        idx=r["index"]
+        if idx not in requests or idx in seen:raise ValueError("Invalid/duplicate result index")
+        seen.add(idx)
+        success=(r.get("status_code")==0 if source==SOURCE_REAL else r.get("simulation_valid") is True)
+        if not success or r.get("q_rad") is None:
+            failed.append({"index":idx,"code":r.get("status_code"),"reason":r.get("validation_error")});continue
+        q=sdk_joints(r["q_rad"])
+        if np.any(q<LIMITS[:,0]) or np.any(q>LIMITS[:,1]):
+            failed.append({"index":idx,"code":r.get("status_code"),"reason":"joint_limits"});continue
+        wanted=np.asarray(requests[idx]["T_world_tcp"])
+        actual=B@kin.fk(q,tcp=False)@F
+        error=pose_error(actual,wanted)
+        if previous is not None and abs(q-previous).max()>.3:jumps.append(idx)
+        previous=q
+        rows.append({"index":idx,"t_s":requests[idx]["t_s"],"q_rad":q.tolist(),"T_reconstructed":actual.tolist(),
+                     "position_error_vector_m":error[:3].tolist(),"orientation_error_vector_rad":error[3:].tolist(),
+                     "position_error_m":float(np.linalg.norm(error[:3])),"orientation_error_rad":float(np.linalg.norm(error[3:]))})
+    missing=sorted(set(requests)-seen)
+    result={"source":source,"fulfills_controller_acquisition":source==SOURCE_REAL,
+            "hardware_pending":source!=SOURCE_REAL,"requested_count":len(requests),"successful_count":len(rows),
+            "failed":failed,"missing_indices":missing,"branch_jump_indices":jumps,"rows":rows,
+            "reconstruction":"Manufacturer nominal standard DH, then explicit calibrated/base transforms"}
+    if rows:
+        result["position_error_m"]=summary([r["position_error_m"] for r in rows])
+        result["orientation_error_rad"]=summary([r["orientation_error_rad"] for r in rows])
+    return result
+
+def controller_plan(record):
+    a=analyze(record)
+    if record.get("source")!=SOURCE_REAL or a["failed"] or a["missing_indices"] or a["branch_jump_indices"]:
+        raise ValueError("Complete, continuous genuine controller IK is required for motion")
+    rows=sorted(record["records"],key=lambda r:r["t_s"])
+    return JointPlan(np.array([r["t_s"] for r in rows]),np.array([r["q_rad"] for r in rows]))
+
+def validate_controller_motion(record,plan,c):
+    """Nominal model check is additional evidence, not a measured-scene certificate."""
+    from .validation import check_joint_samples
+    from .simulation import make_model,set_configuration,CollisionAudit,CLEARANCE
+    import mujoco
+    swing=Swing(**record["requests"]["swing"])
+    t=np.linspace(0,swing.duration,int(np.ceil(swing.duration/.005))+1)
+    q=plan.at(t);qd=plan.at(t,1)*c["execution_speed_scale"]
+    failures,_=check_joint_samples(q,qd)
+    if failures:raise ValueError(str(failures))
+    B=np.asarray(c["T_world_base"]);F=np.asarray(c["T_flange_tcp"])
+    # The local collision model only represents the declared model/tool/world placement.
+    if not np.allclose(B,np.eye(4),atol=1e-8) or not np.allclose(F,transform(p=[0,0,.0811]),atol=.001):
+        raise ValueError("Revalidate scene for this measured base/tool transform before execution")
+    m=make_model(swing.ball);d=mujoco.MjData(m);audit=CollisionAudit(m);kin=Kinematics("nominal")
+    previous=None
+    for ti,qi in zip(t,q):
+        actual=B@kin.fk(qi,False)@F
+        err=pose_error(actual,reference(ti,swing)[0])
+        if np.linalg.norm(err[:3])>.003 or np.linalg.norm(err[3:])>np.deg2rad(1):
+            raise ValueError("Controller-plan reconstruction exceeds commissioned pose tolerance")
+        if previous is not None:
+            speed=np.linalg.norm(actual[:3,3]-previous[:3,3])/(t[1]-t[0])*c["execution_speed_scale"]
+            if speed>c["tcp_speed_limit_m_s"]:raise ValueError("Reduced TCP speed exceeded")
+        previous=actual
+        set_configuration(m,d,qi);gap,_,bad=audit.measure(d)
+        if gap<CLEARANCE or bad:raise ValueError("Controller plan failed model collision review")
+    return True

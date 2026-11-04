@@ -1,0 +1,64 @@
+{
+  "fresh_model_instances": 2,
+  "identical_all_arrays": true,
+  "max_joint_difference_rad": 0.0,
+  "second_run_metrics": {
+    "passed": true,
+    "failures": [],
+    "source": "SIMULATION_ONLY",
+    "feedforward": true,
+    "physics_timestep_s": 0.002,
+    "control_period_s": 0.002,
+    "record_period_s": 0.002,
+    "steps": 5680,
+    "integrator": "implicitfast",
+    "minimum_joint_margin_rad": 0.9980370609803508,
+    "max_joint_speed_rad_s": 0.6443993038624949,
+    "max_tcp_speed_m_s": 0.23103869484624015,
+    "minimum_clearance_m": 0.005201073473173134,
+    "minimum_ball_clearance_m": 0.0336158775323339,
+    "minimum_environment_clearance_m": 0.1499196294011905,
+    "minimum_self_clearance_m": 0.005201073473173134,
+    "end_joint_speed_rad_s": 4.169672666608615e-08,
+    "closest_pair": [
+      "link4_c",
+      "link6_c"
+    ],
+    "closest_time_s": 4.788,
+    "forbidden_contacts": [],
+    "min_finger_margin_m": 0.0020458033332557413,
+    "max_torque_fraction": 0.20145507455406458,
+    "warnings": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "position_error_m": {
+      "mean": 5.347485607849723e-05,
+      "rms": 7.017522131720652e-05,
+      "max": 0.0001370146421200949,
+      "p95": 0.00013350697349989412
+    },
+    "orientation_error_rad": {
+      "mean": 8.777556729518157e-05,
+      "rms": 0.00010983898116846531,
+      "max": 0.00022880023933489436,
+      "p95": 0.00021780506720075162
+    },
+    "max_joint_acceleration_rad_s2": 2.2569394568553887,
+    "velocity_tracking_max_rad_s": 0.0009649247426707919,
+    "finite_difference_acceleration_max_rad_s2": 0.597382631066562,
+    "criteria": {
+      "tracking_position_max_m": 0.003,
+      "tracking_orientation_max_deg": 1.0,
+      "clearance_m": 0.005,
+      "joint_speed_rad_s": 1.0,
+      "tcp_speed_m_s": 0.25
+    },
+    "scope": "Contacts/finite state/joint and TCP speeds at every physics step; distances at record_period. No hardware fidelity claim."
+  }
+}

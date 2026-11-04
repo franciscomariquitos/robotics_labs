@@ -1,0 +1,378 @@
+{
+  "passed": true,
+  "failures": [],
+  "sample_count": 5100,
+  "max_interval_s": 0.004999423721660179,
+  "minimum_joint_margin_rad": 0.5578024165645854,
+  "max_joint_speed_rad_s": 0.5915483514214767,
+  "max_joint_acceleration_rad_s2": 0.25505099463409453,
+  "max_tcp_speed_m_s": 0.23152777205753092,
+  "max_angular_speed_rad_s": 0.675648500941974,
+  "minimum_scaled_singular_value": 0.22894535216717718,
+  "maximum_scaled_condition": 13.34910361164406,
+  "minimum_clearance_m": 0.008180504446009769,
+  "minimum_ball_clearance_m": 0.02717540652529299,
+  "minimum_environment_clearance_m": 0.14307017442691528,
+  "minimum_self_clearance_m": 0.008180504446009769,
+  "closest_pair": [
+    "link4_c",
+    "link6_c"
+  ],
+  "closest_time_s": 11.093721238359969,
+  "forbidden_contacts": [],
+  "position_residual_m": {
+    "mean": 3.1450642748942226e-11,
+    "rms": 4.151931057942054e-11,
+    "max": 2.231666481794508e-10,
+    "p95": 7.128816085292894e-11
+  },
+  "orientation_residual_rad": {
+    "mean": 7.106922828915608e-11,
+    "rms": 9.708560562328039e-11,
+    "max": 6.864721424570061e-10,
+    "p95": 1.7986863219401372e-10
+  },
+  "max_joint_sample_step_rad": 0.0029574008158405607,
+  "collision_policy": {
+    "margin_m": 0.005,
+    "forbidden_pairs": [
+      [
+        "table",
+        "link1_c"
+      ],
+      [
+        "table",
+        "link2_c"
+      ],
+      [
+        "table",
+        "link3_c"
+      ],
+      [
+        "table",
+        "link4_c"
+      ],
+      [
+        "table",
+        "link5_c"
+      ],
+      [
+        "table",
+        "link6_c"
+      ],
+      [
+        "table",
+        "gripper_lite_body_c"
+      ],
+      [
+        "table",
+        "gripper_left_finger"
+      ],
+      [
+        "table",
+        "gripper_right_finger"
+      ],
+      [
+        "floor",
+        "link_base_c"
+      ],
+      [
+        "floor",
+        "link1_c"
+      ],
+      [
+        "floor",
+        "link2_c"
+      ],
+      [
+        "floor",
+        "link3_c"
+      ],
+      [
+        "floor",
+        "link4_c"
+      ],
+      [
+        "floor",
+        "link5_c"
+      ],
+      [
+        "floor",
+        "link6_c"
+      ],
+      [
+        "floor",
+        "gripper_lite_body_c"
+      ],
+      [
+        "floor",
+        "gripper_left_finger"
+      ],
+      [
+        "floor",
+        "gripper_right_finger"
+      ],
+      [
+        "ball_reference",
+        "link_base_c"
+      ],
+      [
+        "ball_reference",
+        "link1_c"
+      ],
+      [
+        "ball_reference",
+        "link2_c"
+      ],
+      [
+        "ball_reference",
+        "link3_c"
+      ],
+      [
+        "ball_reference",
+        "link4_c"
+      ],
+      [
+        "ball_reference",
+        "link5_c"
+      ],
+      [
+        "ball_reference",
+        "link6_c"
+      ],
+      [
+        "ball_reference",
+        "gripper_lite_body_c"
+      ],
+      [
+        "ball_reference",
+        "gripper_left_finger"
+      ],
+      [
+        "ball_reference",
+        "gripper_right_finger"
+      ],
+      [
+        "link_base_c",
+        "link2_c"
+      ],
+      [
+        "link_base_c",
+        "link3_c"
+      ],
+      [
+        "link_base_c",
+        "link4_c"
+      ],
+      [
+        "link_base_c",
+        "link5_c"
+      ],
+      [
+        "link_base_c",
+        "link6_c"
+      ],
+      [
+        "link_base_c",
+        "gripper_lite_body_c"
+      ],
+      [
+        "link_base_c",
+        "gripper_left_finger"
+      ],
+      [
+        "link_base_c",
+        "gripper_right_finger"
+      ],
+      [
+        "link1_c",
+        "link3_c"
+      ],
+      [
+        "link1_c",
+        "link4_c"
+      ],
+      [
+        "link1_c",
+        "link5_c"
+      ],
+      [
+        "link1_c",
+        "link6_c"
+      ],
+      [
+        "link1_c",
+        "gripper_lite_body_c"
+      ],
+      [
+        "link1_c",
+        "gripper_left_finger"
+      ],
+      [
+        "link1_c",
+        "gripper_right_finger"
+      ],
+      [
+        "link2_c",
+        "link4_c"
+      ],
+      [
+        "link2_c",
+        "link5_c"
+      ],
+      [
+        "link2_c",
+        "link6_c"
+      ],
+      [
+        "link2_c",
+        "gripper_lite_body_c"
+      ],
+      [
+        "link2_c",
+        "gripper_left_finger"
+      ],
+      [
+        "link2_c",
+        "gripper_right_finger"
+      ],
+      [
+        "link3_c",
+        "link5_c"
+      ],
+      [
+        "link3_c",
+        "link6_c"
+      ],
+      [
+        "link3_c",
+        "gripper_lite_body_c"
+      ],
+      [
+        "link3_c",
+        "gripper_left_finger"
+      ],
+      [
+        "link3_c",
+        "gripper_right_finger"
+      ],
+      [
+        "link4_c",
+        "link6_c"
+      ],
+      [
+        "link4_c",
+        "gripper_lite_body_c"
+      ],
+      [
+        "link4_c",
+        "gripper_left_finger"
+      ],
+      [
+        "link4_c",
+        "gripper_right_finger"
+      ],
+      [
+        "link5_c",
+        "gripper_lite_body_c"
+      ],
+      [
+        "link5_c",
+        "gripper_left_finger"
+      ],
+      [
+        "link5_c",
+        "gripper_right_finger"
+      ],
+      [
+        "link6_c",
+        "gripper_left_finger"
+      ],
+      [
+        "link6_c",
+        "gripper_right_finger"
+      ],
+      [
+        "gripper_left_finger",
+        "gripper_right_finger"
+      ]
+    ],
+    "exemptions": [
+      [
+        "table",
+        "floor",
+        "fixed environment pair"
+      ],
+      [
+        "table",
+        "ball_reference",
+        "fixed environment pair"
+      ],
+      [
+        "table",
+        "link_base_c",
+        "base mounting interface"
+      ],
+      [
+        "floor",
+        "ball_reference",
+        "fixed environment pair"
+      ],
+      [
+        "link_base_c",
+        "link1_c",
+        "direct mechanical joint interface"
+      ],
+      [
+        "link1_c",
+        "link2_c",
+        "direct mechanical joint interface"
+      ],
+      [
+        "link2_c",
+        "link3_c",
+        "direct mechanical joint interface"
+      ],
+      [
+        "link3_c",
+        "link4_c",
+        "direct mechanical joint interface"
+      ],
+      [
+        "link4_c",
+        "link5_c",
+        "direct mechanical joint interface"
+      ],
+      [
+        "link5_c",
+        "link6_c",
+        "direct mechanical joint interface"
+      ],
+      [
+        "link6_c",
+        "gripper_lite_body_c",
+        "same rigid cluster"
+      ],
+      [
+        "gripper_lite_body_c",
+        "gripper_left_finger",
+        "direct mechanical joint interface"
+      ],
+      [
+        "gripper_lite_body_c",
+        "gripper_right_finger",
+        "direct mechanical joint interface"
+      ]
+    ],
+    "method": "mj_geomDistance, all forbidden collision geoms; finite samples, not a swept-volume proof"
+  },
+  "limitations": "Finite full-geometry checks with interpolation refinement; no continuous swept-volume certificate. Acceleration is measured; manufacturer acceleration/jerk limits unverified.",
+  "max_joint_jerk_rad_s3": 0.304851761416834,
+  "research_criteria": {
+    "reference_acceleration_rad_s2": 1.0,
+    "reference_jerk_rad_s3": 6.0,
+    "clearance_m": 0.008,
+    "uncertainty_reserve_above_original_5mm_m": 0.003,
+    "scope": "Additional engineering project caps, not verified manufacturer acceleration/jerk limits."
+  }
+}

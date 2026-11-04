@@ -1,0 +1,97 @@
+{
+  "configurations": [
+    {
+      "t_s": 0.0,
+      "phase": "Address"
+    },
+    {
+      "t_s": 3.693696368888771,
+      "phase": "Takeaway"
+    },
+    {
+      "t_s": 8.35941809801143,
+      "phase": "Mid-backswing"
+    },
+    {
+      "t_s": 12.441924610993755,
+      "phase": "Top"
+    },
+    {
+      "t_s": 13.11845426171654,
+      "phase": "Transition"
+    },
+    {
+      "t_s": 16.106460219075508,
+      "phase": "Downswing"
+    },
+    {
+      "t_s": 18.0796717003503,
+      "phase": "Ball passage"
+    },
+    {
+      "t_s": 21.0657336069888,
+      "phase": "Follow-through"
+    },
+    {
+      "t_s": 24.88384922198751,
+      "phase": "Finish"
+    }
+  ],
+  "rendered_source": "Saved actual q and finger positions, linearly interpolated only at display timestamps.",
+  "camera_settings": {
+    "three_quarter": {
+      "azimuth": 226.4591559026,
+      "elevation": -18.0,
+      "lookat": [
+        0.04,
+        0.0,
+        0.39
+      ],
+      "distance": 1.65
+    },
+    "side": {
+      "azimuth": 191.4591559026,
+      "elevation": -8.0,
+      "lookat": [
+        0.04,
+        0.0,
+        0.39
+      ],
+      "distance": 1.65
+    }
+  },
+  "animations": {
+    "three_quarter": {
+      "file": "swing_three_quarter.gif",
+      "frames": 511,
+      "playback_duration_s": 25.52,
+      "simulated_duration_s": 25.467064438127842,
+      "speed_multiplier": 1.0
+    },
+    "previous_three_quarter": {
+      "file": "previous_matched_three_quarter.gif",
+      "frames": 229,
+      "playback_duration_s": 11.41,
+      "simulated_duration_s": 11.360000000000001,
+      "speed_multiplier": 1.0
+    },
+    "side": {
+      "file": "swing_side.gif",
+      "frames": 511,
+      "playback_duration_s": 25.52,
+      "simulated_duration_s": 25.467064438127842,
+      "speed_multiplier": 1.0
+    },
+    "previous_side": {
+      "file": "previous_matched_side.gif",
+      "frames": 229,
+      "playback_duration_s": 11.41,
+      "simulated_duration_s": 11.360000000000001,
+      "speed_multiplier": 1.0
+    }
+  },
+  "attached_geometry": "unchanged stock narrow gripper",
+  "physical_state_override": false,
+  "path_overlay": "Reference TCP line, not attached geometry",
+  "comparison": "Same camera, SI scale and 1x physical playback; durations intentionally differ."
+}

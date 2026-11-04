@@ -1,0 +1,74 @@
+{
+  "configurations": [
+    {
+      "t_s": 0.0,
+      "phase": "Address"
+    },
+    {
+      "t_s": 3.624,
+      "phase": "Backswing"
+    },
+    {
+      "t_s": 4.88,
+      "phase": "Transition"
+    },
+    {
+      "t_s": 6.65,
+      "phase": "Downswing"
+    },
+    {
+      "t_s": 7.5600000000000005,
+      "phase": "Ball passage"
+    },
+    {
+      "t_s": 9.510000000000002,
+      "phase": "Follow-through"
+    },
+    {
+      "t_s": 11.200000000000001,
+      "phase": "Finish"
+    }
+  ],
+  "rendered_source": "Saved actual simulated q and finger positions; linear interpolation only to display timestamps.",
+  "camera_settings": {
+    "three_quarter": {
+      "azimuth": 226.45915590261646,
+      "elevation": -25.0,
+      "lookat": [
+        0.1,
+        0.0,
+        0.28
+      ],
+      "distance": 1.12
+    },
+    "side": {
+      "azimuth": 191.45915590261646,
+      "elevation": -37.24225668350351,
+      "lookat": [
+        0.1,
+        0.0,
+        0.28
+      ],
+      "distance": 1.12
+    }
+  },
+  "animations": {
+    "three_quarter": {
+      "file": "swing_three_quarter.gif",
+      "frames": 229,
+      "playback_duration_s": 11.41,
+      "simulated_duration_s": 11.360000000000001,
+      "speed_multiplier": 1.0
+    },
+    "side": {
+      "file": "swing_side.gif",
+      "frames": 229,
+      "playback_duration_s": 11.41,
+      "simulated_duration_s": 11.360000000000001,
+      "speed_multiplier": 1.0
+    }
+  },
+  "attached_geometry": "stock narrow gripper only",
+  "physical_state_override": false,
+  "path_overlay": "Desired TCP path as a line, no collision or attached geometry"
+}

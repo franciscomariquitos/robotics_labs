@@ -1,0 +1,41 @@
+{
+  "uncertainty": {
+    "joint_offset_bound_deg": 0.25,
+    "surface_displacement_per_body_m": 0.001,
+    "time_count": 109,
+    "corners_per_time": 64,
+    "configuration_count": 6976,
+    "minimum_perturbed_gap_m": 0.008158373091281647,
+    "gap_after_assumed_surface_erosion_m": 0.006158373091281647,
+    "remaining_above_original_5mm_m": 0.001158373091281647,
+    "worst": {
+      "t_s": 11.20550835277625,
+      "offset_deg": [
+        -0.25,
+        0.25,
+        0.25,
+        0.25,
+        -0.25,
+        0.25
+      ],
+      "pair": [
+        "link4_c",
+        "link6_c"
+      ]
+    },
+    "minimum_scaled_singular_value": 0.22656110422693318,
+    "minimum_joint_margin_rad": 0.5534378261788147,
+    "forbidden_contacts": [],
+    "passed": true,
+    "limitations": "Assumed bounded perturbations, sampled time/corners. Interior offset extrema and continuous swept volumes are not certified. No payload/dynamic/calibration uncertainty claim."
+  },
+  "critical_clearance_refinement": {
+    "samples": 1008,
+    "window_step_s": 0.0002,
+    "reference_min_gap_m": 0.00818050444077897,
+    "authored_to_ik_plan_max_joint_difference_rad": 3.0136915185607904e-10,
+    "passed": true
+  },
+  "physical_validation": false,
+  "passed": true
+}
