@@ -5,6 +5,7 @@ No physical robot was connected, enabled or moved. Controller IK data remain pen
 [Machine-readable verification](offline_verification.json) records the checks and package versions.
 
 - **83 regression tests passed**, including original Task 1/Task 2 tests and strict fake-controller cases. [Complete test output](test_results.txt).
+- A fresh Windows sparse checkout passed the documented `setup_lab.ps1` installation with its own newly created CPython 3.12 environment, then all 83 tests. All 31 model assets were downloaded afresh and verified; package consistency, rendering, document/hash checks and disconnected diagnostic/IK/swing commands passed. The command-scoped Windows workaround is in the [installation instructions](../README.md#install-and-check-windows-powershell).
 - CPython 3.12.10, pinned dependencies and SDK 1.18.4 pass readiness checks; `pip check` reports no broken requirements.
 - SDK import and disconnected construction are verified with sockets blocked. Dry-run/diagnostic/IK defaults create no socket.
 - MuJoCo stepping, offscreen rendering and all 31 pinned model files pass checks.

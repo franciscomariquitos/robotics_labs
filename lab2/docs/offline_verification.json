@@ -9,7 +9,7 @@
   },
   "markdown": {
     "documents": 10,
-    "local_links": 39,
+    "local_links": 41,
     "broken": [],
     "ignored_targets": [],
     "scope": "Current public documentation; historical archived session docs retain original local paths"
@@ -114,5 +114,23 @@
   "artifact_audit_passed": true,
   "sdk_signatures_checked": true,
   "date": "2026-11-04",
-  "timezone": "Europe/London"
+  "timezone": "Europe/London",
+  "fresh_windows_sparse_checkout": {
+    "passed": true,
+    "model_download_verified_files": 31,
+    "test_count": 83,
+    "readiness_passed": true,
+    "documentation_and_frozen_hashes_passed": true,
+    "environment": "New independent CPython 3.12 virtual environment created by the documented setup_lab.ps1 installer; independent checkout and freshly downloaded model assets",
+    "installation_command": "powershell -ExecutionPolicy Bypass -File .\\lab2\\setup_lab.ps1",
+    "installation_passed": true,
+    "pinned_dependency_installation_passed": true,
+    "pip_check_passed": true,
+    "offscreen_render_passed": true,
+    "offline_cli_smoke_checks": [
+      "diagnose: disconnected",
+      "ik: disconnected, 208 requests",
+      "swing: disconnected, reference interval 0-2 s"
+    ]
+  }
 }

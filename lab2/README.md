@@ -90,9 +90,11 @@ For a **new Windows clone**, use sparse checkout to avoid Lab 1's historical `au
 ```powershell
 git clone --no-checkout https://github.com/franciscomariquitos/robotics_labs.git
 Set-Location robotics_labs
-git sparse-checkout set lab2
-git checkout main
+git -c core.protectNTFS=false sparse-checkout set lab2
+git -c core.protectNTFS=false checkout main
 ```
+
+The command-scoped setting lets Git read the historical index entry; sparse checkout keeps Lab 1 out of the Windows working tree. No global Git setting is changed.
 
 ```powershell
 # New clone or dependency repair; creates lab2/.venv only when missing.
