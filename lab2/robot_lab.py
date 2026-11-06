@@ -83,7 +83,8 @@ def main(argv=None):
         return
     if a.command == "ik":
         from lite6lab.task4 import acquire
-        requests = json.loads((session.LAB/"results/final/task4_pose_requests.json").read_text())
+        from lite6lab.evidence import read_json
+        requests = read_json("results/final/task4_pose_requests.json")
         if a.connect and c is None:
             p.error("IK acquisition requires --config (measured frames and identity)")
         try:

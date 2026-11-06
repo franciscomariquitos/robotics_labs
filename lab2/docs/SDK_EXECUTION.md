@@ -37,9 +37,9 @@ All nonzero returns abort. Motion polling rejects faults, warnings, mode changes
 
 ## Timed mode 1 remains uncommissioned
 
-The saved Task 2 duration is **25.4671 s**. `run_lab.py dry-run` preserves the historical offline 100 Hz target schedule at 25% reference speed: **10,188 targets over 101.8683 s**. It creates no SDK object. Simulation's 500 Hz compensation is never exported.
+The archived academic baseline lasts **25.4671 s**. Its former 100 Hz dry-run schedule and runner were removed from the active project. Simulation compensation is never exported to the controller.
 
-The [manufacturer servo guide](https://docs.supportarticle.ufactory.cc/support_articles/developer/ufactory-servo-mode-guide.html) specifies regularly interpolated targets and recommends 50–200 Hz operation on real-time Linux. Windows scheduling and round-trip reads do not establish those guarantees. `run_lab.py execute --allow-motion` and `hardware.run_motion(..., execute=True)` therefore reject live streaming before connection. The legacy `stream` function is retained for mock regression, not a supported laboratory command.
+The [manufacturer servo guide](https://docs.supportarticle.ufactory.cc/support_articles/developer/ufactory-servo-mode-guide.html) specifies regularly interpolated targets and recommends 50–200 Hz operation on real-time Linux. Windows scheduling and round-trip reads do not establish those guarantees. `hardware.run_motion(..., execute=True)` therefore rejects live streaming before connection. The legacy `stream` function is retained for mock regression, not a supported laboratory command.
 
 Exact timed execution needs: measured firmware behavior; approved reduced/acceleration/jerk constraints; a qualified host/network; validated interpolation and tracking at the selected rate; start and full-path reviews; and an independent response to host/network failure. Re-enabling that path requires a separately reviewed implementation and physical qualification. No flag in the quick start bypasses this limitation. WSL is not presumed to supply real-time scheduling.
 

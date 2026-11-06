@@ -1,49 +1,32 @@
-# Publication and reproducibility
+# Publication and provenance
 
-The [selected reference](../approved/README.md) and the academic `high_open`
-baseline in `results/final/` are separate datasets. Their numerical evidence
-and the original Task 1/Task 2 source bytes are preserved. The selected
-manifest checks the trajectory, simulation, curve-building code and model
-before preview or planning. Hardware qualification remains pending.
+The current selected reference is in `approved/`. Its manifest checks the
+trajectory, recorded simulation, curve-building code and pinned model inputs
+before preview or planning. No selected trajectory or recorded state was changed
+by repository cleanup. Hardware qualification remains pending.
 
-The pinned MuJoCo Menagerie model is retrieved by `fetch_model.py` using
-`model_manifest.json`, verified against Git blob hashes and checked against
-`model_checksums.json`. Its upstream BSD-3-Clause licence is downloaded with
-the assets. Vendor installations are excluded from Git.
+[report.zip](../report.zip) packages the academic LaTeX report, its 16 figures
+and the numerical evidence behind its historical baseline. All 40 files retain
+their exact bytes from Git commit `c50828b`; the ZIP contains an individual-file
+manifest and has a [published SHA-256 checksum](../report.zip.sha256).
+`lite6lab/evidence.py` reads baseline data directly from the ZIP, without creating
+extracted copies. The original 220-test result in that historical report belongs
+to its original snapshot; current tests cover the retained implementation.
 
-Lab 2's `.gitattributes` disables newline conversion because integrity checks
-hash exact bytes. This setting is scoped to Lab 2.
+Obsolete candidate arrays, duplicate exports, four old animations, historical
+comparison directories, report-generation code and superseded guides were
+deleted. Their previous versions remain in Git history. The report's model and
+physical evidence remain distinct from the current 11.85 s selected simulation.
 
-## Publication cleanup — 6 November 2026
+The MuJoCo Menagerie model is fetched at the pinned revision, with its upstream
+BSD-3-Clause licence, and verified against `model_manifest.json` and
+`model_checksums.json`. Vendor installations are local. Lab 2 disables newline
+conversion because source manifests hash exact bytes.
 
-Duplicate historical code, report copies, figures, animations and session
-notes were removed from `results/baseline_previous/` and
-`results/baseline_diagonal/`. These folders retain the four numerical inputs
-used by the comparison pipeline: parameters, joint plan, simulated states and
-simulation metrics. Each retained file keeps its original hash. Historical
-manifest indexes and `frozen_baseline.json` now list the published subset;
-the numerical data were not regenerated. Full earlier snapshots remain in
-Git history at commit `29c0be1`.
+Course originals, source media, physical logs, measured configurations, virtual
+environments and temporary files are excluded from publication. Published robot
+animations and figures come from this project's simulation or numerical results.
+The selected GIF is a 20 fps conversion of its original frozen MP4.
 
-Superseded editor/experiment launchers, handoff notes, local-input inspection
-and stale verification logs are excluded from the current project. The
-selected preview now lives in `lite6lab/preview.py`; numerical regressions
-import the trajectory builder directly. Current entry points are
-[README](../README.md) and [START_HERE](../START_HERE.md).
-
-Local archives, configurations, robot identifiers, raw physical logs,
-environments and generated temporary files are excluded from publication.
-The reviewed [physical session summary](../results/hardware_session_20261105.json)
-is kept as report evidence and identifies its raw records by hash.
-
-The supplied course PDF, instructor examples, source videos and extracted
-reference imagery are not redistributed. [Research attribution](../REFERENCE_ANALYSIS.md)
-records the sources. Published robot animations, storyboards and plots come
-from this project's simulation or numerical results. `approved/swing.gif`
-is a display conversion of the frozen `approved/swing.mp4` at 20 fps;
-the original video, states and hashes remain unchanged.
-
-Run `verify_preparation.py` for documentation, report and preservation checks,
-and `verify_outputs.py` for saved-state/GIF consistency. New simulation runs
-can change numerical results or container bytes and need a separately
-reviewed baseline. Lab 1 is outside this cleanup.
+[Research attribution](../REFERENCE_ANALYSIS.md) records the consulted sources.
+Lab 1 is outside this cleanup.

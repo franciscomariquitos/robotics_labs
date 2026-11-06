@@ -12,7 +12,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from lite6lab import fast_swing
-from lite6lab.experiments import load_final
+from lite6lab.evidence import load_final
 from lite6lab.kinematics import transform
 from test_lab_session import MotionArm, ReadArm, session_config
 from test_hardware_task4 import FakeClock

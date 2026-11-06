@@ -21,7 +21,7 @@ class UpswingTimingTests(unittest.TestCase):
     def setUpClass(cls):
         with patch('socket.socket', side_effect=AssertionError('Offline only')):
             # Exercise the original 19s clock independently of newer presets.
-            config = json.loads((LAB/'swing_open_fast.json').read_text())
+            config = json.loads((LAB/'tests/fixtures/swing_open_fast.json').read_text())
             raw = ContinuousFollowThrough(SmoothedPassage(LockedFinish(config['base_controls'])))
             cls.original = RetimedSwing(raw, 19., 9.1, raw.ball_time,
                 followthrough_core=[18.5, 23.], followthrough_blend_s=2.)

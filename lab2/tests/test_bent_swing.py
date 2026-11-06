@@ -18,7 +18,7 @@ class BentSwingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         with patch('socket.socket', side_effect=AssertionError('Offline only')):
-            cls.config = json.loads((LAB/'swing_flow_left.json').read_text())
+            cls.config = json.loads((LAB/'tests/fixtures/swing_flow_left.json').read_text())
             cls.plan = build(cls.config)
             cls.kin = Kinematics('mjcf')
 
@@ -31,7 +31,7 @@ class BentSwingTests(unittest.TestCase):
         self.assertLess(p.at(times)[:, 2].max(), np.deg2rad(110.))
 
     def test_outward_elbow_and_hand_behind_head_are_geometric_not_camera_dependent(self):
-        from lite6lab.experiments import load_final
+        from lite6lab.evidence import load_final
         p = self.plan
         swing, _ = load_final()
         front = np.r_[swing.ball[:2], 0.]

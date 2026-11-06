@@ -86,6 +86,6 @@ A duracao nativa e medida, nao imposta exatamente pelo parametro de tempo.
 Nao ha regresso automatico depois do final.
 
 [Detalhes, dados de revisao e fontes](docs/CONTINUOUS_EXECUTION.md).
-O relatorio e os dados necessarios as comparacoes estao incluidos no repositorio.
+O [relatorio e os dados de suporte](report.zip) estao compactados num unico ZIP.
 Os snapshots completos anteriores ficam no historico Git; duplicacoes e notas
 de desenvolvimento foram retiradas da publicacao. Ver [proveniencia](docs/PROVENANCE.md).

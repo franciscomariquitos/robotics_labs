@@ -16,7 +16,7 @@ class OpenFinishTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         with patch('socket.socket', side_effect=AssertionError('Offline only')):
-            cls.baseline = LockedFinish(load_controls(LAB/'swing_finish_refined.json'))
+            cls.baseline = LockedFinish(load_controls(LAB/'tests/fixtures/swing_finish_refined.json'))
             cls.plan = OpenFinish(cls.baseline, [208, -55, -55, 130], .55)
 
     def test_accepted_motion_is_exact_before_the_cutoff(self):

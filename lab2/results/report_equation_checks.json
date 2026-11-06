@@ -1,7 +1,0 @@
-{
-  "passed": true,
-  "configurations": 32,
-  "matrix_comparisons": 192,
-  "maximum_absolute_error": 1.2246467991473532e-16,
-  "method": "Explicit six matrices as printed in report, compared to standard DH elemental formula."
-}

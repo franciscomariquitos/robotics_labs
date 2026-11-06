@@ -1,31 +1,9 @@
-﻿.venv/
+.venv/
 __pycache__/
 *.pyc
 *.log
-verification/
-vendor/
-review/
-lab_2_2026.pdf
-lab2_ufactory_pick_and_place.py
-lab2_ufactory_velocity_test.py
-# Course originals and extracted copyrighted media remain local, unchanged.
-results/final/frames/
-results/final/baseline_inspect_*.png
-results/physical/
-results/preservation_baseline.json
-results/preservation_final.json
-hardware_config.local.json
-session_config.local.json
 *.local.json
-archive/
-report/*.aux
-report/*.log
-report/*.out
-report/*.toc
-report/*.synctex.gz
-report/*.pdf
-# Local historical archives are excluded from publication.
-# Superseded notes and experiment pointers remain local.
-HANDOFF.md
-PROJECT_CONTEXT.md
-results/outward_current.txt
+*.local.zip
+vendor/
+verification/
+results/physical/

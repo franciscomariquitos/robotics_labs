@@ -86,7 +86,7 @@ def jog_targets(start, delta_deg):
 
 
 def swing_targets(start_s=0., end_s=None, record=None):
-    from .experiments import load_final
+    from .evidence import load_final
     from .task4 import controller_plan
     swing, plan = load_final()
     if record is not None:
@@ -112,7 +112,7 @@ def swing_targets(start_s=0., end_s=None, record=None):
 def audit_path(q, speed, acceleration, tcp_speed=.025):
     """Sample the complete unblended nominal joint segments, not just endpoints."""
     from .simulation import make_model, set_configuration, CollisionAudit
-    from .experiments import load_final
+    from .evidence import load_final
     import mujoco
     q = np.asarray(q, dtype=float)
     if q.ndim != 2 or q.shape[1] != 6 or len(q) < 2 or not np.isfinite(q).all():

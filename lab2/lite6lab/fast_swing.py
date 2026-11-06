@@ -80,7 +80,7 @@ def build_plan(start, duration=25., total_budget=30., speed=.65, acceleration=1.
     if not isinstance(nodes, int) or not 5 <= nodes <= 65:
         raise ValueError('Use 5..65 reference nodes')
     if reference is None:
-        from .experiments import load_final
+        from .evidence import load_final
         reference = load_final()
     swing, original = reference
     times = np.unique(np.r_[np.linspace(0, swing.duration, nodes), swing.knots])

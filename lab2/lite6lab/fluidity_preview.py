@@ -73,7 +73,7 @@ class Stopped:
 
 
 def build_comparison(duration=25.):
-    from .experiments import load_final
+    from .evidence import load_final
     if not np.isfinite(duration) or not 20 <= duration <= 30:
         raise ValueError('Offline swing duration must be 20..30 seconds')
     swing, original = load_final()

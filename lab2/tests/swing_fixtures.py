@@ -5,7 +5,7 @@ from pathlib import Path
 
 def legacy_curved_config():
     lab = Path(__file__).resolve().parents[1]
-    c = json.loads((lab/'swing_open_fast.json').read_text())
+    c = json.loads((lab/'tests/fixtures/swing_open_fast.json').read_text())
     c.update(duration_s=15.15,
         continuous_finish=dict(finish_deg=[208., -55., -55., 130.], base_delta_deg=18.,
             shoulder_delta_deg=-8., start_s=14.9, roll_bridge_deg=102., roll_bridge_speed_deg_s=4.),

@@ -11,7 +11,7 @@ from unittest.mock import patch, Mock
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from lite6lab import diagnostics, session
-from lite6lab.experiments import load_final
+from lite6lab.evidence import load_final
 from lite6lab.kinematics import Kinematics, transform
 from lite6lab.hardware import sdk_pose
 from test_hardware_task4 import FakeClock, config

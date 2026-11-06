@@ -18,7 +18,7 @@ class ContinuousFollowThroughTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         with patch('socket.socket', side_effect=AssertionError('Offline only')):
-            config = json.loads((LAB/'swing_open_fast.json').read_text())
+            config = json.loads((LAB/'tests/fixtures/swing_open_fast.json').read_text())
             cls.old = SmoothedPassage(LockedFinish(config['base_controls']))
             cls.path = ContinuousFollowThrough(cls.old)
             cls.plan = RetimedSwing(cls.path, 19., 9.1, cls.path.ball_time,

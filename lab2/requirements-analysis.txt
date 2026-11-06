@@ -1,3 +1,0 @@
-﻿# PDF inspection only; install alongside requirements.txt.
-PyMuPDF==1.26.7
-
