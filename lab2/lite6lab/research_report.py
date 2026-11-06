@@ -13,11 +13,13 @@ def table(headers,rows):
         '\n'+r'\bottomrule\end{tabular}\end{center}'+'\n')
 
 def generate_research_report():
+    physical=read(RESULTS/'hardware_session_20261105.json')
+    motion=physical['motion_review'];ik=physical['controller_ik']
     s,plan=load_final();pm=read(FINAL/'plan_metrics.json');sm=read(FINAL/'simulation_metrics.json')
     k=read(RESULTS/'kinematics_metrics.json');comp=read(FINAL/'baseline_comparison.json');old,new=comp['previous'],comp['redesigned']
     candidates=read(RESULTS/'research/candidate_comparison.json');task=read(FINAL/'task4_simulation_only_analysis.json')
     audit=read(FINAL/'research_audit.json');dry=read(FINAL/'dry_run.json');chosen=next(r for r in candidates if r['parameters']['name']==s.name)
-    testlog=LAB/'docs/test_results.txt'
+    testlog=LAB/'verification/readiness_tests.log'
     if not testlog.exists():testlog=RESULTS/'tests_research.log'
     raw=testlog.read_bytes() if testlog.exists() else b''
     log=raw.decode('utf-16' if raw[:2]==b'\xff\xfe' else 'utf-8',errors='replace')
@@ -30,7 +32,7 @@ def generate_research_report():
 \usepackage{microtype}
 \title{Robotics Laboratory 2\\Research-Driven Whole-Arm Golf Swing with the Lite 6}
 \author{Simulation and implementation report}
-\date{4 November 2026}
+\date{5 November 2026}
 \begin{document}\maketitle
 \begin{abstract}
 The independently validated Lite 6 forward kinematics is retained. A supplied
@@ -38,9 +40,11 @@ animated golf swing and phase image inform a new high backswing, continuous
 reversal, low noncontact passage and elevated finish. Several distinct robot
 posture families are compared under full-path kinematic, collision and dynamic
 checks. Orientation is free during task design and fully specified afterwards;
-no redundancy is assumed for a fixed six-dimensional pose. All reported motion
-is simulated, with the stock gripper and no club or added geometry. Task 3 is
-verified by disconnected dry-runs; genuine Task 4 controller IK remains pending.
+no redundancy is assumed for a fixed six-dimensional pose. Model-based results
+are distinguished from a logged physical mode-0 trial with the stock gripper
+and no club. The trial completed, but stopped between intermediate targets.
+Controller-level blending experiments remain planned; diagnostic controller IK
+results do not establish calibrated physical accuracy.
 \end{abstract}
 '''
     # Reuse the complete validated frame/DH derivation, including all six matrices.
@@ -49,7 +53,7 @@ verified by disconnected dry-runs; genuine Task 4 controller IK remains pending.
         'FKROT':f"{k['matched_orientation_rad']['max']:.3g}",'JAC':f"{k['jacobian_absolute_max']:.3g}",
         'FD':f"{k['finite_difference_absolute_max']:.3g}",'NOMINAL':f"{1000*k['nominal_position_m']['max']:.4f}"}.items():
         task1=task1.replace('@@'+name+'@@',value)
-    source+=task1+r'''
+    source+=task1+(LAB/'report/validation_strategy.tex').read_text(encoding='utf-8')+r'''
 \section{Task 2: visual evidence and robot-specific task design}
 \subsection{References actually inspected}
 The user-supplied MP4 is 17.6472 s long. Native Windows decoding produced a
@@ -222,17 +226,24 @@ Two fresh model instances reproduce every stored final array exactly.
     source+=figure('15_side_comparison.png','The same phase comparison in an identical fixed side camera.')
     source+=figure('13_link_elevation.png','The distal links rise substantially; the elbow origin remains near its geometric ceiling.')
     source+=r'''
-\section{Task 3: SDK trajectory use without hardware execution}
+\section{Task 3: SDK implementation and physical execution}
 The laboratory entry point is \texttt{robot\_lab.py}. Default commands are
 disconnected. Mode-0 rehearsals use the built-in \texttt{set\_servo\_angle}
 function with explicit joint speed and acceleration, no blending and one
 outstanding target. They stop at waypoints and do not reproduce the reference
 time law. Reference geometry, timing and saved simulations remain unchanged.
-Live execution requires a genuine controller IK record for swing rehearsals,
-measured frames and identity, reviewed scene and reduced limits, ready feedback
-state 2, start-pose agreement, explicit flags and a typed serial confirmation.
-Initial small jogs use the measured current pose and separately approved
-increments. No automatic home, approach, return or fault recovery is provided.
+The legacy slow rehearsal consumes controller IK records. The separate
+\texttt{swing-fast} profile instead uses a sparse sample of the frozen joint
+reference, plans an approach from fresh measured joints to address, and then
+executes the swing targets. It shares a 30-second software budget between
+approach and swing; ideal timing estimates are distinguished from measured
+controller timing. Neither the geometry between sparse targets nor the time
+law is identical to the original continuous reference. Entry checks include
+identity, active frames/payload, reduced settings, mode 0/state 2, start-pose
+agreement, operator confirmations and a typed serial. No automatic home,
+fault clearing or recovery is provided. A successful final target remains
+settled and ready for a separately confirmed run; faults, timeout or Ctrl+C
+request a software stop. This request is not an independent real-time stop.
 The pinned SDK's automatic connection-time warning clear is suppressed by a
 per-instance guard and regression-tested against its installed version-check
 routine with a fake transport; warnings remain available for diagnosis.
@@ -243,11 +254,12 @@ Windows timing, controller interpolation and independent stopping have not
 been qualified. This follows the distinction between SDK position mode and
 servo mode \cite{servo,sdk}. The 500 Hz simulation compensation is never
 exported to the robot. Fault, timeout, connection-loss and interruption behavior
-is verified with mocks only; a physical emergency stop remains primary.
+is exercised with mocks; the completed trial does not validate every failure
+case or measure physical emergency-stop performance.
 '''
     source+=f"The updated disconnected command report is stored in dry\\_run.json for the complete {s.duration:.4f} s reference (four times longer at the default speed fraction). Socket guards cover dry-run, execute without flags, and controller-IK acquisition without flags.\n"
-    source+=r'\section{Task 4: independent reconstruction and pending controller data}'+'\n'
-    source+=f"The new pose request set contains {task['requested_count']} samples, including the full trajectory, phase events and worst conditioning/clearance times. Each target includes position and orientation in the established base/TCP convention. Saved demonstration records are explicitly SIMULATION\\_ONLY. Reconstructing them with the independent nominal DH chain gives a maximum mismatch of {1000*task['position_error_m']['max']:.5f} mm and {np.rad2deg(task['orientation_error_rad']['max']):.6f} degrees. No missing samples or branch jumps are accepted. Genuine built-in controller IK and physical demonstration remain pending.\n"
+    source+=r'\section{Task 4: independent reconstruction and controller diagnostics}'+'\n'
+    source+=f"The pose request set contains {task['requested_count']} samples, including phase events and worst conditioning/clearance times. Each target includes position and orientation. Saved demonstration records are explicitly SIMULATION\\_ONLY. Their independent nominal-DH reconstruction has maximum mismatch {1000*task['position_error_m']['max']:.5f} mm and {np.rad2deg(task['orientation_error_rad']['max']):.6f} degrees. These simulation results remain separate from the controller diagnostics below.\n"
     source+=figure('08_task4_simulation_only.png','Independent nominal-DH reconstruction of simulated IK records, not controller results.')
     source+=r'''
 Controller acquisition calls \texttt{get\_inverse\_kinematics} without enabling
@@ -257,24 +269,37 @@ plots, including unsuccessful-request counts. Numerical round-off, nominal
 model calibration, joint offsets and TCP/base definitions must be distinguished
 before interpreting residuals as built-in IK accuracy.
 
-\subsection{Physical measurements pending: 5 November 2026}
-The following fields are intentionally unfilled. Neither mock execution nor
-simulation constitutes a physical measurement.
-\begin{center}\small
-\begin{tabular}{ll}\toprule
-Experiment / evidence & Result\\\midrule
-Robot serial, firmware, SDK, calibration & PENDING laboratory record\\
-Read-only connection and fault status & PENDING laboratory diagnostic\\
-Authorized single-/multi-joint tests, measured TCP & PENDING physical experiment\\
-Progressive mode-0 rehearsal, duration and tracking & PENDING physical experiment\\
-Controller IK success count / total & PENDING controller acquisition\\
-Controller IK position RMS / maximum & PENDING independent reconstruction\\
-Controller IK orientation RMS / maximum & PENDING independent reconstruction\\
-Failures, stop behavior and scene observations & PENDING instructor-reviewed notes\\
-\bottomrule\end{tabular}\end{center}
+'''
+    source+=r'\subsection{Measured laboratory evidence: 5 November 2026}'+'\n'
+    source+=table(['Evidence','Recorded result'],[
+        ['Firmware / SDK',f"{physical['firmware']} / {physical['sdk_version']}"],
+        ['Approach plus swing',f"{motion['measured_total_s']:.3f} s"],
+        ['Automatic approach',f"{motion['measured_approach_s']:.3f} s"],
+        ['Swing after approach',f"{motion['measured_swing_s']:.3f} s"],
+        ['Swing segments / intermediate settled targets',f"{motion['swing_segment_count']} / {motion['intermediate_settled_swing_targets']}"],
+        ['Controller-reported reduced joint / TCP caps',r'37 deg/s / 0.250 m/s'],
+        ['Logged feedback samples',str(physical['feedback_count'])],
+        ['Error / warning codes in logged feedback','0 / 0'],
+        ['Read-only controller IK successes / requests',f"{ik['successes']} / {ik['requests']}"],
+        ['Studio blending / physical blending trials','Not performed / not performed']])
+    source+=f"The selected completed execution contains {physical['commanded_segment_count']} commanded joint moves including the approach. Its source is \\texttt{{{esc(physical['motion_log']['file'])}}}; SHA-256: \\path{{{physical['motion_log']['sha256']}}}. The recorded feedback establishes completion and intermediate settling, not independent metrology of TCP tracking. The supplied physical-trial video is {physical['video']['duration_s']:.2f} s long and is distinct from the animated design reference discussed in Task 2.\n"
+    source+=figure('16_physical_fluidity.png','Logged physical joint positions and finite-difference rates versus the original continuous offline reference. Vertical lines mark intermediate settled targets; grey denotes the approach. Reference and hardware time laws differ. Four duplicate host-clock timestamps are omitted from differentiation; the raw log is unchanged. Velocity estimates contain sampling noise and are not calibrated speed-limit verification.')
+    source+=f"The separate read-only IK diagnostic reports {ik['successes']} successful return codes from {ik['requests']} requests. Nominal reconstruction maxima are {ik['max_nominal_reconstruction_position_error_mm']:.4f} mm and {ik['max_nominal_reconstruction_orientation_error_deg']:.4f} degrees; {ik['branch_jump_count']} adjacent raw solutions were flagged for branch jumps by that diagnostic. Raw solutions were not silently accepted as a continuous motion plan. These residuals use a nominal tool definition, not a measured calibration, and do not establish physical IK accuracy.\n"
+    source+=r'''The machine-readable evidence summary is
+\texttt{results/hardware\_session\_20261105.json}; it records source hashes,
+timing events, diagnostic provenance and the distinction between completed
+and pending experiments. Raw logs and video remain in local storage; the
+tracked summary does not replace them for independent replay. No Studio or
+physical blending result is reported as completed.
+
+\subsection{Physical measurements pending}
+Calibrated TCP tracking accuracy, physical clearance, identified dynamics,
+acceleration/jerk metrology and emergency-stop performance remain unverified.
+The planned Studio comparison and subsequent reviewed physical blending test
+must supply their own evidence, as specified in Section~\ref{sec:validation-strategy}.
 '''
     source+=r'\section{Reproduction, preservation and limitations}'+'\n'
-    source+=f"The regression suite passes {count} tests. The original FK, original course scripts, vendor assets, Lab 1 files and staged/unstaged Git changes are preserved. The immediate baseline is archived with SHA-256 hashes in results/baseline\\_diagonal; the earlier baseline archive remains intact.\n"
+    source+=f"The publication regression suite records {count} passing tests. Original FK, pinned model assets and frozen numerical evidence are retained. Historical comparison inputs retain their original SHA-256 hashes; full earlier snapshots remain in Git history.\n"
     source+=r'''
 Reproduce using the existing environment and run\_lab.py: search, simulate,
 figures --animation, report, dry-run and preservation. The complete numerical
@@ -284,7 +309,8 @@ after generating final artifacts. Source and package hashes accompany results.
 Simulation success does not qualify a physical setup. Collision checks are
 sampled, uncertainty bounds are assumptions, inertial/servo properties are not
 identified hardware dynamics, and absolute physical acceleration/jerk limits
-remain unverified. No robot was connected, initialized, armed or commanded.
+remain unverified. The measured trial is explicitly separated from simulation
+and does not qualify modified controller trajectories.
 No local TeX engine was available; figure paths and source structure are checked
 but local PDF compilation is not claimed.
 '''
@@ -306,6 +332,12 @@ Parameterization based on Reachability Analysis.
 \bibitem{ruckig} Berscheid and Kroeger (2021), Jerk-limited Real-time
 Trajectory Generation with Arbitrary Target States.
 \url{https://www.roboticsproceedings.org/rss17/p015.pdf}.
+\bibitem{studio-live} UFACTORY Studio Manual, Live Control, Real and Simulation.
+\url{https://docs.ufactory.cc/user_manual/ufactoryStudio/4.live_control.html}.
+\bibitem{studio-motion} UFACTORY Studio Manual, Motion Characteristics.
+\url{https://docs.ufactory.cc/user_manual/ufactoryStudio/9.motion_characteristics.html}.
+\bibitem{studio-docker} UFACTORY, How to install UFACTORY Studio in Docker.
+\url{https://docs.supportarticle.ufactory.cc/support_articles/software/how-to-install-ufactory-studio-in-docker.html}.
 \end{thebibliography}\end{document}
 '''
     if '@@' in source:raise ValueError('Unexpanded research report fields')

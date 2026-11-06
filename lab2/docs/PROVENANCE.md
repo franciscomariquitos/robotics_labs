@@ -1,17 +1,49 @@
 # Publication and reproducibility
 
-The final `high_open` Task 2 parameters, reference/joint plans, simulated states, metrics and final GIFs are preserved. Task 1 source is unchanged. `baseline_previous` and `baseline_diagonal` retain historical source, evidence and manifests. Candidate arrays are retained where the existing figure-generation pipeline consumes them; environments, temporary renders and third-party installations are not committed.
+The [selected reference](../approved/README.md) and the academic `high_open`
+baseline in `results/final/` are separate datasets. Their numerical evidence
+and the original Task 1/Task 2 source bytes are preserved. The selected
+manifest checks the trajectory, simulation, curve-building code and model
+before preview or planning. Hardware qualification remains pending.
 
-The pinned MuJoCo Menagerie assets are retrieved by `fetch_model.py` using `model_manifest.json` and verified against upstream Git blob hashes. `model_checksums.json` supplies SHA-256 checks. The upstream BSD-3-Clause licence is retrieved with the model. A clone needs the one-time setup before simulation.
+The pinned MuJoCo Menagerie model is retrieved by `fetch_model.py` using
+`model_manifest.json`, verified against Git blob hashes and checked against
+`model_checksums.json`. Its upstream BSD-3-Clause licence is downloaded with
+the assets. Vendor installations are excluded from Git.
 
-Lab 2's `.gitattributes` disables newline conversion so byte-hashed historical CRLF snapshots remain valid on fresh checkouts. This is scoped to Lab 2 and does not change Lab 1's Git settings.
+Lab 2's `.gitattributes` disables newline conversion because integrity checks
+hash exact bytes. This setting is scoped to Lab 2.
 
-The supplied course PDF and original examples remain local and unchanged. Those examples contain a fixed laboratory IP and connect at module scope; they are excluded from publication and are **not operational entry points**. `check_environment.py` is a historical local-input audit; use `prepare_lab.py` for the reproducible public readiness check. The four assignment tasks are summarized in the README and report without distributing the assignment PDF.
+## Publication cleanup — 6 November 2026
 
-The supplied golf video, extracted frames, copied reference figures and source-file archives are not redistributed. [Research attribution](../REFERENCE_ANALYSIS.md) records observations and source links. Locally retained reference media are evidence of inspection, not assets licensed for this repository. All published current swing GIFs, storyboards and plots are renders of this project's simulated robot or original numerical figures.
+Duplicate historical code, report copies, figures, animations and session
+notes were removed from `results/baseline_previous/` and
+`results/baseline_diagonal/`. These folders retain the four numerical inputs
+used by the comparison pipeline: parameters, joint plan, simulated states and
+simulation metrics. Each retained file keeps its original hash. Historical
+manifest indexes and `frozen_baseline.json` now list the published subset;
+the numerical data were not regenerated. Full earlier snapshots remain in
+Git history at commit `29c0be1`.
 
-Historical `PROJECT_CONTEXT.md`, archived README files and original artifact metadata describe earlier sessions. Their old local-only filenames and no-publication statements are historical, not current instructions. Current entry points are [README](../README.md), [quick start](TOMORROW_QUICKSTART.md), [physical guide](PHYSICAL_LAB_GUIDE.md) and [SDK review](SDK_EXECUTION.md).
+Superseded editor/experiment launchers, handoff notes, local-input inspection
+and stale verification logs are excluded from the current project. The
+selected preview now lives in `lite6lab/preview.py`; numerical regressions
+import the trajectory builder directly. Current entry points are
+[README](../README.md) and [START_HERE](../START_HERE.md).
 
-`frozen_baseline.json` fingerprints Task 1/Task 2 source and essential current evidence; `verify_outputs.py` checks it. Deliberately recomputing outputs can change ZIP container timestamps or numerical/platform details even for equivalent arrays; compare the results and establish a new reviewed baseline rather than silently updating hashes. `verify_preparation.py` runs a fresh full simulation into memory and checks numerical equality without replacing the frozen outputs.
+Local archives, configurations, robot identifiers, raw physical logs,
+environments and generated temporary files are excluded from publication.
+The reviewed [physical session summary](../results/hardware_session_20261105.json)
+is kept as report evidence and identifies its raw records by hash.
 
-Lab 1 and the user's pre-existing staged/unstaged work are excluded from the Lab 2 commit. A globally dirty working tree after publication is expected if those changes remain. Local physical experiment logs and configurations are ignored and should be reviewed before any later publication.
+The supplied course PDF, instructor examples, source videos and extracted
+reference imagery are not redistributed. [Research attribution](../REFERENCE_ANALYSIS.md)
+records the sources. Published robot animations, storyboards and plots come
+from this project's simulation or numerical results. `approved/swing.gif`
+is a display conversion of the frozen `approved/swing.mp4` at 20 fps;
+the original video, states and hashes remain unchanged.
+
+Run `verify_preparation.py` for documentation, report and preservation checks,
+and `verify_outputs.py` for saved-state/GIF consistency. New simulation runs
+can change numerical results or container bytes and need a separately
+reviewed baseline. Lab 1 is outside this cleanup.

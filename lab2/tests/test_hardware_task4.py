@@ -25,7 +25,8 @@ def config():
 class FakeArm:
     def __init__(self,q,fail=0):
         self.q=q.copy();self.fail=fail;self.connected=True;self.axis=6;self.error_code=0;self.warn_code=0
-        self.is_ready=True;self.state=2;self.world_offset=[0]*6;self.tcp_offset=sdk_pose(transform(p=TCP_OFFSET))
+        self.motor_enable_states=[1]*6+[0,0];self.motor_brake_states=[1]*6+[0,0]
+        self.state=2;self.world_offset=[0]*6;self.tcp_offset=sdk_pose(transform(p=TCP_OFFSET))
         self.tcp_load=[.29,[0,0,25]];self.calls=[]
         self.mode=0
     def get_robot_sn(self):return 0,"TEST_ONLY"

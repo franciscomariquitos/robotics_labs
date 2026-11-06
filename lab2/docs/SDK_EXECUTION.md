@@ -1,5 +1,17 @@
 # SDK execution review
 
+**Current continuous workflow, 6 November 2026:**
+[CONTINUOUS_EXECUTION.md](CONTINUOUS_EXECUTION.md) supersedes the stopped
+rehearsal as the normal swing executor. It uses positive-radius native joint
+blends, preloads the complete queue during an owned stationary pause, and
+resumes once after all acknowledgements. Native trace review and measured
+fluidity acceptance are required. The mode-1 streaming restriction below
+remains unchanged; this is a separate buffered mode-0 implementation.
+
+The statements below about never issuing state 0 describe the historical
+stopped tools. The new workflow uses it only to resume its own fault-free
+pause; it does not recover preexisting pauses/stops/faults.
+
 Reviewed 4 November 2026 against the installed **xarm-python-sdk 1.18.4** wrapper/core source and the [official API](https://github.com/xArm-Developer/xArm-Python-SDK/blob/master/doc/api/xarm_api.md). Firmware version is unknown until the first diagnostic. Import and disconnected construction were checked with sockets blocked.
 
 **Connection side effect found and guarded:** SDK 1.18.4's `Base._check_version(is_first=True)` can call `clean_warn()` automatically. `sdk_guard.py` replaces fault-clear methods on that one disconnected SDK instance before connection, returning non-success codes without transmitting a clear command. The guard stays installed through the session and logs suppressed calls. It uses the SDK implementation handle, so it enforces the exact inspected SDK version. A regression invokes the installed version-check code with an active warning and a fake transport, proving the warning remains and no transport command is sent. The version-handshake loop is also bounded at query boundaries, including repeated empty responses. SDK socket timeouts are separate; none of this is a hardware watchdog.

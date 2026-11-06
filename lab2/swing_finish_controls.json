@@ -1,0 +1,158 @@
+{
+  "description": "Final: J1/J2 param na imagem; J3 dobra para tras; J4 roda para a esquerda; menos pulso.",
+  "anchor_s": 19.05,
+  "brake_s": 2.0,
+  "duration_s": 26.0,
+  "end_j3_deg": 200.0,
+  "end_j4_deg": 40.0,
+  "post_wrist_turn_deg": 20.0,
+  "source_profile": {
+    "description": "SIMULACAO: N selecionada apos comparar L/M/N; tronco roda, braco sobe/dobra, ferramenta termina para tras da cabeca.",
+    "duration_s": 26.0,
+    "poses": [
+      {
+        "id": "start",
+        "name": "Inicio",
+        "percent": 0.0,
+        "joints_deg": [
+          11.459373203220256,
+          13.184261849761937,
+          28.459724271839995,
+          0.0,
+          -35.0,
+          0.0
+        ]
+      },
+      {
+        "id": "back_1",
+        "name": "Subida 1",
+        "percent": 8.248090879120879,
+        "joints_deg": [
+          8.844697258754646,
+          12.503854750213753,
+          29.85479440044663,
+          -8.0,
+          -36.0,
+          5.118743954498654
+        ]
+      },
+      {
+        "id": "back_2",
+        "name": "Subida 2",
+        "percent": 16.496181758241757,
+        "joints_deg": [
+          -22.38010639477874,
+          4.688553209634702,
+          48.60637986547092,
+          -22.0,
+          -40.0,
+          -11.976814985409874
+        ]
+      },
+      {
+        "id": "photo",
+        "name": "Pose da foto",
+        "percent": 24.725274725274726,
+        "joints_deg": [
+          -64.1514984450164,
+          -4.507086003640408,
+          80.64909418507689,
+          -34.96762235878822,
+          -42.99663445362512,
+          -22.280901910990224
+        ]
+      },
+      {
+        "id": "top",
+        "name": "Topo",
+        "percent": 30.906593406593412,
+        "joints_deg": [
+          -74.99999999985508,
+          -5.000000000278305,
+          93.9999999996223,
+          -45.0,
+          -44.0,
+          -14.999999999999996
+        ]
+      },
+      {
+        "id": "down",
+        "name": "Meio da descida",
+        "percent": 43.681318681318686,
+        "joints_deg": [
+          -52.476813846925324,
+          9.053317210615559,
+          44.20670416299264,
+          -10.00000000000003,
+          -36.0,
+          29.999999999999996
+        ]
+      },
+      {
+        "id": "ball",
+        "name": "Bola",
+        "percent": 56.45604395604396,
+        "joints_deg": [
+          18.122445186567365,
+          13.885902924357923,
+          29.762609340898873,
+          25.0,
+          -35.0,
+          75.0
+        ]
+      },
+      {
+        "id": "exit",
+        "name": "Saida",
+        "percent": 62.63736263736263,
+        "joints_deg": [
+          35.0,
+          8.0,
+          35.0,
+          55.0,
+          -35.0,
+          110.0
+        ]
+      },
+      {
+        "id": "wrap",
+        "name": "Subir e rodar",
+        "percent": 78.84615384615384,
+        "joints_deg": [
+          110.11,
+          -25,
+          85,
+          124.0,
+          -35,
+          165
+        ]
+      },
+      {
+        "id": "fold",
+        "name": "Dobrar para tras",
+        "percent": 90.38461538461539,
+        "joints_deg": [
+          137.995,
+          -37,
+          78,
+          180.0,
+          -35,
+          190
+        ]
+      },
+      {
+        "id": "finish",
+        "name": "Final de golfe",
+        "percent": 100.0,
+        "joints_deg": [
+          143,
+          -40,
+          73,
+          200,
+          -36,
+          200
+        ]
+      }
+    ]
+  }
+}

@@ -32,7 +32,8 @@ class ReadArm:
     def __init__(self):
         self.q=load_final()[1].at(0).copy()
         self.connected=True;self.axis=6;self.device_type=9;self.is_simulation_robot=False
-        self.mode=0;self.state=2;self.error_code=0;self.warn_code=0;self.is_ready=True
+        self.mode=0;self.state=2;self.error_code=0;self.warn_code=0
+        self.motor_enable_states=[1]*6+[0,0];self.motor_brake_states=[1]*6+[0,0]
         self.tcp_offset=sdk_pose(transform(p=[0,0,.0811]));self.world_offset=[0]*6
         self.tcp_load=[.29,[0,0,25]];self.joint_speed_limit=[.001,3.14];self.joint_acc_limit=[.001,20]
         self.calls=[]

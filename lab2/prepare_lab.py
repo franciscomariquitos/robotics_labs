@@ -45,8 +45,32 @@ def main():
         report["checks"]["sdk_import_disconnected_constructor_socket_guard"]=True
         import mujoco
         from lite6lab.simulation import make_model,set_configuration
-        from lite6lab.experiments import load_final
-        swing,plan=load_final();m=make_model(swing.ball);d=mujoco.MjData(m)
+        from lite6lab.approved_swing import load_approved
+        with patch('socket.socket',side_effect=AssertionError('Readiness must not create sockets')):
+            (swing,plan),metadata=load_approved()
+        report['checks']['approved_swing_integrity']=metadata
+        report['checks']['approved_simulation_duration_s']=plan.duration
+        from lite6lab.continuous_swing import build_plan
+        from lite6lab.fast_swing import validate_fast_config
+        local_config=LAB/'fast_session_config.local.json'
+        limits={}
+        report['checks']['local_fast_config']={'available':local_config.is_file(), 'physical_review_current':False}
+        if local_config.is_file():
+            config=validate_fast_config(json.loads(local_config.read_text(encoding='utf-8-sig')))
+            limits=dict(speed=config['joint_speed_limit_rad_s'], acceleration=config['joint_acc_limit_rad_s2'],
+                        tcp_speed=config['tcp_speed_limit_m_s'])
+            report['checks']['local_fast_config']['schema_valid']=True
+        fast_plan=build_plan(plan.at(0),reference=(swing,plan),**limits)
+        if not fast_plan['passed']:
+            raise ValueError('Approved mode-0 plan: '+', '.join(fast_plan['failures']))
+        report['checks']['approved_continuous_plan_from_address']={
+            'passed':True,'commands':len(fast_plan['commands']),
+            'intermediate_settling_waits':0,
+            'native_blend_review_pending':True,
+            'ideal_duration_s':fast_plan['ideal_total_duration_s'],
+            'assumed_start':'Approved address only; actual approach requires current controller feedback',
+            'exact_controller_time_law':False}
+        m=make_model(swing.ball);d=mujoco.MjData(m)
         set_configuration(m,d,plan.at(0))
         for _ in range(20):mujoco.mj_step(m,d)
         report["checks"]["mujoco_steps"]=20
@@ -60,16 +84,18 @@ def main():
             path=LAB/"vendor/mujoco_menagerie"/row["path"]
             assert hashlib.sha256(path.read_bytes()).hexdigest()==row["sha256"],row["path"]
         report["checks"]["pinned_model_files"]=len(checksums["files"])
-        for name in ("hardware_config.template.json","session_config.template.json"):
+        for name in ("hardware_config.template.json","session_config.template.json","fast_session_config.template.json"):
             json.loads((LAB/name).read_text())
         report["checks"]["configuration_templates_parse"]=True
-        report["physical_readiness"]="PENDING: measured local config, controller compatibility, scene and instructor review"
+        report['hardware_ready']=False
+        report["physical_readiness"]="PENDING: current controller feedback, actual scene/interpolation review and on-site trial of the selected swing"
     except Exception as exc:failures.append(f"Import/model/config check: {type(exc).__name__}: {exc}")
     check=subprocess.run([sys.executable,"-m","pip","check"],capture_output=True,text=True)
     report["checks"]["pip_check"]=check.returncode==0
     if check.returncode:failures.append(check.stdout+check.stderr)
     if args.tests:
-        tests=subprocess.run([sys.executable,"-m","unittest","discover","-s",str(LAB/"tests"),"-v"],capture_output=True,text=True)
+        tests=subprocess.run([sys.executable,"-m","unittest","discover","-s",str(LAB/"tests"),"-v"],
+                             cwd=LAB.parent,capture_output=True,text=True)
         path=LAB/"verification/readiness_tests.log";path.parent.mkdir(exist_ok=True)
         path.write_text(tests.stdout+tests.stderr,encoding="utf-8")
         report["checks"]["test_suite"]=tests.returncode==0

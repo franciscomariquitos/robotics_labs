@@ -17,7 +17,7 @@ def main():
     p.add_argument("--output",type=Path,default=LAB/"verification/preparation_audit.json")
     a=p.parse_args()
     report={"source":"OFFLINE_PREPARATION_AUDIT","preservation":verify_preservation()}
-    documents=[LAB.parent/"README.md",LAB/"README.md",LAB/"HANDOFF.md",LAB/"COMMISSIONING.md",LAB/"REFERENCE_ANALYSIS.md",*sorted((LAB/"docs").glob("*.md"))]
+    documents=[LAB/"README.md",LAB/"START_HERE.md",LAB/"approved/README.md",LAB/"REFERENCE_ANALYSIS.md",*sorted((LAB/"docs").glob("*.md"))]
     links=[];broken=[];unpublished=[]
     for doc in documents:
         for target in re.findall(r'!?\[[^\]]*\]\(([^)]+)\)',doc.read_text(encoding="utf-8-sig")):
@@ -46,6 +46,7 @@ def main():
     figures=re.findall(r"\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}",text)
     assert all((LAB/"report"/f).exists() for f in figures)
     assert "Physical measurements pending" in text
+    assert r'\label{sec:validation-strategy}' in text
     report["latex"]={"citations_resolved":len(cited),"references_resolved":len(refs),"figures":len(figures),"compiled":False}
     tree=ast.parse((LAB/"lite6lab/diagnostics.py").read_text())
     forbidden={"motion_enable","set_mode","set_state","reset","clean_error","clean_warn","set_servo_angle","set_servo_angle_j","set_position","move_gohome"}

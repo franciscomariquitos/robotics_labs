@@ -12,6 +12,7 @@ import numpy as np
 from .diagnostics import utc_now, connect_readonly, inspect, snapshot, read_value
 from .hardware import checked, validate_config, preflight, from_sdk_pose, sdk_pose
 from .kinematics import Kinematics, LIMITS, pose_error, transform, joint_vector
+from .sdk_guard import motors_ready
 
 LAB = Path(__file__).resolve().parents[1]
 SDK_VERSION = "1.18.4"
@@ -207,7 +208,7 @@ def execute_waypoints(arm, c, targets, journal, enable=False, input_fn=input,
         if enable:
             active = True
             checked(arm.motion_enable(enable=True), "motion_enable")
-        if not arm.is_ready:
+        if not motors_ready(arm):
             raise RuntimeError("Motors not ready: instructor must review initial enable; no automatic recovery")
         for index, (first, target) in enumerate(zip(targets[:-1], targets[1:])):
             motion_preflight(arm, c, np.vstack([first, target]))

@@ -144,7 +144,8 @@ def main():
     assert depth==0
     assert "@@" not in text
     report_check=json.loads((RESULTS/'report_checks.json').read_text())
-    assert str(report_check.get('test_count','49'))+' tests' in text
+    test_count = re.escape(str(report_check['test_count']))
+    assert re.search(rf'\b{test_count}\s+(?:passing\s+)?tests\b', text), 'Report test count differs from report_checks.json'
     assert not report_check['missing_figures'] and report_check['environments_balanced']
     report_figures=re.findall(r'\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}',text)
     assert len(report_figures)==report_check['figure_count']

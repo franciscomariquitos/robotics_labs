@@ -1,29 +1,41 @@
-# Offline verification — 4 November 2026
+# Offline verification
 
-No physical robot was connected, enabled or moved. Controller IK data remain pending.
+Publication check, 6 November 2026: **220 regression tests passed**. Pinned
+packages, 31 model files, disconnected SDK construction, offscreen rendering,
+the selected-reference manifest and continuous planning also passed.
 
-[Machine-readable verification](offline_verification.json) records the checks and package versions.
-
-- **83 regression tests passed**, including original Task 1/Task 2 tests and strict fake-controller cases. [Complete test output](test_results.txt).
-- A fresh Windows sparse checkout passed the documented `setup_lab.ps1` installation with its own newly created CPython 3.12 environment, then all 83 tests. All 31 model assets were downloaded afresh and verified; package consistency, rendering, document/hash checks and disconnected diagnostic/IK/swing commands passed. The command-scoped Windows workaround is in the [installation instructions](../README.md#install-and-check-windows-powershell).
-- CPython 3.12.10, pinned dependencies and SDK 1.18.4 pass readiness checks; `pip check` reports no broken requirements.
-- SDK import and disconnected construction are verified with sockets blocked. Dry-run/diagnostic/IK defaults create no socket.
-- MuJoCo stepping, offscreen rendering and all 31 pinned model files pass checks.
-- The installed SDK version-check routine was exercised with a fake transport and an active warning: the per-instance guard preserves the warning and sends no clear command.
-- Mock tests cover confirmation refusal, invalid identity/configuration, start mismatch, nonempty queue, reduced-mode mismatch, SDK clamping, faults/warnings, unexpected mode/state, disconnection, stale reports, socket/movement timeouts, keyboard interruption and failed software stop.
-- The full simulation-reference rehearsal dry-run contains 1,020 unblended moves. Its 7,513 nominal segment samples have minimum clearance 8.180505 mm. Ideal stopped-motion estimate: 983.17 s, **before** feedback/settling, controller jerk and communication overhead. These are offline planning numbers, not controller measurements.
-
-Current documentation links, GIF metadata, LaTeX citations/figure references and the read-only source allowlist are checked by `verify_preparation.py`. `verify_outputs.py` additionally audits rendered GIF frames against actual saved simulation states. A fresh full simulation was run in memory: every saved result array matched exactly, with no frozen outputs overwritten. Both current GIFs and the matched previous GIFs passed actual-state/pixel/framing checks. To reproduce these checks:
+The selected simulation, academic baseline and historical comparison inputs
+have separate integrity checks. Run from the repository root:
 
 ```powershell
-& .\lab2\.venv\Scripts\python.exe .\lab2\prepare_lab.py --render
-& .\lab2\.venv\Scripts\python.exe -m unittest discover -s lab2/tests -v
-& .\lab2\.venv\Scripts\python.exe .\lab2\verify_preparation.py --simulate
+.\lab2\lab.cmd check --tests
+& .\lab2\.venv\Scripts\python.exe .\lab2\verify_preparation.py
 & .\lab2\.venv\Scripts\python.exe .\lab2\verify_outputs.py
 ```
 
-[Frozen baseline hashes](frozen_baseline.json) preserve Task 1, trajectory/simulation source and numerical/visual evidence. Historical baseline manifests are independently tested. Lab 1's local files and staged/unstaged diffs are checked against the pre-preparation snapshot when it exists; a fresh clone uses the public frozen manifest.
+The readiness check validates CPython 3.12, pinned packages, model hashes,
+disconnected SDK construction, the selected reference, continuous planning
+and offscreen rendering. `--tests` runs the numerical and mock-controller
+regressions. Reports and test output are written to the ignored
+`verification/` directory.
 
-No local `pdflatex`, `latexmk` or `tectonic` toolchain was found. Static TeX checks do not claim PDF compilation. Upload `report/main.tex` and `report/figures/` to Overleaf with pdfLaTeX.
+Regressions cover independent FK/Jacobian checks, trajectory continuity,
+stored simulation metrics, approved-reference integrity, native queue
+admission, review binding, simulated-only capture, faults and standstill
+detection. Mock tests do not establish firmware behavior or physical accuracy.
 
-Physical firmware compatibility, calibration, collision environment, controller interpolation, real tracking, emergency behavior and IK accuracy require supervised laboratory validation. Exact timed servo streaming remains disabled.
+`verify_preparation.py` checks current public Markdown links, LaTeX
+citations/references/figures, read-only diagnosis and frozen evidence.
+`verify_outputs.py` reconstructs saved numerical states and compares the
+academic baseline GIFs with actual simulation states and camera framing.
+Optional `verify_preparation.py --simulate` reruns the academic simulation in
+memory and compares arrays without replacing the frozen outputs.
+
+The current nominal continuous plan has 265 commands, zero intermediate
+settling waits and a 25 s reference. Studio/controller capture and the selected
+physical trial remain pending. See [continuous execution](CONTINUOUS_EXECUTION.md),
+[the current laboratory procedure](../START_HERE.md) and
+[the earlier measured session](../results/hardware_session_20261105.json).
+
+The academic report remains supplied as LaTeX source. Local PDF compilation
+requires a LaTeX toolchain; source/figure checks do not constitute compilation.

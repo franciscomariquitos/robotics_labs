@@ -9,6 +9,22 @@ from importlib.metadata import version
 import time
 
 
+def motors_ready(arm):
+    """Read the six motor enable/brake flags exposed by XArmAPI 1.18.4.
+
+    A brake flag of 1 means released. Reserved slots after axis six are
+    ignored, matching the SDK's own readiness calculation. Mode, state,
+    faults and report freshness are checked separately by motion preflight.
+    """
+    if arm.axis != 6:
+        return False
+    enabled = arm.motor_enable_states
+    brakes = arm.motor_brake_states
+    return (len(enabled) >= 6 and len(brakes) >= 6
+            and all(value == 1 for value in enabled[:6])
+            and all(value == 1 for value in brakes[:6]))
+
+
 def require_sdk_version():
     if version("xarm-python-sdk") != "1.18.4":
         raise RuntimeError("Read-only connection guard requires inspected xarm-python-sdk==1.18.4")

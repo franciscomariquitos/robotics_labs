@@ -1,10 +1,10 @@
 {
   "source": "report/main.tex",
-  "figure_count": 15,
+  "figure_count": 16,
   "missing_figures": [],
   "environments_balanced": true,
   "unexpanded_fields": false,
-  "test_count": "83",
+  "test_count": "220",
   "latex_engine": null,
   "compiled": false,
   "limitation": "No local typesetting engine; static checks are not PDF compilation."

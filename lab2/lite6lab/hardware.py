@@ -13,6 +13,7 @@ from scipy.spatial.transform import Rotation
 from .kinematics import LIMITS, joint_vector, transform, validate_transform
 from .validation import check_joint_samples
 from .trajectory import JointPlan
+from .sdk_guard import motors_ready
 
 SOURCE_REAL="UFACTORY_CONTROLLER_IK"
 SOURCE_SIM="SIMULATION_ONLY"
@@ -121,7 +122,7 @@ def stream(arm,plan,c,clock=time.monotonic,sleep=time.sleep):
     code,start=arm.get_servo_angle(is_radian=True);checked(code,"get_servo_angle")
     if np.max(abs(sdk_joints(start)-q[0]))>.005:
         raise RuntimeError("Robot must already be at the reviewed start pose; no automatic approach")
-    if not arm.is_ready or arm.state!=2:raise RuntimeError("Operator must prepare an enabled, ready robot (feedback state 2)")
+    if not motors_ready(arm) or arm.state!=2:raise RuntimeError("Operator must prepare an enabled, ready robot (feedback state 2)")
     log=[]
     activated=False;failure=None
     try:

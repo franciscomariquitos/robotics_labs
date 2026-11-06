@@ -17,10 +17,15 @@ results/preservation_final.json
 hardware_config.local.json
 session_config.local.json
 *.local.json
+archive/
 report/*.aux
 report/*.log
 report/*.out
 report/*.toc
 report/*.synctex.gz
 report/*.pdf
-# Historical archives remain byte-identical, including manifest-listed files.
+# Local historical archives are excluded from publication.
+# Superseded notes and experiment pointers remain local.
+HANDOFF.md
+PROJECT_CONTEXT.md
+results/outward_current.txt

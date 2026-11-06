@@ -1,0 +1,48 @@
+"""Interactive playback of the integrity-checked selected simulation. Offline only."""
+from .approved_swing import load_approved
+from .golf_release import HEAD_REFERENCE
+
+
+def preview(config_path):
+    """Play the saved reference interactively; never connect to a robot."""
+    import time
+    import mujoco
+    import mujoco.viewer
+    from lite6lab.simulation import make_model, set_configuration
+    from lite6lab.fluidity_preview import preview_markers
+    (swing, plan), _ = load_approved(config_path)
+    model = make_model(swing.ball)
+    data = mujoco.MjData(model)
+    state = dict(t=0., playing=True)
+    def key(code):
+        if code == 32:
+            state['playing'] = not state['playing']
+        elif code == ord('R'):
+            state.update(t=0., playing=True)
+        elif code == ord('F'):
+            state.update(t=plan.anchor, playing=True)
+    print(f'SIMULACAO OFFLINE | {config_path.name} | {plan.duration:.2f}s\n'
+          'Espaco: pausa/continuar | R: recomecar | F: reproduzir so o final', flush=True)
+    with mujoco.viewer.launch_passive(model, data, key_callback=key,
+            show_left_ui=False, show_right_ui=False) as viewer:
+        viewer.cam.lookat[:] = [.03, 0, .36]
+        viewer.cam.distance, viewer.cam.azimuth, viewer.cam.elevation = 1.25, 102, -20
+        if hasattr(plan, 'anchor'):
+            viewer.cam.lookat[:] = [.03, 0, .43]
+            viewer.cam.distance = 1.55
+        viewer.opt.geomgroup[3] = 0
+        last = time.perf_counter()
+        while viewer.is_running():
+            now = time.perf_counter()
+            if state['playing']:
+                state['t'] = min(state['t']+now-last, plan.duration)
+                if state['t'] >= plan.duration:
+                    state['playing'] = False
+            last = now
+            with viewer.lock():
+                set_configuration(model, data, plan.at(state['t']))
+                data.time = state['t']
+                viewer.user_scn.ngeom = 0
+                preview_markers(viewer.user_scn, model, data, HEAD_REFERENCE, True)
+            viewer.sync()
+            time.sleep(.01)

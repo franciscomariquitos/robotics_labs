@@ -1,150 +1,18 @@
-﻿[
-    {
-        "sha256":  "2B9FF4B48EE8504596ED6982D324D54B7FEF72574C3D3066DD9A73D64BAECA1F",
-        "path":  "candidate_screening.json"
-    },
-    {
-        "sha256":  "513CC7B687F3F4F27A9A7D814162B5B362827E9B482F3B553BC18A4A6764D274",
-        "path":  "selection.json"
-    },
-    {
-        "sha256":  "0BF21E814036A017014C91D82FFA4B54FE3E0258B3BD3BDC0391DAA82EFABAA8",
-        "path":  "figures\\01_trajectory.png"
-    },
-    {
-        "sha256":  "5784647DF15685E7294E2188DE49380A2F593F7971E3E19F5339BB3F3D056CD1",
-        "path":  "figures\\02_tcp_profiles.png"
-    },
-    {
-        "sha256":  "7D0CBC9A84DFFDE3BC83EAE0D9FD1FB59CDB51452B626916C3A7B8DCE9BF223E",
-        "path":  "figures\\03_joint_angles.png"
-    },
-    {
-        "sha256":  "9ED4F271068840C5D8A7C39DB0E3C220876DC88BBEBED45B89341CF4C5925A79",
-        "path":  "figures\\04_joint_rates.png"
-    },
-    {
-        "sha256":  "C02E70B8472B43C53F8A59070306427F2CFC178D39021701DED1729A7848129E",
-        "path":  "figures\\05_tracking.png"
-    },
-    {
-        "sha256":  "93735C7666CFBB83FEE857B8B3DA75B9701BBAAFE50D2AAF03C89E17F9638591",
-        "path":  "figures\\06_safety_conditioning.png"
-    },
-    {
-        "sha256":  "A59E7E86DFEF31C537D4A097399FD6C03CC6ACC94A5FB0FB8AFBC6C2D8F6AFB7",
-        "path":  "figures\\07_configurations.png"
-    },
-    {
-        "sha256":  "1E455C49736F78A604C3357E25BF485601C61837554660A5D3AF6EC5464190CF",
-        "path":  "figures\\08_task4_simulation_only.png"
-    },
-    {
-        "sha256":  "BC38E2DC44D53D3C66450CFA6EF7155F0DA99961992A87A5D6536B346EFDB82D",
-        "path":  "figures\\09_kinematics.png"
-    },
-    {
-        "sha256":  "D93992F345DFE272F32519BA566B608198E6AEAC1413911178C0AF8321075D75",
-        "path":  "final\\dry_run.json"
-    },
-    {
-        "sha256":  "745E9B0970C677F5EE06A207958601A903AA779EAB75608BDBCB847E947FCA6F",
-        "path":  "final\\joint_plan.npz"
-    },
-    {
-        "sha256":  "33F528D005C77E0BB0D36F1F73DD771356B2547002E1B0F71D8D7C966DD2912A",
-        "path":  "final\\metadata.json"
-    },
-    {
-        "sha256":  "C4CECA15B168445FA894133F8A36382189F58636762ACBCE7B4A045DF47CF644",
-        "path":  "final\\parameters.json"
-    },
-    {
-        "sha256":  "A7B46686E57FD1FF231F90D1F4D5207B50929D07A3B735DBAA384ECB04595FD0",
-        "path":  "final\\plan_metrics.json"
-    },
-    {
-        "sha256":  "F30B8C656D82E2EF7E3B91AC8E20FF60F34F9A00379848953B31D31B2AAE6448",
-        "path":  "final\\reference.csv"
-    },
-    {
-        "sha256":  "D34D3FD79D044448FBCFAE4870B5E57A6D4B55BC370B03A4F2265D24BF3FD699",
-        "path":  "final\\reference.npz"
-    },
-    {
-        "sha256":  "8642C9A73C799C13B2AB67761BD948DFDCCC3C8078AE2871456C4A653B76AFB1",
-        "path":  "final\\repeatability.json"
-    },
-    {
-        "sha256":  "BBD1B1EC9398F880D4451CAA25429E00F30751EDC325669547720A56C767F41C",
-        "path":  "final\\simulation.npz"
-    },
-    {
-        "sha256":  "80A7D81F47FA9685195BF99D8EAFCCB496DE2ED125EFBDC00A11761D60A98D55",
-        "path":  "final\\simulation_metrics.json"
-    },
-    {
-        "sha256":  "5987BF9F6A0912DAC393E36B7A240E438B3D05D0C8446F530DDC0410A27D1E65",
-        "path":  "final\\stock_servo_baseline_metrics.json"
-    },
-    {
-        "sha256":  "9D9B3D7F2ECCE9F4A2E40CB20280428E1446694391B06A00F9C67FDA2301016D",
-        "path":  "final\\swing.gif"
-    },
-    {
-        "sha256":  "C3CD00B0DA082C4B66E68322434B68B11699B806B0532625383F0B5824BB7EB4",
-        "path":  "final\\task4_pose_requests.json"
-    },
-    {
-        "sha256":  "93E3BB8CC1FFF4EB7FEBDEC1877E35C38DCA37231437689A0466328A941B5989",
-        "path":  "final\\task4_simulation_only_analysis.json"
-    },
-    {
-        "sha256":  "4F0546178E5EB56C1E5D0D73CE7DD595264F17C0269B4422F732660A1E71FDEA",
-        "path":  "final\\task4_simulation_only_records.json"
-    },
-    {
-        "sha256":  "8FA17607A0AE1D355C0B8A98B28D572C61A6BD95A434414C0DEA70174505DD45",
-        "path":  "final\\tracking.csv"
-    },
-    {
-        "sha256":  "0E34B159840C11F244BF5A314E08EA2D2AE067FE052F05450FBD56C06F34BAE8",
-        "path":  "final\\visualization.json"
-    },
-    {
-        "sha256":  "4975B4456F34D7334EE2D4258CBF569B524044967A7E7985CD065840461FCCED",
-        "path":  "source\\experiments.py"
-    },
-    {
-        "sha256":  "D909BF0E673799548A3CA17E8680420487FED494E2BCEFB306E7E80D04D23993",
-        "path":  "source\\figures.py"
-    },
-    {
-        "sha256":  "68D4DA8EE6F157DAE51A5557D170AFEC3F38AD22FA41FEB46EC95A565A213F84",
-        "path":  "source\\hardware.py"
-    },
-    {
-        "sha256":  "12333652C651DACFF8B5D9B5F2E9426882DC82BF08CDEEB36B69C3D266C206C6",
-        "path":  "source\\kinematics.py"
-    },
-    {
-        "sha256":  "79799FFA1FFC31FC1FFB04320C7E478C366E4E59DE981DA57577F2B3151C23B0",
-        "path":  "source\\simulation.py"
-    },
-    {
-        "sha256":  "34511D4C08B81A403ED005926F622B450B1C3B596EE7E819722B9CB1C0E1273B",
-        "path":  "source\\task4.py"
-    },
-    {
-        "sha256":  "5BF9E1C22E6FC42B41F9796AA2CBE60CC9FFB3C83BE386998CF1FBBDEA61FBDD",
-        "path":  "source\\trajectory.py"
-    },
-    {
-        "sha256":  "5E962AC6822EB845161717AD2DC350900AEDE75EC10799C9C082CA76A38690AC",
-        "path":  "source\\validation.py"
-    },
-    {
-        "sha256":  "0F0F3B6B7CB4ED72C6F7AA34B6EF70D4266B2934D56392559297F5F23B147264",
-        "path":  "source\\__init__.py"
-    }
+[
+  {
+    "sha256": "745E9B0970C677F5EE06A207958601A903AA779EAB75608BDBCB847E947FCA6F",
+    "path": "final\\joint_plan.npz"
+  },
+  {
+    "sha256": "C4CECA15B168445FA894133F8A36382189F58636762ACBCE7B4A045DF47CF644",
+    "path": "final\\parameters.json"
+  },
+  {
+    "sha256": "BBD1B1EC9398F880D4451CAA25429E00F30751EDC325669547720A56C767F41C",
+    "path": "final\\simulation.npz"
+  },
+  {
+    "sha256": "80A7D81F47FA9685195BF99D8EAFCCB496DE2ED125EFBDC00A11761D60A98D55",
+    "path": "final\\simulation_metrics.json"
+  }
 ]

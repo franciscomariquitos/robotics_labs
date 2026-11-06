@@ -1,0 +1,75 @@
+\section{Validation strategy and justification of the tools}
+\label{sec:validation-strategy}
+The experiment separates trajectory design, controller behaviour and physical
+observation. Each stage answers a different question; passing one stage does
+not imply passing the others. MuJoCo is used first because candidate motion
+can be changed and compared reproducibly without moving hardware. Studio is
+used for controller-specific inspection and planned blending trials. Physical
+feedback is needed to evaluate what the actual arm executes.
+
+\subsection{Why MuJoCo precedes the controller test}
+The pinned Lite 6 model provides a repeatable setting for checking independent
+forward kinematics, Jacobians, full-pose trajectories, joint limits, sampled
+collision distances and simulated tracking. Identical model parameters,
+initial conditions, cameras and timing allow controlled candidate comparisons.
+This makes it possible to reject infeasible designs before a hardware trial,
+and to explain why one posture or time scaling was selected.
+
+These checks are conditional on the nominal model and its assumed scene.
+The model does not identify the laboratory arm's dynamics or encode the
+controller's proprietary interpolation. Its simulation-only compensation is
+not a hardware command. In particular, a smooth reference in MuJoCo does not
+establish that a sequence of native controller moves will execute smoothly.
+Finite collision samples and an assumed table do not establish clearance to
+every real cable, peripheral or obstacle.
+
+\subsection{Why Studio is a separate controller-level stage}
+The implemented first physical trial uses native mode-0 joint moves. With a
+negative radius, the manufacturer documents deceleration to zero at each
+intermediate target. Continuous arc-blended moves instead require queued
+commands with \texttt{wait=false} and an appropriate nonnegative radius
+\cite{studio-motion}. The host must also stop waiting for each intermediate
+target: changing a single SDK argument would not remove the existing host-side
+settling barrier. A positive blending radius changes the path near corners,
+so the straight-segment collision checks cannot simply be reused as evidence
+for the blended path. Direction reversals can still require deceleration.
+
+Studio is therefore the planned manufacturer-tool test of command sequencing,
+transition radii, firmware responses and displayed motion. The ordinary
+Real/Sim interface requires a connection to the real robot even in Sim; motion
+is simulated there, but configuration changes can affect the real robot
+\cite{studio-live}. The manufacturer also provides a Docker-hosted virtual
+controller and Studio for tests without a physical arm \cite{studio-docker}.
+These are distinct test arrangements and must be identified in the record.
+
+The Studio blending experiment has not yet been performed. No result from it
+is assumed in this report. Manufacturer simulation is useful for studying
+controller behaviour, but it does not certify real clearance, calibration,
+payload modelling, stopping distance or physical tracking accuracy. Agreement
+between MuJoCo and Studio strengthens the evidence only for the properties
+actually compared.
+
+\subsection{Controlled comparison and acceptance evidence}
+The next experiment compares the stopped implementation (A) with a queued,
+arc-blended candidate (B), first in a verified simulation arrangement. The
+comparison holds the initial posture, joint target sequence, frame definitions,
+tool, speed and acceleration caps constant. A stopped approach and a final
+settled arrival are retained. Interior transition parameters are varied
+explicitly; each radius must fit the neighbouring moves. A short multi-point
+test precedes the full swing. Blended geometry must be reviewed separately
+before a physical candidate is released.
+
+The recorded outcomes should include total, approach and swing durations;
+intermediate settled-target count; firmware codes; final joint error; and
+available joint/TCP speed feedback. Each log identifies its controller,
+software version, settings and command sequence. Video helps interpret posture
+and visible hesitations, while telemetry establishes timing and controller
+events. Finite-difference velocities from sampled host feedback are noisy and
+are not calibrated acceleration or jerk measurements.
+
+The intended improvement is fewer unnecessary intermediate stops while
+retaining the intended phases, endpoint agreement and reviewed operating
+limits. The first physical trial provides the measured baseline for this
+comparison. A successful run alone is not a general accuracy or safety
+certificate, and a changed path requires new evidence rather than inheriting
+the original trajectory's validation.

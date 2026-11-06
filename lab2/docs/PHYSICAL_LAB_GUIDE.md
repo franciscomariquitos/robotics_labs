@@ -1,5 +1,11 @@
 # Physical laboratory guide — 5 November 2026
 
+**Baseline commissioning procedure.** For the selected continuous swing,
+follow [START_HERE.md](../START_HERE.md) and the
+[continuous executor procedure](CONTINUOUS_EXECUTION.md). The stopped
+rehearsals below document the earlier workflow. Its physical result is
+recorded in the [5 November session summary](../results/hardware_session_20261105.json).
+
 Use native Windows PowerShell in the repository root. **No controller connection or physical test was performed during preparation.** The instructor controls authorization, the work area and emergency recovery.
 
 | Evidence level | What it covers |

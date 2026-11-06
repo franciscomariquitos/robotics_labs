@@ -2,3 +2,14 @@ __pycache__/
 *.pyc
 .venv/
 /lab2.rar
+
+# Local editor state and temporary files.
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.tmp
+*.TMP
+*.bak
+*.swp
+*~
