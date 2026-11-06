@@ -1,12 +1,12 @@
-# Lab 2 ? UFACTORY Lite 6 golf swing
+# Lab 2 - UFACTORY Lite 6 golf swing
 
 Independent forward kinematics, six-axis trajectory design, MuJoCo validation
 and guarded controller execution for the Robotics laboratory.
 
-![Selected swing ? MuJoCo simulation](approved/swing.gif)
+![Selected swing - MuJoCo simulation](approved/swing.gif)
 
-[Laboratory procedure](START_HERE.md) ? [Report and evidence ZIP](report.zip) ?
-[Video](approved/swing.mp4) ? [Verification](docs/VERIFICATION.md)
+[Laboratory guide in Portuguese](START_HERE.md) | [Report and evidence ZIP](report.zip) |
+[Video](approved/swing.mp4) | [Verification](docs/VERIFICATION.md)
 
 The selected swing lasts **11.85 s in simulation**. Its controller reference is
 stretched to **25 s** and uses a fully preloaded blended queue. A matching

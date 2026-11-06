@@ -81,10 +81,10 @@ protocol fixtures; they are not exported as real controller evidence.
 
 - [UFACTORY motion characteristics](https://github.com/xArm-Developer/ufactory_docs/blob/main/en/user_manual/ufactoryStudio/8.motion_characteristics.md): continuous joint motion uses buffered commands with `wait=False` and `radius>=0`; positive radius provides an arc transition, while a negative radius stops at the point.
 - [Controller states](https://docs.ufactory.cc/user_manual/ufactoryStudio/10.motion_mode_and_state.html) and [buffer state protocol](https://docs.api.ufactory.cc/private_modbus_tcp/p08-system-state-11-20.html): pause/resume and buffer-count semantics.
-- [Studio real/simulation selection](https://docs.usermanual.ufactory.cc/user_manual/ufactoryStudio/4.live_control.html): simulated motion leaves the physical robot stationary, but settings still apply to the real controller.
+- [Studio real/simulation selection](https://docs.ufactory.cc/user_manual/ufactoryStudio/4.live_control.html): simulated motion leaves the physical robot stationary, but settings still apply to the real controller.
 - [Manufacturer servo guide](https://docs.supportarticle.ufactory.cc/support_articles/developer/ufactory-servo-mode-guide.html): mode 1 is unbuffered and needs regular high-rate targets. The historical live mode-1 path remains disabled; this implementation uses native buffered mode 0.
 
 Installed SDK 1.18.4 was also inspected: `set_servo_angle` dispatches nonnegative
 radii to `move_jointb` without converting the radius with the angle units.
 Firmware below 1.5.20 is explicitly rejected: the SDK would otherwise fall
-back to ordinary stopped joint motion. The current full suite passes 220 tests.
+back to ordinary stopped joint motion. The current retained suite passes 167 tests.
