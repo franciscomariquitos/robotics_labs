@@ -1,0 +1,25 @@
+{
+  "source": "UFACTORY_DOCKER_VIRTUAL_FEEDBACK",
+  "joint_quantity": "Controller target joints: native interpolation, not measured physical joints",
+  "timestamp_basis": "Raw port 30000 controller timestamp in microseconds; no resampling",
+  "samples": 8007,
+  "command_profile": "continuous_smooth_adaptive",
+  "commands": 65,
+  "measured_controller_duration_s": 34.244185,
+  "host_duration_s": 34.24144049999995,
+  "maximum_controller_sample_gap_s": 0.0446749999999998,
+  "maximum_target_joint_speed_rad_s": 0.5872395634651184,
+  "maximum_target_joint_acceleration_rad_s2": 73.40959930419922,
+  "maximum_model_tcp_speed_m_s": 0.29729464770678105,
+  "minimum_interior_target_joint_speed_norm_rad_s": 0.0875746777830016,
+  "intermediate_standby_reports": 0,
+  "phase_aligned_position_error_mm": {
+    "mean": 0.8043106677248825,
+    "median": 0.7103688419131698,
+    "p95": 1.5895743157804847,
+    "max": 1.9301778047704896
+  },
+  "physical_motion": false,
+  "hardware_qualified": false,
+  "limitation": "Controller target telemetry validates native interpolation in simulation; actual motor feedback is retained separately and is not inferred from targets."
+}

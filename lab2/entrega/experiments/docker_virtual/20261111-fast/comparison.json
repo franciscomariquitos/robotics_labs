@@ -1,0 +1,119 @@
+{
+  "source": "THREE_ENVIRONMENT_COMPARISON",
+  "reference": {
+    "source": "APPROVED_SIMULATION_REFERENCE",
+    "reference_name": "outward_bent_20261106",
+    "reference_sha256": "6588ae8a252b71aa80da0b95862c31ac9975e1b2f16f583057bcd7aeaaeb3714",
+    "reference_duration_s": 11.85,
+    "reference_manifest_sha256": "45b3d28791328ef28d14e948f58c213dbc76365eb57ed74aa4d56c36f9c764bc",
+    "reference_hardware_qualified": false
+  },
+  "input_sha256": "e9adac03ee57e4a05fa93efe61d7acbcb3296628657928e15271fc5e0b602e30",
+  "hardware_qualified": false,
+  "physical_motion": false,
+  "dynamics_reruns": 0,
+  "mathematical": {
+    "source": "SELECTED_MATHEMATICAL_REFERENCE",
+    "duration_s": 11.85,
+    "controller_scaled_duration_s": 25.0,
+    "scaled_peak_joint_speed_rad_s": 0.571227554280882,
+    "scaled_peak_tcp_speed_m_s": 0.19642299919629597
+  },
+  "mujoco": {
+    "source": "SAVED_MUJOCO_SIMULATION_ONLY",
+    "duration_s": 11.85,
+    "samples": 1186,
+    "peak_joint_speed_rad_s": 1.2056969059702722,
+    "peak_tcp_speed_m_s": 0.4143484130010527,
+    "tcp_tracking_error_mm": {
+      "mean": 0.1291956080859703,
+      "median": 0.13641299623832406,
+      "p95": 0.23846156620226416,
+      "max": 0.252802424915177
+    }
+  },
+  "docker": {
+    "source": "UFACTORY_DOCKER_VIRTUAL_FEEDBACK",
+    "capture_complete": true,
+    "samples": 6818,
+    "observed_duration_s": 28.538329,
+    "reference_duration_s": 25.0,
+    "observed_to_reference_duration_ratio": 1.14153316,
+    "time_aligned_position_error_mm": {
+      "mean": 195.59666944723352,
+      "median": 166.85544607728227,
+      "p95": 458.93651246548535,
+      "max": 471.1937537659929
+    },
+    "time_aligned_orientation_error_deg": {
+      "mean": 38.313964486496715,
+      "median": 32.28048876727782,
+      "p95": 94.98482768616017,
+      "max": 97.34232931414964
+    },
+    "phase_aligned_position_error_mm": {
+      "mean": 0.5759943271794582,
+      "median": 0.4696505312395299,
+      "p95": 1.361977784696686,
+      "max": 1.9245478694265286
+    },
+    "phase_aligned_orientation_error_deg": {
+      "mean": 0.12046640536878742,
+      "median": 0.10368849478080597,
+      "p95": 0.27017939475259667,
+      "max": 0.4826381544228438
+    },
+    "joint_polyline_distance_rad": {
+      "mean": 0.00010541019366021565,
+      "median": 7.9786636766664e-08,
+      "p95": 0.0005858524302564705,
+      "max": 0.003094599262438522
+    },
+    "phase_aligned_mujoco_joint_difference_rad": {
+      "mean": 0.0017769617248609704,
+      "median": 0.001571530346443084,
+      "p95": 0.0037390893680455863,
+      "max": 0.005035236099204005
+    },
+    "finite_difference_peak_joint_speed_rad_s": 1.1447334426086024,
+    "finite_difference_peak_tcp_speed_m_s": 0.7798371952780196,
+    "capture_timestamp_basis": "Raw port 30000 controller timestamp in microseconds; no resampling",
+    "reported_peak_joint_speed_rad_s": 0.47208264470100403,
+    "reported_peak_tcp_speed_m_s": 0.20093177795410155,
+    "maximum_sample_gap_s": 0.023401999999999923,
+    "fault_feedback_count": 0
+  },
+  "reference_plan": {
+    "reference_file": "experiments/simulation/offline-plan.json",
+    "commands_identical": false,
+    "address_identical": true,
+    "duration_identical": true,
+    "saved_digest": "96b506840d0ec5f1f6fb58c4eff0b389debc8343402596b02eb1a99dcfd7b8be",
+    "current_digest": "ac5519ca99fc6dcb8aebcd6135c4178e600fe2d71e6c4b2c98d8d211ab89024b",
+    "preload_metadata_differences": {
+      "startup_hold_s": {
+        "saved": null,
+        "current": 12.0
+      },
+      "preload_strategy": {
+        "saved": null,
+        "current": "active_nonmotion_hold_then_owned_pause_v1"
+      }
+    },
+    "interpretation": "The saved reference predates the current existing non-motion hold protocol. Commands are compared directly, not inferred from a legacy digest."
+  },
+  "audit_failed_checks": [
+    "sample_gaps",
+    "joint_speed",
+    "joint_acceleration",
+    "model_tcp_speed"
+  ],
+  "limitations": [
+    "Controller source_time_s is reference metadata, not a commanded arrival time.",
+    "Phase alignment removes timing differences; it cannot validate the time law.",
+    "Saved MuJoCo uses 11.85 s; the controller reference uses 25 s.",
+    "Cartesian Docker positions use independent FK of measured joints, not external metrology.",
+    "Position derivatives and asynchronous speed reports can disagree; controller target spikes remain visible.",
+    "Docker firmware/timing and this evidence do not qualify a physical controller."
+  ]
+}

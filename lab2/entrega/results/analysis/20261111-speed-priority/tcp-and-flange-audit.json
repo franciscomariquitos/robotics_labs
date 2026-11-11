@@ -1,0 +1,12 @@
+{
+  "configured": {
+    "nominal_tcp_peak_m_s": 0.375930464711572,
+    "flange_peak_m_s": 0.28615139055885136,
+    "passed": true
+  },
+  "nominal": {
+    "nominal_tcp_peak_m_s": 0.4832728154407047,
+    "flange_peak_m_s": 0.4152563002168519,
+    "passed": true
+  }
+}

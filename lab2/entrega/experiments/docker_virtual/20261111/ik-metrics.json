@@ -1,0 +1,22 @@
+{
+  "source": "UFACTORY_DOCKER_VIRTUAL_IK",
+  "requested": 210,
+  "successful": 210,
+  "success_rate": 1.0,
+  "branch_jump_indices": [
+    164
+  ],
+  "hardware_qualified": false,
+  "position_error_mm": {
+    "mean": 1.587561289940297e-05,
+    "median": 1.3746316879794296e-05,
+    "p95": 3.4487163636062664e-05,
+    "max": 4.4479046164280785e-05
+  },
+  "orientation_error_deg": {
+    "mean": 4.18840165479263e-06,
+    "median": 4.037832354139281e-06,
+    "p95": 7.1941288194532515e-06,
+    "max": 8.36506838733998e-06
+  }
+}

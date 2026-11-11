@@ -1,0 +1,64 @@
+{
+  "source": "OFFLINE_TCP_TARGET_PUBLICATION_ATTRIBUTION",
+  "physical_motion": false,
+  "hardware_qualified": false,
+  "source_capture_sha256": "679abf8120cf343ae173bcfa73f9e60a1b35b66fd05a41a60483a6daba376323",
+  "samples": 3075,
+  "repeated_position_intervals": 1811,
+  "repeated_position_interval_fraction": 0.5891346779440468,
+  "native_interval_median_ms": 4.104999999999137,
+  "command_interval_nominal_ms": 9.994499687844716,
+  "target_table_match_max_euclidean_error_rad": 1.6866005713192173e-07,
+  "raw_finite_difference_peak_cm_s": 93.60300657429124,
+  "reported_joint_velocity_mapped_tcp_peak_cm_s": 38.00833692982101,
+  "planned_tcp_peak_cm_s": 37.932668394090996,
+  "peak_example": {
+    "native_time_s": 9.905843,
+    "input_indices": [
+      994,
+      995
+    ],
+    "displacement_mm": 3.753490093053899,
+    "native_interval_ms": 4.009999999999181,
+    "planned_target_interval_ms": 9.994499687843827,
+    "actual_send_interval_ms": 9.994500000175321,
+    "target_segment_speed_cm_s": 37.55555765957167,
+    "native_report_tcp_speed_before_after_cm_s": [
+      37.58865704429475,
+      37.63073611564751
+    ],
+    "raw_graph_inflation_factor": 2.492387609385822,
+    "apparent_peak_inflation_cm_s": 56.04744891471957,
+    "fraction_of_raw_peak_height_above_target_segment_speed": 0.5987782974709854
+  },
+  "decoded_target_ids": {
+    "speed_peak_cm_s": 93.60324421582709,
+    "acceleration_peak_m_s2": 231.59998211649312,
+    "maximum_position_residual_m": 3.524610446833729e-08
+  },
+  "actual_send_hold_counterfactual": {
+    "single_fitted_offset_s": 0.002250231098730097,
+    "interior_target_id_match_fraction": 0.8962775569208529,
+    "speed_peak_cm_s": 93.60324421582709,
+    "acceleration_peak_m_s2": 231.54297255465022
+  },
+  "uniform_send_hold_counterfactual": {
+    "single_fitted_offset_s": 0.0022030221068660236,
+    "interior_target_id_match_fraction": 0.8962775569208529,
+    "speed_peak_cm_s": 93.60324421582709,
+    "acceleration_peak_m_s2": 231.54297255465022
+  },
+  "raw_acceleration_peak_m_s2": 231.60152188789792,
+  "remaining_reported_joint_peak_rad_s": 0.668805718421936,
+  "remaining_reported_joint_acceleration_peak_rad_s2": 16.157684326171875,
+  "physical_tcp_speed_estimated": false,
+  "docker_only_physical_error_percentage_estimated": false,
+  "limitations": [
+    "The quantified inflation concerns derivatives of published target positions, not actual motor speed.",
+    "A constant-offset counterfactual is diagnostic, not physical validation; fitting is reported explicitly.",
+    "The observed-ID reconstruction is tied to observed target identification, not an independent timing prediction.",
+    "The setup includes Docker, a Linux VM, SDK timing, controller simulation and the graph calculation; their separate physical errors are not identifiable here.",
+    "Reported target velocity is independently supplied by the virtual controller but is not a physical sensor.",
+    "Joint target spikes and the failed strict-timing repeat remain unresolved and are not waived."
+  ]
+}

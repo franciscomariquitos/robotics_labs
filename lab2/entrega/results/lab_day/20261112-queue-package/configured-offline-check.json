@@ -1,0 +1,75 @@
+{
+  "source": "FAST_OFFLINE_LAB_DAY_READINESS",
+  "physical_execution_ready": false,
+  "new_robot_connection": false,
+  "new_ik_queries": 0,
+  "new_dynamics_steps": 0,
+  "checks": {
+    "disconnected_sdk_constructor": true,
+    "approved_geometry_hashes": 52,
+    "candidate_file_hashes": 9,
+    "reference_downswing_criterion": true,
+    "bounded_downswing_braking": true,
+    "saved_dynamics_passed": true
+  },
+  "packages": {
+    "absl-py": "2.5.1",
+    "contourpy": "1.4.0",
+    "cycler": "0.12.1",
+    "etils": "1.14.0",
+    "fonttools": "4.68.0",
+    "fsspec": "2026.9.0",
+    "glfw": "2.11.0",
+    "kiwisolver": "1.5.1",
+    "matplotlib": "3.11.2",
+    "mujoco": "3.13.0",
+    "numpy": "2.5.4",
+    "packaging": "26.3",
+    "pillow": "13.0.0",
+    "PyMuPDF": "1.26.7",
+    "PyOpenGL": "3.1.10",
+    "pyparsing": "3.3.3",
+    "python-dateutil": "3.0.0",
+    "scipy": "1.18.1",
+    "six": "1.17.0",
+    "typing_extensions": "4.16.0",
+    "tzdata": "2026.6",
+    "zipp": "4.1.2",
+    "xarm-python-sdk": "1.18.4"
+  },
+  "failures": [],
+  "runtime": {
+    "os": "Windows",
+    "kernel": "10",
+    "python": "3.12.10",
+    "linux_preempt_rt_marker": false,
+    "servo_timing_qualified": false,
+    "interpretation": "Kernel identity alone is not a timing qualification; actual send/network deadlines need validation"
+  },
+  "candidate": "experiments\\docker_virtual\\20261111-speed-priority-configured",
+  "execution_options": {
+    "windows": "Mode 0 buffered queue; native timing/downswing review required",
+    "linux_rt": "Mode 1 servo; runtime qualification and matching assigned-controller review required"
+  },
+  "candidate_results": {
+    "duration_s": 12.673724078169991,
+    "maximum_tcp_speed_m_s": 0.3761939177923391,
+    "impact_tcp_speed_cm_s": 15.126379863535192,
+    "minimum_downswing_tangential_acceleration_m_s2": -0.18731166830880996
+  },
+  "pending_operator_confirmations": [
+    "reduced_mode_verified"
+  ],
+  "saved_limits": {
+    "joint_speed_limit_rad_s": 0.64,
+    "joint_acc_limit_rad_s2": 1.0,
+    "tcp_speed_limit_m_s": 0.5
+  },
+  "operator_confirmations_modified": false,
+  "on_site_remaining": [
+    "Fresh assigned-controller identity, TCP/tool, payload, limits and actual scene",
+    "Qualified native execution of the chosen backend with the same targets and phase criterion",
+    "Measured downswing speed and command deadlines on the real robot; saved simulation is not physical approval"
+  ],
+  "offline_ready": true
+}

@@ -1,0 +1,1396 @@
+{
+  "lite6lab/__init__.py": [],
+  "lite6lab/analysis/__init__.py": [],
+  "lite6lab/analysis/current_swing.py": [
+    {
+      "module": "pathlib",
+      "names": [
+        "Path"
+      ]
+    },
+    {
+      "module": "..io",
+      "names": [
+        "write_new"
+      ]
+    },
+    {
+      "module": "..swing.approved_swing",
+      "names": [
+        "load_approved"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "Kinematics",
+        "transform",
+        "validate_transform"
+      ]
+    },
+    {
+      "module": "..analysis.task4",
+      "names": [
+        "validate_requests"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "Kinematics",
+        "validate_transform"
+      ]
+    },
+    {
+      "module": "..analysis.task4",
+      "names": [
+        "analyze",
+        "export_analysis"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "Kinematics",
+        "pose_error",
+        "transform"
+      ]
+    },
+    {
+      "module": "..core.validation",
+      "names": [
+        "summary"
+      ]
+    }
+  ],
+  "lite6lab/analysis/evidence.py": [
+    {
+      "module": "pathlib",
+      "names": [
+        "Path"
+      ]
+    },
+    {
+      "module": "..paths",
+      "names": [
+        "LAB"
+      ]
+    },
+    {
+      "module": "..swing.arm_swing",
+      "names": [
+        "load_swing"
+      ]
+    },
+    {
+      "module": "..core.trajectory",
+      "names": [
+        "JointPlan"
+      ]
+    }
+  ],
+  "lite6lab/analysis/execution.py": [
+    {
+      "module": "pathlib",
+      "names": [
+        "Path"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "Kinematics",
+        "pose_error"
+      ]
+    },
+    {
+      "module": "..robot.continuous_swing",
+      "names": [
+        "ScaledReference",
+        "assess_fluidity",
+        "command_digest",
+        "project_trace"
+      ]
+    },
+    {
+      "module": "..swing.approved_swing",
+      "names": [
+        "load_approved"
+      ]
+    }
+  ],
+  "lite6lab/analysis/task4.py": [
+    {
+      "module": "scipy.spatial.transform",
+      "names": [
+        "Rotation"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "Kinematics",
+        "LIMITS",
+        "validate_transform",
+        "pose_error",
+        "transform"
+      ]
+    },
+    {
+      "module": "..core.trajectory",
+      "names": [
+        "reference",
+        "JointPlan",
+        "Swing"
+      ]
+    },
+    {
+      "module": "..swing.arm_swing",
+      "names": [
+        "load_swing"
+      ]
+    },
+    {
+      "module": "..core.validation",
+      "names": [
+        "summary"
+      ]
+    },
+    {
+      "module": "..robot.hardware",
+      "names": [
+        "SOURCE_REAL",
+        "SOURCE_SIM",
+        "MOTION_KEYS",
+        "config_hash",
+        "validate_config",
+        "preflight",
+        "connect_real",
+        "sdk_pose",
+        "sdk_joints",
+        "checked"
+      ]
+    },
+    {
+      "module": "..robot.diagnostics",
+      "names": [
+        "utc_now",
+        "snapshot"
+      ]
+    },
+    {
+      "module": "importlib.metadata",
+      "names": [
+        "version"
+      ]
+    },
+    {
+      "module": "..core.validation",
+      "names": [
+        "check_joint_samples"
+      ]
+    },
+    {
+      "module": "..simulation.simulation",
+      "names": [
+        "make_model",
+        "set_configuration",
+        "CollisionAudit",
+        "CLEARANCE"
+      ]
+    },
+    {
+      "module": "pathlib",
+      "names": [
+        "Path"
+      ]
+    }
+  ],
+  "lite6lab/cli/__init__.py": [
+    {
+      "module": ".tasks",
+      "names": [
+        "main"
+      ]
+    }
+  ],
+  "lite6lab/cli/main.py": [
+    {
+      "module": "datetime",
+      "names": [
+        "datetime",
+        "timezone"
+      ]
+    },
+    {
+      "module": "pathlib",
+      "names": [
+        "Path"
+      ]
+    },
+    {
+      "module": "lite6lab.paths",
+      "names": [
+        "LAB"
+      ]
+    },
+    {
+      "module": "lite6lab.swing.approved_swing",
+      "names": [
+        "DEFAULT_PROFILE",
+        "load_approved"
+      ]
+    },
+    {
+      "module": ".",
+      "names": [
+        "robot"
+      ]
+    },
+    {
+      "module": "lite6lab.simulation.preview",
+      "names": [
+        "preview"
+      ]
+    },
+    {
+      "module": "lite6lab.robot",
+      "names": [
+        "continuous_swing",
+        "diagnostics",
+        "native_capture",
+        "session"
+      ]
+    }
+  ],
+  "lite6lab/cli/robot.py": [
+    {
+      "module": "pathlib",
+      "names": [
+        "Path"
+      ]
+    },
+    {
+      "module": "lite6lab.robot",
+      "names": [
+        "diagnostics"
+      ]
+    },
+    {
+      "module": "lite6lab.robot",
+      "names": [
+        "session"
+      ]
+    },
+    {
+      "module": "lite6lab.io",
+      "names": [
+        "write_new"
+      ]
+    },
+    {
+      "module": "lite6lab.analysis.task4",
+      "names": [
+        "export_analysis"
+      ]
+    },
+    {
+      "module": "lite6lab.analysis.task4",
+      "names": [
+        "acquire"
+      ]
+    },
+    {
+      "module": "lite6lab.analysis.current_swing",
+      "names": [
+        "selected_requests"
+      ]
+    },
+    {
+      "module": "lite6lab.robot.hardware",
+      "names": [
+        "config_hash",
+        "MOTION_KEYS"
+      ]
+    },
+    {
+      "module": "lite6lab.analysis.task4",
+      "names": [
+        "validate_controller_motion",
+        "controller_plan"
+      ]
+    },
+    {
+      "module": "lite6lab.robot",
+      "names": [
+        "continuous_swing"
+      ]
+    },
+    {
+      "module": "lite6lab.robot",
+      "names": [
+        "fast_swing"
+      ]
+    },
+    {
+      "module": "lite6lab.swing.approved_swing",
+      "names": [
+        "load_approved"
+      ]
+    }
+  ],
+  "lite6lab/cli/tasks.py": [
+    {
+      "module": "pathlib",
+      "names": [
+        "Path"
+      ]
+    },
+    {
+      "module": "..paths",
+      "names": [
+        "LAB"
+      ]
+    },
+    {
+      "module": "..io",
+      "names": [
+        "write_new",
+        "destination"
+      ]
+    },
+    {
+      "module": "..swing.approved_swing",
+      "names": [
+        "load_approved"
+      ]
+    },
+    {
+      "module": "..analysis.current_swing",
+      "names": [
+        "selected_requests",
+        "export_current_analysis"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "DH",
+        "Kinematics",
+        "dh_matrix",
+        "joint_vector"
+      ]
+    },
+    {
+      "module": "..simulation.fluidity_preview",
+      "names": [
+        "PreviewLimits",
+        "simulate",
+        "audit_reference"
+      ]
+    },
+    {
+      "module": "..analysis.task4",
+      "names": [
+        "acquire"
+      ]
+    },
+    {
+      "module": ".main",
+      "names": [
+        "main"
+      ]
+    },
+    {
+      "module": ".main",
+      "names": [
+        "main"
+      ]
+    },
+    {
+      "module": "..robot.hardware",
+      "names": [
+        "validate_config"
+      ]
+    },
+    {
+      "module": ".robot",
+      "names": [
+        "main"
+      ]
+    },
+    {
+      "module": "..analysis.execution",
+      "names": [
+        "analyze_execution"
+      ]
+    },
+    {
+      "module": "..robot.session",
+      "names": [
+        "export_log"
+      ]
+    }
+  ],
+  "lite6lab/core/__init__.py": [],
+  "lite6lab/core/kinematics.py": [
+    {
+      "module": "dataclasses",
+      "names": [
+        "dataclass"
+      ]
+    },
+    {
+      "module": "scipy.spatial.transform",
+      "names": [
+        "Rotation"
+      ]
+    },
+    {
+      "module": "..paths",
+      "names": [
+        "LAB"
+      ]
+    }
+  ],
+  "lite6lab/core/trajectory.py": [
+    {
+      "module": "dataclasses",
+      "names": [
+        "asdict",
+        "dataclass"
+      ]
+    },
+    {
+      "module": "scipy.optimize",
+      "names": [
+        "least_squares"
+      ]
+    },
+    {
+      "module": "scipy.interpolate",
+      "names": [
+        "CubicSpline"
+      ]
+    },
+    {
+      "module": ".kinematics",
+      "names": [
+        "Kinematics",
+        "LIMITS",
+        "joint_vector",
+        "rx",
+        "transform",
+        "pose_error",
+        "validate_transform",
+        "scaled_singular_values"
+      ]
+    },
+    {
+      "module": "..swing.research_swing",
+      "names": [
+        "plan_research_swing"
+      ]
+    },
+    {
+      "module": "..swing.arm_swing",
+      "names": [
+        "plan_arm_swing"
+      ]
+    }
+  ],
+  "lite6lab/core/validation.py": [
+    {
+      "module": ".kinematics",
+      "names": [
+        "LIMITS",
+        "Kinematics",
+        "pose_error",
+        "scaled_singular_values"
+      ]
+    },
+    {
+      "module": ".trajectory",
+      "names": [
+        "reference"
+      ]
+    },
+    {
+      "module": "..simulation.simulation",
+      "names": [
+        "make_model",
+        "CollisionAudit",
+        "set_configuration",
+        "CLEARANCE"
+      ]
+    }
+  ],
+  "lite6lab/io.py": [
+    {
+      "module": "datetime",
+      "names": [
+        "datetime",
+        "timezone"
+      ]
+    },
+    {
+      "module": "pathlib",
+      "names": [
+        "Path"
+      ]
+    },
+    {
+      "module": ".paths",
+      "names": [
+        "LAB"
+      ]
+    }
+  ],
+  "lite6lab/paths.py": [
+    {
+      "module": "pathlib",
+      "names": [
+        "Path"
+      ]
+    }
+  ],
+  "lite6lab/robot/__init__.py": [],
+  "lite6lab/robot/continuous_swing.py": [
+    {
+      "module": ".",
+      "names": [
+        "diagnostics",
+        "fast_swing"
+      ]
+    },
+    {
+      "module": "..simulation.fluidity_preview",
+      "names": [
+        "PreviewLimits",
+        "audit_reference"
+      ]
+    },
+    {
+      "module": ".hardware",
+      "names": [
+        "checked"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "Kinematics",
+        "LIMITS",
+        "joint_vector"
+      ]
+    },
+    {
+      "module": ".sdk_guard",
+      "names": [
+        "motors_ready"
+      ]
+    },
+    {
+      "module": "..simulation.simulation",
+      "names": [
+        "CollisionAudit",
+        "make_model",
+        "set_configuration"
+      ]
+    },
+    {
+      "module": "pathlib",
+      "names": [
+        "Path"
+      ]
+    },
+    {
+      "module": "..swing.approved_swing",
+      "names": [
+        "load_approved"
+      ]
+    }
+  ],
+  "lite6lab/robot/diagnostics.py": [
+    {
+      "module": "datetime",
+      "names": [
+        "datetime",
+        "timezone"
+      ]
+    },
+    {
+      "module": "importlib.metadata",
+      "names": [
+        "version"
+      ]
+    },
+    {
+      "module": ".hardware",
+      "names": [
+        "checked",
+        "sdk_joints",
+        "from_sdk_pose"
+      ]
+    },
+    {
+      "module": ".sdk_guard",
+      "names": [
+        "require_sdk_version",
+        "install_fault_guards",
+        "bounded_connect"
+      ]
+    },
+    {
+      "module": "xarm.wrapper",
+      "names": [
+        "XArmAPI"
+      ]
+    }
+  ],
+  "lite6lab/robot/fast_swing.py": [
+    {
+      "module": ".",
+      "names": [
+        "diagnostics"
+      ]
+    },
+    {
+      "module": ".hardware",
+      "names": [
+        "checked",
+        "preflight",
+        "sdk_pose",
+        "from_sdk_pose"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "Kinematics",
+        "LIMITS",
+        "joint_vector",
+        "pose_error",
+        "transform",
+        "validate_transform"
+      ]
+    },
+    {
+      "module": ".session",
+      "names": [
+        "SDK_VERSION"
+      ]
+    },
+    {
+      "module": ".sdk_guard",
+      "names": [
+        "motors_ready"
+      ]
+    },
+    {
+      "module": "..simulation.simulation",
+      "names": [
+        "set_configuration"
+      ]
+    },
+    {
+      "module": "..simulation.simulation",
+      "names": [
+        "make_model",
+        "CollisionAudit"
+      ]
+    },
+    {
+      "module": "importlib.metadata",
+      "names": [
+        "version"
+      ]
+    },
+    {
+      "module": "..analysis.evidence",
+      "names": [
+        "load_final"
+      ]
+    }
+  ],
+  "lite6lab/robot/hardware.py": [
+    {
+      "module": "pathlib",
+      "names": [
+        "Path"
+      ]
+    },
+    {
+      "module": "scipy.spatial.transform",
+      "names": [
+        "Rotation"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "LIMITS",
+        "joint_vector",
+        "transform",
+        "validate_transform"
+      ]
+    },
+    {
+      "module": "..core.validation",
+      "names": [
+        "check_joint_samples"
+      ]
+    },
+    {
+      "module": "..core.trajectory",
+      "names": [
+        "JointPlan"
+      ]
+    },
+    {
+      "module": ".sdk_guard",
+      "names": [
+        "motors_ready"
+      ]
+    },
+    {
+      "module": ".diagnostics",
+      "names": [
+        "connect_readonly"
+      ]
+    }
+  ],
+  "lite6lab/robot/native_capture.py": [
+    {
+      "module": "pathlib",
+      "names": [
+        "Path"
+      ]
+    },
+    {
+      "module": ".",
+      "names": [
+        "diagnostics"
+      ]
+    },
+    {
+      "module": ".continuous_swing",
+      "names": [
+        "command_digest",
+        "load_review",
+        "require_native_firmware"
+      ]
+    },
+    {
+      "module": ".fast_swing",
+      "names": [
+        "validate_fast_config"
+      ]
+    },
+    {
+      "module": ".hardware",
+      "names": [
+        "checked",
+        "preflight"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "joint_vector"
+      ]
+    }
+  ],
+  "lite6lab/robot/sdk_guard.py": [
+    {
+      "module": "importlib.metadata",
+      "names": [
+        "version"
+      ]
+    }
+  ],
+  "lite6lab/robot/session.py": [
+    {
+      "module": "pathlib",
+      "names": [
+        "Path"
+      ]
+    },
+    {
+      "module": "importlib.metadata",
+      "names": [
+        "version"
+      ]
+    },
+    {
+      "module": ".diagnostics",
+      "names": [
+        "utc_now",
+        "connect_readonly",
+        "inspect",
+        "snapshot",
+        "read_value"
+      ]
+    },
+    {
+      "module": ".hardware",
+      "names": [
+        "checked",
+        "validate_config",
+        "preflight",
+        "from_sdk_pose",
+        "sdk_pose"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "Kinematics",
+        "LIMITS",
+        "pose_error",
+        "transform",
+        "joint_vector"
+      ]
+    },
+    {
+      "module": ".sdk_guard",
+      "names": [
+        "motors_ready"
+      ]
+    },
+    {
+      "module": "..paths",
+      "names": [
+        "LAB"
+      ]
+    },
+    {
+      "module": "..analysis.evidence",
+      "names": [
+        "load_final"
+      ]
+    },
+    {
+      "module": "..analysis.task4",
+      "names": [
+        "controller_plan"
+      ]
+    },
+    {
+      "module": "..simulation.simulation",
+      "names": [
+        "make_model",
+        "set_configuration",
+        "CollisionAudit"
+      ]
+    },
+    {
+      "module": "..analysis.evidence",
+      "names": [
+        "load_final"
+      ]
+    }
+  ],
+  "lite6lab/simulation/__init__.py": [],
+  "lite6lab/simulation/fluidity_preview.py": [
+    {
+      "module": "dataclasses",
+      "names": [
+        "dataclass"
+      ]
+    },
+    {
+      "module": "pathlib",
+      "names": [
+        "Path"
+      ]
+    },
+    {
+      "module": "scipy.interpolate",
+      "names": [
+        "CubicSpline"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "Kinematics",
+        "LIMITS"
+      ]
+    },
+    {
+      "module": ".simulation",
+      "names": [
+        "make_model",
+        "set_configuration",
+        "CollisionAudit"
+      ]
+    },
+    {
+      "module": "..analysis.evidence",
+      "names": [
+        "load_final"
+      ]
+    },
+    {
+      "module": "PIL",
+      "names": [
+        "Image",
+        "ImageDraw"
+      ]
+    }
+  ],
+  "lite6lab/simulation/preview.py": [
+    {
+      "module": "..swing.approved_swing",
+      "names": [
+        "load_approved"
+      ]
+    },
+    {
+      "module": "..swing.golf_release",
+      "names": [
+        "HEAD_REFERENCE"
+      ]
+    },
+    {
+      "module": "lite6lab.simulation.simulation",
+      "names": [
+        "make_model",
+        "set_configuration"
+      ]
+    },
+    {
+      "module": "lite6lab.simulation.fluidity_preview",
+      "names": [
+        "preview_markers"
+      ]
+    }
+  ],
+  "lite6lab/simulation/simulation.py": [
+    {
+      "module": "pathlib",
+      "names": [
+        "Path"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "MODEL",
+        "LAB"
+      ]
+    },
+    {
+      "module": "..core.trajectory",
+      "names": [
+        "reference"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "pose_error"
+      ]
+    },
+    {
+      "module": "..core.validation",
+      "names": [
+        "summary",
+        "check_joint_samples",
+        "TCP_SPEED"
+      ]
+    },
+    {
+      "module": "..core.validation",
+      "names": [
+        "JOINT_MARGIN",
+        "JOINT_SPEED"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "LIMITS"
+      ]
+    }
+  ],
+  "lite6lab/swing/__init__.py": [],
+  "lite6lab/swing/approved_swing.py": [
+    {
+      "module": "pathlib",
+      "names": [
+        "Path"
+      ]
+    },
+    {
+      "module": "types",
+      "names": [
+        "SimpleNamespace"
+      ]
+    },
+    {
+      "module": "..paths",
+      "names": [
+        "LAB"
+      ]
+    },
+    {
+      "module": ".swing_profile",
+      "names": [
+        "build"
+      ]
+    }
+  ],
+  "lite6lab/swing/arm_shape.py": [
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "Kinematics"
+      ]
+    }
+  ],
+  "lite6lab/swing/arm_swing.py": [
+    {
+      "module": "dataclasses",
+      "names": [
+        "asdict",
+        "dataclass"
+      ]
+    },
+    {
+      "module": "scipy.spatial.transform",
+      "names": [
+        "Rotation"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "Kinematics",
+        "LIMITS",
+        "transform",
+        "pose_error",
+        "scaled_singular_values"
+      ]
+    },
+    {
+      "module": "..core.trajectory",
+      "names": [
+        "JointPlan",
+        "solve_ik"
+      ]
+    },
+    {
+      "module": "..core.trajectory",
+      "names": [
+        "Swing"
+      ]
+    },
+    {
+      "module": ".research_swing",
+      "names": [
+        "ResearchSwing"
+      ]
+    },
+    {
+      "module": "..core.validation",
+      "names": [
+        "evaluate_plan"
+      ]
+    }
+  ],
+  "lite6lab/swing/continuous_followthrough.py": [
+    {
+      "module": "scipy.interpolate",
+      "names": [
+        "BPoly"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "LIMITS"
+      ]
+    }
+  ],
+  "lite6lab/swing/coordinated_roll.py": [
+    {
+      "module": "scipy.interpolate",
+      "names": [
+        "BPoly"
+      ]
+    }
+  ],
+  "lite6lab/swing/curved_finish.py": [
+    {
+      "module": "scipy.interpolate",
+      "names": [
+        "BPoly"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "LIMITS"
+      ]
+    }
+  ],
+  "lite6lab/swing/golf_release.py": [],
+  "lite6lab/swing/locked_finish.py": [
+    {
+      "module": "pathlib",
+      "names": [
+        "Path"
+      ]
+    },
+    {
+      "module": "scipy.interpolate",
+      "names": [
+        "BPoly"
+      ]
+    },
+    {
+      "module": ".swing_tuning",
+      "names": [
+        "TunedSwing",
+        "validate_profile"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "LIMITS"
+      ]
+    },
+    {
+      "module": "..paths",
+      "names": [
+        "LAB"
+      ]
+    }
+  ],
+  "lite6lab/swing/open_finish.py": [
+    {
+      "module": "scipy.interpolate",
+      "names": [
+        "BPoly"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "Kinematics",
+        "LIMITS"
+      ]
+    },
+    {
+      "module": ".golf_release",
+      "names": [
+        "HEAD_REFERENCE"
+      ]
+    }
+  ],
+  "lite6lab/swing/passage_smoothing.py": [
+    {
+      "module": "scipy.interpolate",
+      "names": [
+        "BPoly"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "Kinematics",
+        "LIMITS"
+      ]
+    }
+  ],
+  "lite6lab/swing/phase_clock.py": [
+    {
+      "module": "scipy.interpolate",
+      "names": [
+        "CubicSpline"
+      ]
+    },
+    {
+      "module": ".swing_clock",
+      "names": [
+        "RetimedSwing"
+      ]
+    }
+  ],
+  "lite6lab/swing/research_swing.py": [
+    {
+      "module": "dataclasses",
+      "names": [
+        "dataclass",
+        "asdict",
+        "replace"
+      ]
+    },
+    {
+      "module": "functools",
+      "names": [
+        "cached_property"
+      ]
+    },
+    {
+      "module": "scipy.interpolate",
+      "names": [
+        "BPoly"
+      ]
+    },
+    {
+      "module": "scipy.optimize",
+      "names": [
+        "least_squares",
+        "minimize"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "Kinematics",
+        "LIMITS",
+        "scaled_singular_values"
+      ]
+    },
+    {
+      "module": "..core.trajectory",
+      "names": [
+        "JointPlan"
+      ]
+    },
+    {
+      "module": ".arm_swing",
+      "names": [
+        "correct_pose"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "pose_error"
+      ]
+    }
+  ],
+  "lite6lab/swing/swing_clock.py": [
+    {
+      "module": "scipy.interpolate",
+      "names": [
+        "CubicSpline"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "Kinematics"
+      ]
+    }
+  ],
+  "lite6lab/swing/swing_profile.py": [
+    {
+      "module": ".locked_finish",
+      "names": [
+        "LockedFinish"
+      ]
+    },
+    {
+      "module": ".open_finish",
+      "names": [
+        "OpenFinish"
+      ]
+    },
+    {
+      "module": ".continuous_followthrough",
+      "names": [
+        "ContinuousFollowThrough"
+      ]
+    },
+    {
+      "module": ".passage_smoothing",
+      "names": [
+        "SmoothedPassage"
+      ]
+    },
+    {
+      "module": ".swing_clock",
+      "names": [
+        "RetimedSwing"
+      ]
+    },
+    {
+      "module": ".upswing_timing",
+      "names": [
+        "UpswingTiming"
+      ]
+    },
+    {
+      "module": ".coordinated_roll",
+      "names": [
+        "CoordinatedRoll"
+      ]
+    },
+    {
+      "module": ".curved_finish",
+      "names": [
+        "CurvedFinish"
+      ]
+    },
+    {
+      "module": ".phase_clock",
+      "names": [
+        "PhaseClock"
+      ]
+    }
+  ],
+  "lite6lab/swing/swing_tuning.py": [
+    {
+      "module": "pathlib",
+      "names": [
+        "Path"
+      ]
+    },
+    {
+      "module": "scipy.interpolate",
+      "names": [
+        "BPoly"
+      ]
+    },
+    {
+      "module": "..simulation.fluidity_preview",
+      "names": [
+        "Continuous"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "Kinematics",
+        "LIMITS"
+      ]
+    },
+    {
+      "module": "..paths",
+      "names": [
+        "LAB"
+      ]
+    }
+  ],
+  "lite6lab/swing/upswing_timing.py": [
+    {
+      "module": "scipy.interpolate",
+      "names": [
+        "BPoly",
+        "CubicSpline"
+      ]
+    },
+    {
+      "module": "..core.kinematics",
+      "names": [
+        "Kinematics"
+      ]
+    }
+  ]
+}

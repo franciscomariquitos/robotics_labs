@@ -1,0 +1,56 @@
+{
+  "source": "DOCKER_VISIBLE_SPEED_RIPPLE_DIAGNOSTIC",
+  "method": {
+    "quantity": "Euclidean norm of six controller TARGET joint velocities",
+    "display_bins_s": 0.05,
+    "peak_prominence_rad_s": 0.08,
+    "minimum_peak_separation_s": 0.15,
+    "relative_peak_prominence_fraction_of_median": 0.2,
+    "endpoints_excluded_fraction": 0.05
+  },
+  "limitation": "50 ms medians describe visible ripple only. Raw peaks, gaps and acceleration are preserved; these display statistics do not replace any native review gate.",
+  "cases": {
+    "Anterior, blending 5 mm": {
+      "capture_sha256": "e9adac03ee57e4a05fa93efe61d7acbcb3296628657928e15271fc5e0b602e30",
+      "command_sha256": "ac5519ca99fc6dcb8aebcd6135c4178e600fe2d71e6c4b2c98d8d211ab89024b",
+      "recorded_samples": 6818,
+      "duration_s": 28.538329,
+      "maximum_raw_sample_gap_s": 0.023401999999999923,
+      "maximum_raw_target_joint_speed_rad_s": 0.49439260363578796,
+      "maximum_raw_target_joint_acceleration_rad_s2": 55.28276443481445,
+      "visible_speed_peaks": 48,
+      "visible_speed_dips": 47,
+      "relative_speed_peaks_at_20_percent_median": 48,
+      "median_bin_joint_vector_speed_p10_p50_p90_rad_s": [
+        0.23281758482258114,
+        0.313417309907717,
+        0.4846171138306217
+      ],
+      "median_bin_joint_vector_speed_p90_over_p10": 2.0815314023634626,
+      "missing_display_bins": 0,
+      "hardware_qualified": false
+    },
+    "Novo, transicoes largas e aceleracao 0.35": {
+      "capture_sha256": "bca9551e50804b93a06f279feed6ee9eb2ed11adbe06e8a774b436b734b6afea",
+      "command_sha256": "5b025e24baf1072efe580529ba4c08a9220b80076461121c8deeec488737fd05",
+      "recorded_samples": 8007,
+      "duration_s": 34.244185,
+      "maximum_raw_sample_gap_s": 0.0446749999999998,
+      "maximum_raw_target_joint_speed_rad_s": 0.5872395634651184,
+      "maximum_raw_target_joint_acceleration_rad_s2": 73.40959930419922,
+      "visible_speed_peaks": 3,
+      "visible_speed_dips": 2,
+      "relative_speed_peaks_at_20_percent_median": 3,
+      "median_bin_joint_vector_speed_p10_p50_p90_rad_s": [
+        0.21310907780908694,
+        0.29885219638537186,
+        0.35747634020475905
+      ],
+      "median_bin_joint_vector_speed_p90_over_p10": 1.6774336592315557,
+      "missing_display_bins": 0,
+      "hardware_qualified": false
+    }
+  },
+  "physical_motion": false,
+  "hardware_qualified": false
+}

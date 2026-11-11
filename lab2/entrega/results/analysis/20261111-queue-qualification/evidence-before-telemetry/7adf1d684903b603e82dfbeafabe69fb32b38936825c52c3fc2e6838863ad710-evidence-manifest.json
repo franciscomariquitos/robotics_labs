@@ -1,0 +1,40 @@
+{
+  "source": "TWO_SAVED_DYNAMIC_VIDEO_ADDENDUM",
+  "files": {
+    "results/videos/20261111-aceleracao-positiva/comparacao-1x.mp4": "d6cba5817df08c4a1f84a92b02a7531508144cca442b8e5f05a52b8de097d99a",
+    "results/videos/20261111-aceleracao-positiva/compativel-16s-preview.png": "8bd0aa2df241bc90124d3d3e4cec160f232000cc405b75b82f761f99a7bef9cf",
+    "results/videos/20261111-aceleracao-positiva/compativel-16s.mp4": "945ee7ce1763b4ef853eb57f0b7d5b43447c35dd72db470ed6ab1b04f6bc71be",
+    "results/videos/20261111-aceleracao-positiva/provenance.json": "66d6cf8544f4e13262f1d9251cf71f5b16067361f91d3f14eab76e4cc44cf29c",
+    "results/videos/20261111-aceleracao-positiva/rapido-7s-preview.png": "27c86375ef41a4ba6692d41a79b58c5faedab553723b80b582cd43b83fdfebf7",
+    "results/videos/20261111-aceleracao-positiva/rapido-7s.mp4": "f8d3b78ec8beaf4cd02bf7f5a510993a4b14f47f8d18789ee6f157b5bd6503fb",
+    "results/videos/20261111-aceleracao-positiva/README.md": "984ac5b17bec849165152226908b699d79eed0466a7ce41886ded67e527bb8cb",
+    "results/videos/20261111-aceleracao-positiva/verification.json": "5c0640fdf5f3639f40af38c9bfb08748391b1bb69c6eb7ba12b376fc3f936c72",
+    "scripts/render_accelerating_videos.py": "e924757742a18722d2e46589bb8c5d791af034a82fe59b1c433acce35a059db9",
+    "results/lab_day/20261112-accelerating-prepared/manifest.json": "75923d8fa9f2675e53bc99d992d7cf31238e5a06480bacbbef7139d551703d31",
+    "results/videos/20261111-aceleracao-positiva/guide-before-docker-tests.md": "46096fd043e73cb1a0bc178a65f9ff83fbc7039000631ad48ff34a7bbf83ce7f"
+  },
+  "verification": {
+    "compativel-16s.mp4": {
+      "decoded_frames": 482,
+      "duration_s": 16.06,
+      "decode_passed": true,
+      "bytes": 427821
+    },
+    "rapido-7s.mp4": {
+      "decoded_frames": 231,
+      "duration_s": 7.7,
+      "decode_passed": true,
+      "bytes": 241100
+    },
+    "comparacao-1x.mp4": {
+      "decoded_frames": 482,
+      "duration_s": 16.06,
+      "decode_passed": true,
+      "bytes": 651414
+    }
+  },
+  "new_dynamics_steps": 0,
+  "robot_connections": 0,
+  "physical_execution_ready": false,
+  "guide_version_before_docker_tests": "results/videos/20261111-aceleracao-positiva/guide-before-docker-tests.md"
+}

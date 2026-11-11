@@ -1,0 +1,41 @@
+{
+  "source": "CACHED_DOCKER_AUDIT_TCP_LIMIT_CORRECTION",
+  "case": "smooth-adaptive-50mm",
+  "original_audit_sha256": "59345289a03d91cb761239cacea0a1208b60b34270291ba7ebea38a6b7ff7c50",
+  "capture_sha256": "ea754c19352337c603ab4551f13874d52f233a01a6a53e842a01fb0247857115",
+  "command_sha256": "b968b0fb4852ce7a5d2df1d3f8f550b4f49c3cd5d69247322e1e1460456734ae",
+  "original_tcp_limit_m_s": 0.25,
+  "evaluated_tcp_limit_m_s": 0.5,
+  "unchanged_comparison_tolerance_m_s": 0.001,
+  "model_tcp_speed_m_s": 1.0363104500686682,
+  "target_based_tcp_speed_m_s": 0.3012110916491187,
+  "target_based_tcp_speed_within_limit": true,
+  "checks": {
+    "command_digest": true,
+    "controller_identity": true,
+    "capture_complete": true,
+    "sample_coverage": true,
+    "sample_gaps": false,
+    "fluidity": true,
+    "duration": true,
+    "endpoints": true,
+    "path_tube": true,
+    "path_order": true,
+    "joint_speed": false,
+    "joint_acceleration": false,
+    "model_clearance": true,
+    "no_model_contacts": true,
+    "joint_margin": true,
+    "model_tcp_speed": false
+  },
+  "failed_checks": [
+    "sample_gaps",
+    "joint_speed",
+    "joint_acceleration",
+    "model_tcp_speed"
+  ],
+  "hardware_qualified": false,
+  "native_review_passed": false,
+  "physical_motion": false,
+  "method": "Recompare previously computed maxima against 0.5 m/s. Original samples, commands, metrics and other gates unchanged; no simulation or controller connection."
+}

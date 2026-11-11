@@ -1,0 +1,399 @@
+{
+  "schema_version": 1,
+  "mode": "MODE0_FAST_SWING",
+  "source": "FROZEN_JOINT_REFERENCE",
+  "passed": false,
+  "failures": [
+    "duration_budget"
+  ],
+  "connected": false,
+  "start_rad": [
+    0.200004,
+    0.230109,
+    0.496716,
+    -0.0,
+    -0.610865,
+    -0.0
+  ],
+  "address_rad": [
+    0.20000379261100273,
+    0.23010877872342375,
+    0.49671589275335365,
+    0.0,
+    -0.6108652381980153,
+    0.0
+  ],
+  "final_rad": [
+    2.2451509257936495,
+    -0.467455087688215,
+    1.1147957148662773,
+    -0.4442046543233547,
+    -0.9019302065576607,
+    2.235266178691537
+  ],
+  "automatic_approach": true,
+  "approach_audit": {
+    "target_rad": [
+      0.20000379261100273,
+      0.23010877872342375,
+      0.49671589275335365,
+      0.0,
+      -0.6108652381980153,
+      0.0
+    ],
+    "speed_rad_s": 0.15,
+    "acceleration_rad_s2": 0.3,
+    "ideal_duration_s": 0.0017821261283912453,
+    "minimum_clearance_m": 0.008591640783854751,
+    "closest_pair": [
+      "link4_c",
+      "link6_c"
+    ],
+    "sample_count": 3,
+    "tcp_speed_bound_m_s": 0.05731876731092524,
+    "failures": [],
+    "stage": "approach"
+  },
+  "segments": [
+    {
+      "target_rad": [
+        0.20000379261100273,
+        0.23010877872342375,
+        0.49671589275335365,
+        0.0,
+        -0.6108652381980153,
+        0.0
+      ],
+      "speed_rad_s": 0.15,
+      "acceleration_rad_s2": 0.3,
+      "ideal_duration_s": 0.0017821261283912453,
+      "minimum_clearance_m": 0.008591640783854751,
+      "closest_pair": [
+        "link4_c",
+        "link6_c"
+      ],
+      "sample_count": 3,
+      "tcp_speed_bound_m_s": 0.05731876731092524,
+      "failures": [],
+      "stage": "approach"
+    },
+    {
+      "target_rad": [
+        -0.015845188988498907,
+        0.16745362636887814,
+        0.615146713305714,
+        -0.24569270176400818,
+        -0.6556229878058506,
+        -0.002884306579996561
+      ],
+      "speed_rad_s": 0.15,
+      "acceleration_rad_s2": 0.3,
+      "ideal_duration_s": 2.137951345093388,
+      "minimum_clearance_m": 0.008587640255051321,
+      "closest_pair": [
+        "link4_c",
+        "link6_c"
+      ],
+      "sample_count": 124,
+      "tcp_speed_bound_m_s": 0.051958603894306864,
+      "failures": [],
+      "stage": "swing"
+    },
+    {
+      "target_rad": [
+        -0.719001868917209,
+        0.009174429933713337,
+        1.1064929468088962,
+        -0.46980623012875866,
+        -0.7225099832743922,
+        -0.32476951497074397
+      ],
+      "speed_rad_s": 0.15,
+      "acceleration_rad_s2": 0.3,
+      "ideal_duration_s": 5.187711199524734,
+      "minimum_clearance_m": 0.00842694968324286,
+      "closest_pair": [
+        "link4_c",
+        "link6_c"
+      ],
+      "sample_count": 353,
+      "tcp_speed_bound_m_s": 0.07476730437955004,
+      "failures": [],
+      "stage": "swing"
+    },
+    {
+      "target_rad": [
+        -1.0894341598538813,
+        -0.031376835349960164,
+        1.4771910962461332,
+        -0.5938130650957243,
+        -0.7477861789982234,
+        -0.38856089486702905
+      ],
+      "speed_rad_s": 0.15,
+      "acceleration_rad_s2": 0.3,
+      "ideal_duration_s": 2.971320996248247,
+      "minimum_clearance_m": 0.008463423198471246,
+      "closest_pair": [
+        "link4_c",
+        "link6_c"
+      ],
+      "sample_count": 187,
+      "tcp_speed_bound_m_s": 0.0810255890289899,
+      "failures": [],
+      "stage": "swing"
+    },
+    {
+      "target_rad": [
+        -1.2584560490601555,
+        -0.011063990877349869,
+        1.7609547028737518,
+        -0.7282800272360022,
+        -0.766274855656868,
+        -0.353322015271351
+      ],
+      "speed_rad_s": 0.15,
+      "acceleration_rad_s2": 0.3,
+      "ideal_duration_s": 2.3917573775174574,
+      "minimum_clearance_m": 0.008424273945553437,
+      "closest_pair": [
+        "link4_c",
+        "link6_c"
+      ],
+      "sample_count": 143,
+      "tcp_speed_bound_m_s": 0.05277046852424751,
+      "failures": [],
+      "stage": "swing"
+    },
+    {
+      "target_rad": [
+        -1.3162464938825593,
+        0.05200295502019857,
+        1.7787005393044595,
+        -0.7522411911300044,
+        -0.7535662097405145,
+        -0.14326774500013054
+      ],
+      "speed_rad_s": 0.15,
+      "acceleration_rad_s2": 0.3,
+      "ideal_duration_s": 1.9003618018081363,
+      "minimum_clearance_m": 0.008289041978888967,
+      "closest_pair": [
+        "link4_c",
+        "link6_c"
+      ],
+      "sample_count": 107,
+      "tcp_speed_bound_m_s": 0.026160489360028977,
+      "failures": [],
+      "stage": "swing"
+    },
+    {
+      "target_rad": [
+        -0.9663425343938349,
+        0.13664169945639157,
+        0.9078841191655478,
+        -0.17770810206877297,
+        -0.6288273953681811,
+        0.6246023157087756
+      ],
+      "speed_rad_s": 0.15,
+      "acceleration_rad_s2": 0.3,
+      "ideal_duration_s": 6.305442800926079,
+      "minimum_clearance_m": 0.008396517881839476,
+      "closest_pair": [
+        "link4_c",
+        "link6_c"
+      ],
+      "sample_count": 437,
+      "tcp_speed_bound_m_s": 0.0662617353791342,
+      "failures": [],
+      "stage": "swing"
+    },
+    {
+      "target_rad": [
+        -0.9035165291635627,
+        0.1291084522158009,
+        0.8355986167942434,
+        -0.1320095799152652,
+        -0.621868051994221,
+        0.6849821784368713
+      ],
+      "speed_rad_s": 0.15,
+      "acceleration_rad_s2": 0.3,
+      "ideal_duration_s": 0.9817365727546562,
+      "minimum_clearance_m": 0.008866868770318113,
+      "closest_pair": [
+        "link4_c",
+        "link6_c"
+      ],
+      "sample_count": 38,
+      "tcp_speed_bound_m_s": 0.06850120940743705,
+      "failures": [],
+      "stage": "swing"
+    },
+    {
+      "target_rad": [
+        -0.23067729679590118,
+        0.12938162222232458,
+        0.4860692625887445,
+        0.1494037951755788,
+        -0.6047019507125844,
+        1.077888110932461
+      ],
+      "speed_rad_s": 0.15,
+      "acceleration_rad_s2": 0.3,
+      "ideal_duration_s": 4.985594882451077,
+      "minimum_clearance_m": 0.008624856489744722,
+      "closest_pair": [
+        "link4_c",
+        "link6_c"
+      ],
+      "sample_count": 338,
+      "tcp_speed_bound_m_s": 0.059888846789594746,
+      "failures": [],
+      "stage": "swing"
+    },
+    {
+      "target_rad": [
+        0.16169779016200975,
+        0.21165067430459558,
+        0.49160400390263154,
+        0.33161720967220776,
+        -0.6090633813103115,
+        1.2437699039035834
+      ],
+      "speed_rad_s": 0.15,
+      "acceleration_rad_s2": 0.3,
+      "ideal_duration_s": 3.1158339130527395,
+      "minimum_clearance_m": 0.008583613342459821,
+      "closest_pair": [
+        "link4_c",
+        "link6_c"
+      ],
+      "sample_count": 198,
+      "tcp_speed_bound_m_s": 0.04092438195225192,
+      "failures": [],
+      "stage": "swing"
+    },
+    {
+      "target_rad": [
+        0.7764442591724917,
+        0.3080414721902606,
+        0.8000075899990426,
+        0.8876221915801703,
+        -0.6188998088004423,
+        1.5634802263776955
+      ],
+      "speed_rad_s": 0.15,
+      "acceleration_rad_s2": 0.3,
+      "ideal_duration_s": 4.598309793403214,
+      "minimum_clearance_m": 0.00872857280007399,
+      "closest_pair": [
+        "link4_c",
+        "link6_c"
+      ],
+      "sample_count": 309,
+      "tcp_speed_bound_m_s": 0.049345296662647066,
+      "failures": [],
+      "stage": "swing"
+    },
+    {
+      "target_rad": [
+        0.8208718149535366,
+        0.3076422463929082,
+        0.8552999537665523,
+        0.9270665328665433,
+        -0.6229120916223084,
+        1.6017400586623876
+      ],
+      "speed_rad_s": 0.15,
+      "acceleration_rad_s2": 0.3,
+      "ideal_duration_s": 0.8586218707324715,
+      "minimum_clearance_m": 0.008751415964278163,
+      "closest_pair": [
+        "link4_c",
+        "link6_c"
+      ],
+      "sample_count": 29,
+      "tcp_speed_bound_m_s": 0.0662836353132005,
+      "failures": [],
+      "stage": "swing"
+    },
+    {
+      "target_rad": [
+        1.4516447169249873,
+        0.09776952268807985,
+        1.3449220484586315,
+        0.5434127000230606,
+        -0.7404318286057741,
+        1.993755399092918
+      ],
+      "speed_rad_s": 0.15,
+      "acceleration_rad_s2": 0.3,
+      "ideal_duration_s": 4.705152679809672,
+      "minimum_clearance_m": 0.00840200668407981,
+      "closest_pair": [
+        "link4_c",
+        "link6_c"
+      ],
+      "sample_count": 317,
+      "tcp_speed_bound_m_s": 0.09696364871036106,
+      "failures": [],
+      "stage": "swing"
+    },
+    {
+      "target_rad": [
+        2.2451509257936495,
+        -0.467455087688215,
+        1.1147957148662773,
+        -0.4442046543233547,
+        -0.9019302065576607,
+        2.235266178691537
+      ],
+      "speed_rad_s": 0.15,
+      "acceleration_rad_s2": 0.3,
+      "ideal_duration_s": 7.084115695642769,
+      "minimum_clearance_m": 0.008145563711914784,
+      "closest_pair": [
+        "link4_c",
+        "link6_c"
+      ],
+      "sample_count": 495,
+      "tcp_speed_bound_m_s": 0.06688825242373495,
+      "failures": [],
+      "stage": "swing"
+    }
+  ],
+  "approach_route": "direct",
+  "direct_approach_audit": {
+    "target_rad": [
+      0.20000379261100273,
+      0.23010877872342375,
+      0.49671589275335365,
+      0.0,
+      -0.6108652381980153,
+      0.0
+    ],
+    "speed_rad_s": 0.15,
+    "acceleration_rad_s2": 0.3,
+    "ideal_duration_s": 0.0017821261283912453,
+    "minimum_clearance_m": 0.008591640783854751,
+    "closest_pair": [
+      "link4_c",
+      "link6_c"
+    ],
+    "sample_count": 3,
+    "tcp_speed_bound_m_s": 0.05731876731092524,
+    "failures": [],
+    "stage": "approach"
+  },
+  "requested_swing_duration_s": 25.0,
+  "target_swing_duration_s": 25.0,
+  "fastest_ideal_swing_duration_s": 47.22391092896464,
+  "ideal_total_duration_s": 47.22569305509303,
+  "hard_execution_budget_s": 30.0,
+  "duration_measured_on_hardware": false,
+  "baseline_time_law_preserved": false,
+  "frame": "Joint commands; active SDK TCP is used only for feedback comparison",
+  "scope": "Sparse approximation with controller-timed stopped joint moves; nominal sampled geometry, not a continuous collision certificate."
+}

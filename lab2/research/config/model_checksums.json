@@ -1,0 +1,129 @@
+{
+  "revision": "b0655057a9df2abe39ea7fc989914ba6f248301c",
+  "files": [
+    {
+      "path": "ufactory_lite6/CHANGELOG.md",
+      "sha256": "4c34ce53605cef5efc80d3d9672e49cb7544bc3b1e3bf32ce991406e0688e109"
+    },
+    {
+      "path": "ufactory_lite6/LICENSE",
+      "sha256": "4fe659325706d0fc41592c8743d085a0bdf778056249f2a108943d22be916fb2"
+    },
+    {
+      "path": "ufactory_lite6/README.md",
+      "sha256": "bd3265373ec4c8a23a2ace74049d30eb22e643ba26954268b0eb2fa502e755e6"
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/gripper_lite_body.stl",
+      "sha256": "7bf001d6ec55a653bd1b91fa5cb7b37fcb908176cb8719f3ff1104472072a183"
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/gripper_lite_left_finger_wide_base.stl",
+      "sha256": "dfffdc4a46103b0b9310e157b2655d724992e198782faef0dea0ddb9c181a21e"
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/gripper_lite_left_finger_wide_tip.stl",
+      "sha256": "638e3aff8a261caf4cbd0e0d2f7738afe127cbfbabb188549476e45a82c8b7f2"
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/gripper_lite_right_finger_wide_base.stl",
+      "sha256": "1b65c6b0f47efb84e10bd7247ce5ab98e3f4c26985f7213565e0f8f0a99cd75b"
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/gripper_lite_right_finger_wide_tip.stl",
+      "sha256": "41860d2714b6f7fca22eee478d5370f5f8bf09bc9413627f711a75688be45973"
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/link1.stl",
+      "sha256": "ac91231b9338ecc99dc4f318854f3288d427dbf7d36d5f1a916b7cdb00e0ee8b"
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/link2.stl",
+      "sha256": "2945b39ecc4154da30d1ebe5a9b380e742a379fb0902148f2e286672f46ee1db"
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/link3.stl",
+      "sha256": "9af8b412d1f9bc5714be78f4473f28f4ffa91caa0455f215e24e132c8ef433cd"
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/link4.stl",
+      "sha256": "17ff580ba7a4477c120374b2e6396940bab2cdc8fad07a34af9ae44b08ee1515"
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/link5.stl",
+      "sha256": "f69ec2478819438078db12412597d51bb815acb66d0e1aaa57d4d0f93630fc9c"
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/link6.stl",
+      "sha256": "6c2492bd20f3b7216626f00f7e8b63cda12e3faec9b64c6216d1d53022f2ee18"
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/link_base.stl",
+      "sha256": "728a2e960227fe8b781e7220e0c9a171e2f746524c5db7875bb15b3a2ce2ff92"
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/gripper_lite_body.stl",
+      "sha256": "8784a266e60f8c995990643d8f742be62925a01ad6b27c26a6691376f2b2dfb5"
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/gripper_lite_left_finger_narrow.stl",
+      "sha256": "4c064e68c7a23865495ec5b3d7b4813759afb20f8f63d20c9ddd60bebe1cc799"
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/gripper_lite_left_finger_wide.stl",
+      "sha256": "ec6b308915e25beb11e38e45f68c16d3386a318b629406b32dec0f16697edc95"
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/gripper_lite_right_finger_narrow.stl",
+      "sha256": "a2d69e2903802dd65dcea5a995262f8d5de5011b65040a12d772c88115614588"
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/gripper_lite_right_finger_wide.stl",
+      "sha256": "31814642efc7cea974d4106088c29483d9ce50f49eed92507aea37b59b469302"
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/link1.stl",
+      "sha256": "41d28af66c2fbd6a93b9fb5f9cfceb3c1de1f021928006871ae4e9d813f8459a"
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/link2.stl",
+      "sha256": "d082d23629f1fe619bfc664208039e177cf774a6f953c2c1722aec20edd73ca4"
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/link3.stl",
+      "sha256": "ff11c8164bb932cfdfedf27f875e5d5bd3ae13df128c44809da1bf15b712d759"
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/link4.stl",
+      "sha256": "902ef2e6c6f66f0fa72b8b7e242ea75ea85af7dfd35581997ceaf475e25a4954"
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/link5.stl",
+      "sha256": "3e0c201146a4444a08493d83a273f81b0298a723186a2bb27ede21c574237a41"
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/link6.stl",
+      "sha256": "36a7bad22997a0938884485997f026b602bd952674a22d3a8e47cc160cde70d8"
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/link_base.stl",
+      "sha256": "84f69488a1de60c76c23f83b1759ed76e9235bd56b4b98b4c997c24c18ba7b42"
+    },
+    {
+      "path": "ufactory_lite6/lite6.xml",
+      "sha256": "89672be1b10bef6ab49850c105f6faf1945bf13d238f8a79df0f200cfe6d7796"
+    },
+    {
+      "path": "ufactory_lite6/lite6_gripper_narrow.xml",
+      "sha256": "f2ecb61b8c2bf87bbad2e53a8f6e4d45b6b6aae5ae70de47ef34503a7f7e2dd4"
+    },
+    {
+      "path": "ufactory_lite6/lite6_gripper_wide.xml",
+      "sha256": "3ef9fb392e504949797b6d77557148b32623098ee7206e05273fdd4b2199f2ff"
+    },
+    {
+      "path": "ufactory_lite6/scene.xml",
+      "sha256": "3e009a1b8105cc1f2c7a5e15352e31827f353b64b1f17e3b696d47818b01c7bf"
+    }
+  ]
+}

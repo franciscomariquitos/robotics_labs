@@ -1,0 +1,45 @@
+{
+  "source": "SAVED_DYNAMIC_SIMULATION_VIDEO_REPLAY",
+  "videos": [
+    {
+      "video": "compativel-16s.mp4",
+      "source": "SAVED_MUJOCO_DYNAMIC_JOINTS",
+      "duration_s": 16.040131888686968,
+      "frames": 482,
+      "fps": 30,
+      "playback_duration_s": 16.066666666666666,
+      "maximum_timing_rounding_s": 0.03333333333333333,
+      "input_path": "experiments/docker_virtual/20261111-accelerating-configured-final/simulation-motion.npz",
+      "input_sha256": "f116999324e98e60de94b09529f764e8d3f2f33486d8f2196b3b6a2c5bdb22e9",
+      "conditional_nominal_limits": false,
+      "physical_execution_ready": false
+    },
+    {
+      "video": "rapido-7s.mp4",
+      "source": "SAVED_MUJOCO_DYNAMIC_JOINTS",
+      "duration_s": 7.666819814759282,
+      "frames": 231,
+      "fps": 30,
+      "playback_duration_s": 7.7,
+      "maximum_timing_rounding_s": 0.03333333333333333,
+      "input_path": "experiments/docker_virtual/20261111-accelerating-nominal-v3/simulation-motion.npz",
+      "input_sha256": "ce76917eddc5c170568c9b48d1d3ac03cb3e85a1dee35bdfe7713090b19f1f94",
+      "conditional_nominal_limits": true,
+      "physical_execution_ready": false
+    }
+  ],
+  "comparison": "Both at 1x; the faster panel holds the last frame after finishing",
+  "new_dynamics_steps": 0,
+  "robot_connections": 0,
+  "physical_execution_ready": false,
+  "script_sha256": "e924757742a18722d2e46589bb8c5d791af034a82fe59b1c433acce35a059db9",
+  "display_interpolation": "Linear interpolation of saved actual model joint positions; never used for validation",
+  "files": {
+    "comparacao-1x.mp4": "d6cba5817df08c4a1f84a92b02a7531508144cca442b8e5f05a52b8de097d99a",
+    "compativel-16s-preview.png": "8bd0aa2df241bc90124d3d3e4cec160f232000cc405b75b82f761f99a7bef9cf",
+    "compativel-16s.mp4": "945ee7ce1763b4ef853eb57f0b7d5b43447c35dd72db470ed6ab1b04f6bc71be",
+    "rapido-7s-preview.png": "27c86375ef41a4ba6692d41a79b58c5faedab553723b80b582cd43b83fdfebf7",
+    "rapido-7s.mp4": "f8d3b78ec8beaf4cd02bf7f5a510993a4b14f47f8d18789ee6f157b5bd6503fb",
+    "README.md": "984ac5b17bec849165152226908b699d79eed0466a7ce41886ded67e527bb8cb"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "source": "DOCKER_C2_SERVO_DIAGNOSTIC_AUDIT",
+  "hardware_qualified": false,
+  "physical_execution_ready": false,
+  "native_dynamics_review_passed": false,
+  "limits": {
+    "joint_speed": 0.64,
+    "acceleration": 1.0,
+    "tcp_speed": 0.5,
+    "jerk": 20.0
+  },
+  "reference": {
+    "source": "APPROVED_SIMULATION_REFERENCE",
+    "reference_name": "outward_bent_20261106",
+    "reference_sha256": "6588ae8a252b71aa80da0b95862c31ac9975e1b2f16f583057bcd7aeaaeb3714",
+    "reference_duration_s": 11.85,
+    "reference_manifest_sha256": "45b3d28791328ef28d14e948f58c213dbc76365eb57ed74aa4d56c36f9c764bc",
+    "reference_hardware_qualified": false
+  },
+  "planned_duration_s": 12.703009103250482,
+  "captured_motion_window_s": 12.666319,
+  "recorded_samples": 3075,
+  "maximum_native_sample_gap_s": 0.010453000000000046,
+  "maximum_native_target_joint_speed_rad_s": 0.668805718421936,
+  "maximum_native_target_joint_acceleration_rad_s2": 16.157684326171875,
+  "raw_finite_difference_joint_speed_rad_s": 1.601623967038937,
+  "raw_finite_difference_joint_acceleration_rad_s2": 384.2206949835503,
+  "raw_finite_difference_tcp_speed_m_s": 0.9360910847160075,
+  "nearest_dense_curve_joint_distance_rad": 0.00041215493282094,
+  "nearest_dense_curve_tcp_distance_mm": 0.1581940880325151,
+  "minimum_model_clearance_m": 0.008179632107234474,
+  "forbidden_model_contacts": 0,
+  "minimum_joint_margin_deg": 30.78429542271418,
+  "configurations_checked": 12181,
+  "endpoint_error_rad": 7.904017486282111e-05,
+  "geometry_checks_passed": true,
+  "raw_dynamic_failures": [
+    "reported_joint_speed",
+    "reported_joint_acceleration",
+    "finite_difference_joint_speed",
+    "finite_difference_joint_acceleration",
+    "finite_difference_tcp_speed"
+  ],
+  "limitations": [
+    "Raw target derivatives include all spikes; none are removed for acceptance.",
+    "Joint positions are virtual controller targets, not physical motor measurements.",
+    "100 Hz Linux command scheduling is measured but not hard-real-time qualified.",
+    "Nearest dense path matching removes timing differences and does not prove tracking at scheduled times.",
+    "The virtual target stream cannot qualify physical motion."
+  ],
+  "capture_sha256": "679abf8120cf343ae173bcfa73f9e60a1b35b66fd05a41a60483a6daba376323"
+}

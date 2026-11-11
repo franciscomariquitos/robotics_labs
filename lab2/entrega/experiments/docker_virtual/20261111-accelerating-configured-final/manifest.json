@@ -1,0 +1,30 @@
+{
+  "source": "GOLF_REALISTIC_TIMING_CANDIDATE",
+  "hardware_qualified": false,
+  "physical_execution_ready": false,
+  "conditional_nominal_limits": false,
+  "reference": {
+    "source": "APPROVED_SIMULATION_REFERENCE",
+    "reference_name": "outward_bent_20261106",
+    "reference_sha256": "6588ae8a252b71aa80da0b95862c31ac9975e1b2f16f583057bcd7aeaaeb3714",
+    "reference_duration_s": 11.85,
+    "reference_manifest_sha256": "45b3d28791328ef28d14e948f58c213dbc76365eb57ed74aa4d56c36f9c764bc",
+    "reference_hardware_qualified": false
+  },
+  "files": {
+    "realism-audit.json": "48f57ddea1500bd3a0583e16e06214ee0161ed71bc4542ecd451fa192113a947",
+    "retiming.json": "10a4bc4ce6839d5b7de318cffd0482effa6b6e8695e5fcd14e66261ac7f61066",
+    "servo-targets.json": "96b6edc556483a1c8fec7c3e110649ec797d5ff821deadbf36a7d235c2516e97",
+    "simulation-metrics.json": "87bdf3b4981c91ac7003e00490d1d9ea9b7f67d7a2c1b7abc8937b02647b8be4",
+    "simulation-motion.npz": "f116999324e98e60de94b09529f764e8d3f2f33486d8f2196b3b6a2c5bdb22e9",
+    "speed-and-acceleration.csv": "cbdfe6f3c1ce33b71209f42ca7f50100f4f9b0c8d60abea45516e9631ba8b277",
+    "speed-and-acceleration.png": "036630ab74a5cdd7d375820b1ed384a594ef71e70ebf616ddfe7bc06d10b85a2",
+    "squared-speed-solution.json": "3884b868a644ecec405025fa85a3c2c0115859672703c30b4a75ff3143b6e20a",
+    "trajectory.npz": "2c2b84d1d4430dcc5f49681d9aaa073ade69217d9c50f8d9b2c6f474723528b3"
+  },
+  "code": {
+    "scripts/prepare_accelerating_swing.py": "e0228c2562a176acc561e3772ae0526fc0193982f5b4b967ea9e1a3e6ce731ce",
+    "lite6lab/robot/accelerating_retiming.py": "2f30b5d4515a0a7707b19e0adfbff537c1fbde482d8971d6302846bd6cc38b63",
+    "lite6lab/analysis/swing_realism.py": "ef9d3d0fbc9c70a2ba42ec2559cd576af62f55efc610ae29be7c761931e22c5f"
+  }
+}

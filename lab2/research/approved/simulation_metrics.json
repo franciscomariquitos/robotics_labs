@@ -1,0 +1,97 @@
+{
+  "hardware_commands_sent": 0,
+  "hardware_ready": false,
+  "limits": {
+    "joint_speed": 1.3089969389957472,
+    "tcp_speed": 0.45,
+    "acceleration": 2.5,
+    "jerk": 20.0,
+    "model_acceleration": 6.0
+  },
+  "reference": {
+    "max_joint_speed_rad_s": 1.2050828011772485,
+    "max_joint_acceleration_rad_s2": 1.515467555158422,
+    "max_joint_jerk_rad_s3": 6.223172727993617,
+    "max_tcp_speed_m_s": 0.41438997261145155,
+    "minimum_clearance_m": 0.00817976604723346,
+    "joint_margin_rad": 0.5372867292646241,
+    "forbidden_contacts": 0,
+    "samples": 1195,
+    "passed": true,
+    "failures": []
+  },
+  "simulation": {
+    "passed": true,
+    "failures": [],
+    "duration_s": 11.85,
+    "max_joint_speed_rad_s": 1.2057279780943726,
+    "max_tcp_speed_m_s": 0.4143574067116442,
+    "max_joint_acceleration_rad_s2": 5.918083888928006,
+    "sampled_joint_acceleration_rad_s2": 1.5173581370594815,
+    "acceleration_criteria": {
+      "trajectory_rad_s2": 2.5,
+      "sampled_rad_s2": 2.5,
+      "instantaneous_model_rad_s2": 6.0,
+      "scope": "Project simulation criteria, not identified manufacturer limits"
+    },
+    "minimum_clearance_m": 0.00817977007187761,
+    "max_tcp_tracking_error_m": 0.00025280242491517704,
+    "final_joint_error_rad": 2.3735383553935563e-05,
+    "forbidden_contacts": 0,
+    "physics_step_s": 0.002,
+    "clearance_sampling_s": 0.01,
+    "source": "MUJOCO_SIMULATION_ONLY"
+  },
+  "measured_shape": {
+    "minimum_bend_whole_swing_deg": 52.89805703970971,
+    "minimum_bend_after_ball_deg": 80.40668014742043,
+    "final_bend_deg": 109.08289913419316,
+    "final_elbow_lateral_m": 0.10077219474935395,
+    "final_wrist_behind_head_m": 0.061489201996643754,
+    "final_hand_behind_head_m": 0.17243641037424454,
+    "final_tcp_m": [
+      -0.18819232381639447,
+      0.06042501052597656,
+      0.5730311379598739
+    ],
+    "final_elbow_m": [
+      0.098697597587784,
+      -0.08281479128110462,
+      0.3967335948004449
+    ],
+    "peak_followthrough_height_m": 0.6224104071215644,
+    "minimum_head_to_forearm_tool_centerline_m": 0.08557455115429899,
+    "head_metric_scope": "Drawing reference only; sphere and skeleton are not a human collision model",
+    "front_definition": "Horizontal base-to-ball direction; behind has negative projection",
+    "duration_s": 11.85,
+    "downswing_s": 2.711294204994301,
+    "downswing_roll_deg": 90.0
+  },
+  "before_shape": {
+    "minimum_bend_whole_swing_deg": 52.897920435956706,
+    "minimum_bend_after_ball_deg": 64.08100329001178,
+    "final_bend_deg": 64.08107882926706,
+    "final_elbow_lateral_m": 0.034892515323846046,
+    "final_wrist_behind_head_m": 0.010021850544314845,
+    "final_hand_behind_head_m": -0.08629301809982001,
+    "final_tcp_m": [
+      0.03799860682042677,
+      0.2469019921408503,
+      0.6617872265879072
+    ],
+    "final_elbow_m": [
+      0.009048417795573756,
+      -0.03376798368998789,
+      0.4406240457501556
+    ],
+    "peak_followthrough_height_m": 0.6617881186161716,
+    "minimum_head_to_forearm_tool_centerline_m": 0.06797739087486061,
+    "head_metric_scope": "Drawing reference only; sphere and skeleton are not a human collision model",
+    "front_definition": "Horizontal base-to-ball direction; behind has negative projection",
+    "duration_s": 11.5,
+    "downswing_s": 2.6312137854375077,
+    "downswing_roll_deg": 90.0
+  },
+  "shape_passed": true,
+  "passed": true
+}

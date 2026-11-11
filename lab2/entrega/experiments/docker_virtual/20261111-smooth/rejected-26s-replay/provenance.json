@@ -1,0 +1,30 @@
+{
+  "source": "UFACTORY_DOCKER_TARGET_VISUAL_REPLAY",
+  "hardware_qualified": false,
+  "physical_motion": false,
+  "capture_source": "UFACTORY_DOCKER_VIRTUAL_FEEDBACK",
+  "capture_path": "results/docker/20261111/smooth-acc06-50mm/capture.json",
+  "capture_sha256": "7acab4a00565f64cf804d1f61df230d9a06624ad6183d64d05f215d23ca7774a",
+  "plan_sha256": "8e3c3ec5502ab9836e3486a9d0123a9c12026eeb40994adfc99e8a39ffc29a96",
+  "command_sha256": "ed1bb787db9ce6e31571390d2c614c1b7686f14515801b572c28c4f0286207c4",
+  "joint_quantity": "Controller target joints: native interpolation, not measured physical joints",
+  "timestamp_basis": "Raw port 30000 controller timestamp in microseconds; no resampling",
+  "recorded_samples": 5822,
+  "recorded_duration_s": 26.243408,
+  "frames": 525,
+  "gif_duration_s": 26.24,
+  "display_interpolation": "Linear interpolation of saved q_rad solely for visual playback",
+  "rendering": "MuJoCo forward kinematics of recorded targets; no mj_step or new dynamics",
+  "model_xml_sha256": "f2ecb61b8c2bf87bbad2e53a8f6e4d45b6b6aae5ae70de47ef34503a7f7e2dd4",
+  "script_sha256": "9d79d4585b6304c0903c56be9579cf7dabd803145fde21bea6b9274a8e928281",
+  "studio_screen_recording": false,
+  "physical_joint_measurements": false,
+  "loop": "Repeating the GIF restarts the replay; no return motion was recorded or added",
+  "annotations": "Cyan sphere and tool arrows are visual reference markers only",
+  "qualification": "Dynamics review remains failed; animation is not physical approval",
+  "files": {
+    "swing.gif": "b2b2c6663e83c4ad2ec45ca6efe66d5c0aa021da784c3e003e69e5be65561725",
+    "swing.mp4": "d78df5819b347341a7877bbe79acf8e7a82a15fdba42139a16040a89977810cb",
+    "preview.png": "f8b47400eafbaec6394e40433638849db1254a359aaa144f0dcc7563f2291cce"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "source": "RAW_NATIVE_DOCKER_QUEUE_QUALIFICATION",
+  "passed": false,
+  "checks": {
+    "complete": true,
+    "matching_commands": true,
+    "phase_coverage": true,
+    "native_sample_gap": false,
+    "endpoints": true,
+    "joint_speed": false,
+    "joint_acceleration": false,
+    "tcp_speed": true,
+    "path_tube": true,
+    "path_order": true,
+    "joint_margin": true,
+    "clearance": true,
+    "no_contacts": true,
+    "no_sustained_standstill": true,
+    "smooth_downswing_braking": false
+  },
+  "command_sha256": "61bfa9085fe39810f87e5b440c3d61c533c06d583cc92f45ac7f7ce822f695cb",
+  "capture_sha256": "4a23c10ed478e7f73aadbe5c37571e1532b1752b93d968168c4e4b7b871ce98f",
+  "duration_s": 20.108814,
+  "downswing_duration_s": 6.277145999999999,
+  "downswing_mean_tcp_cm_s": 13.390298818564391,
+  "max_tcp_cm_s": 42.534191399338035,
+  "max_flange_cm_s": 34.47293568844291,
+  "max_joint_speed_rad_s": 0.8852967619895935,
+  "max_joint_acceleration_rad_s2": 111.73347473144531,
+  "minimum_downswing_tangential_acceleration_m_s2": -44.92492001958377,
+  "minimum_clearance_m": 0.008179035523522147,
+  "forbidden_contacts": 0,
+  "max_path_distance_rad": 0.005749433086645664,
+  "fluidity": {
+    "passed": true,
+    "maximum_interior_dwell_s": 0.02178799999999992,
+    "maximum_sample_gap_s": 0.03572400000000009,
+    "dwell_limit_s": 0.15,
+    "joint_speed_norm_threshold_rad_s": 0.005,
+    "scope": "Sampled standstill detection; excludes the first/last 5 percent and permits instantaneous reversals"
+  },
+  "native_velocity_source": "Unfiltered port 30000 target_qd and target_qdd; actual motors are not simulated",
+  "criterion": {
+    "joint_speed_rad_s": 0.64,
+    "joint_acceleration_rad_s2": 1.0,
+    "tcp_speed_m_s": 0.5,
+    "minimum_downswing_tangential_acceleration_m_s2": -0.5
+  },
+  "hardware_qualified": false,
+  "physical_execution_ready": false,
+  "scope": "Approval only of exact native queue on this isolated virtual controller; not transferable physical approval"
+}

@@ -1,0 +1,97 @@
+"""Windows/Linux mode-0 golf queue: offline plan, assigned-controller Sim review, guarded real run.
+
+The simulated address is prepared automatically. A physical approach is always
+rebuilt and checked from actual feedback by the existing continuous executor.
+"""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+LAB=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(LAB))
+from lite6lab.robot.golf_candidate import load,native_plan,DEFAULT,require_candidate_limits
+from lite6lab.robot import diagnostics as diag,continuous_swing,native_capture
+from lite6lab.robot.fast_swing import validate_fast_config
+from lite6lab.robot.hardware import preflight
+from lite6lab.robot.session import Journal
+from lite6lab.io import write_new
+from scripts.studio_standby import prepare,return_to_address
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('action',choices=('plan','record-sim','run'))
+    p.add_argument('--candidate',type=Path,default=DEFAULT)
+    p.add_argument('--config',type=Path,default=LAB/'config/fast_session_config.local.json')
+    p.add_argument('--ip')
+    p.add_argument('--connect',action='store_true')
+    p.add_argument('--execute',action='store_true')
+    p.add_argument('--review',type=Path)
+    p.add_argument('--start-deg',nargs=6,type=float)
+    p.add_argument('--duration',type=float,default=20.)
+    p.add_argument('--max-total-s',type=float,default=45.)
+    p.add_argument('--output',type=Path,required=True)
+    args=p.parse_args()
+    if args.output.exists():raise FileExistsError(args.output)
+    if args.execute and args.action=='plan':p.error('plan never sends motion')
+    if args.action in ('record-sim','run') and not (args.connect and args.execute):
+        p.error('Motion requires --connect --execute and typed identity confirmation')
+    if args.action=='run' and not args.review:p.error('run requires a matching approved --review')
+    if args.connect and not args.ip:p.error('Supply the controller IP confirmed at the bench')
+    config=json.loads(args.config.read_text(encoding='utf-8-sig')) if args.config.is_file() else None
+    if args.connect and (not config or config['robot_ip']!=args.ip):p.error('Confirmed IP and measured configuration must agree')
+    if args.action in ('record-sim','run'):validate_fast_config(config)
+    swing,curve,identity=load(args.candidate)
+    if config:require_candidate_limits(args.candidate,config)
+    limits=[config[k] for k in ('joint_speed_limit_rad_s','joint_acc_limit_rad_s2','tcp_speed_limit_m_s')] if config else [.64,1.,.5]
+    def build(start):
+        return native_plan(start,args.duration,args.max_total_s,*limits,folder=args.candidate)
+    if not args.connect:
+        import numpy as np
+        start=np.deg2rad(args.start_deg) if args.start_deg else curve.at(0)
+        plan=build(start);plan['offline_start_assumed_address']=args.start_deg is None
+        if args.review:
+            metrics,_=continuous_swing.load_review(args.review,plan,config)
+            plan.update(native_review=metrics,execution_ready=plan['passed'])
+        write_new(args.output,plan)
+        print(json.dumps(dict(output=str(args.output),commands=len(plan['commands']),passed=plan['passed'],
+            failures=plan['failures'],execution_ready=plan['execution_ready'],command_sha256=plan['command_sha256']),indent=2))
+        return 0 if plan['passed'] else 2
+    log_path=args.output.with_suffix('.jsonl')
+    if log_path.exists():raise FileExistsError(log_path)
+    journal=Journal(log_path,'golf_buffered_'+args.action,'ASSIGNED_CONTROLLER')
+    arm=None
+    try:
+        arm=diag.connect_readonly(args.ip);preflight(arm,config)
+        if args.action=='run':
+            result=continuous_swing.execute(arm,config,journal,args.duration,args.max_total_s,
+                review_path=args.review,command_profile='continuous_fast_adaptive',blend_mm=50.,golf_candidate=args.candidate)
+            write_new(args.output,result)
+            print(json.dumps(dict(output=str(args.output),journal=str(log_path)),indent=2))
+            return 0
+        info=diag.inspect(arm)
+        if args.action=='plan':
+            start=diag.read_value(arm,'get_servo_angle',is_radian=True,is_real=True)[:6] if not info['simulation_robot'] else info['q_measured_rad']
+            plan=build(start);write_new(args.output,plan)
+            journal.write('golf_plan_no_motion',plan=plan)
+            return 0 if plan['passed'] else 2
+        if not info['simulation_robot']:raise RuntimeError('record-sim requires Simulate Robot already selected; physical motion is refused')
+        # This virtual reposition is not evidence for any physical approach.
+        # The real executor independently audits its actual starting pose.
+        phrase='PREPARE SIM '+info['robot_serial']
+        if input('Virtual address preparation only. Type '+phrase+': ')!=phrase:
+            raise RuntimeError('Virtual preparation declined')
+        prepare(arm,config,journal)
+        return_to_address(arm,config,journal,curve.at(0),speed=.05,acceleration=.1)
+        plan=build(curve.at(0));write_new(args.output.with_name(args.output.stem+'.plan.json'),plan)
+        result=native_capture.capture(arm,config,plan,args.output,journal,controller_clock=True)
+        print(json.dumps(result,indent=2));return 0
+    finally:
+        if arm is not None:arm.disconnect()
+        journal.close()
+
+
+if __name__=='__main__':
+    result=main()
+    raise SystemExit(result if isinstance(result,int) else 0)

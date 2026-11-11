@@ -1,0 +1,31 @@
+{
+  "source": "NONMOTION_LINUX_SERVO_CLOCK_QUALIFICATION",
+  "environment": {
+    "system": "Windows",
+    "kernel": "10",
+    "preempt_rt": false,
+    "fifo_priority_at_least_40": false,
+    "scheduler": null,
+    "priority": null,
+    "machine": "DESKTOP-AAFHCR3",
+    "python": "3.12.10",
+    "boot_id_sha256": null
+  },
+  "local_clock_qualified": false,
+  "failures": [
+    "linux_preempt_rt_required",
+    "fifo_priority_at_least_40_required",
+    "insufficient_local_timing_samples"
+  ],
+  "samples": 0,
+  "minimum_send_gap_s": null,
+  "maximum_send_gap_s": null,
+  "maximum_lateness_s": null,
+  "physical_motion": false,
+  "physical_execution_ready": false,
+  "limitation": "Network/SDK round trips, native controller behavior, same-target review and real joint tracking remain required",
+  "utc_timestamp_s": 1794422906.600922,
+  "sends_s": [],
+  "lateness_s": [],
+  "script_sha256": "8d2128bb04d2cf2d8f51f28940e6a5e11149f21463bfa0e9549909e781238ca8"
+}

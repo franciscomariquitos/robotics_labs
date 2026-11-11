@@ -1,0 +1,162 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=19mm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,hyperref}
+\title{Robotics Laboratory 2: Verified Lite 6 Golf Swing}
+\author{IST Robotics Laboratory}
+\date{8 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We preserve an independently validated six-axis golf swing while presenting four
+assignment tasks through a compact interface. The selected outward motion lasts
+11.85~s in MuJoCo, with a 25~s controller reference. The definitive physical
+experiment, native controller review and current-swing built-in IK measurements
+remain pending. Earlier physical results are explicitly preliminary.
+\end{abstract}
+
+\section{Task 1: independent forward kinematics}
+Column vectors and right-handed frames are used. $T_A^B$ maps frame B into A;
+joint $i$ rotates about $z_{i-1}$. Standard, rather than modified, DH gives
+\begin{equation}
+A_i=R_z(q_i+\delta_i)T_z(d_i)T_x(a_i)R_x(\alpha_i),\qquad
+T_0^6=A_1A_2A_3A_4A_5A_6.
+\end{equation}
+The rows $(\delta,d,a,\alpha)$, in metres and radians, are
+$(0,.2433,0,-\pi/2)$, $(-\pi/2,0,.200,\pi)$,
+$(-\pi/2,0,.087,\pi/2)$, $(0,.2276,0,\pi/2)$,
+$(0,0,0,-\pi/2)$ and $(0,.0615,0,0)$.
+Writing $c_i=\cos q_i$, $s_i=\sin q_i$, all six transformations are
+\begin{align*}
+A_1&=\begin{bmatrix}c_1&0&-s_1&0\\s_1&0&c_1&0\\0&-1&0&.2433\\0&0&0&1\end{bmatrix},&
+A_2&=\begin{bmatrix}s_2&-c_2&0&.2s_2\\-c_2&-s_2&0&-.2c_2\\0&0&-1&0\\0&0&0&1\end{bmatrix},\\
+A_3&=\begin{bmatrix}s_3&0&-c_3&.087s_3\\-c_3&0&-s_3&-.087c_3\\0&1&0&0\\0&0&0&1\end{bmatrix},&
+A_4&=\begin{bmatrix}c_4&0&s_4&0\\s_4&0&-c_4&0\\0&1&0&.2276\\0&0&0&1\end{bmatrix},\\
+A_5&=\begin{bmatrix}c_5&0&-s_5&0\\s_5&0&c_5&0\\0&-1&0&0\\0&0&0&1\end{bmatrix},&
+A_6&=\begin{bmatrix}c_6&-s_6&0&0\\s_6&c_6&0&0\\0&0&1&.0615\\0&0&0&1\end{bmatrix}.
+\end{align*}
+The model tool site is $T_6^{tool}=\mathrm{Trans}(0,0,.0811)$.
+The implementation also parses the pinned MJCF chain independently, without using
+MuJoCo pose/Jacobian routines. Tests validate the DH factorization, known zero
+pose, finite-difference Jacobians and XML/MuJoCo agreement. Nominal DH and the
+slightly different XML geometry are not conflated. Numerical matrices at the
+selected address are in \texttt{experiments/simulation/fk.json}.
+\begin{figure}[ht]\centering
+\includegraphics[width=.70\linewidth]{figures/frames.png}
+\caption{Nominal DH frame assignment at the selected address.}
+\end{figure}
+
+\section{Task 2: selected swing and simulation}
+The exact selected configuration is \texttt{outward\_bent\_20261106}, frozen in
+\texttt{approved/trajectory.json}. Its SHA-256 begins \texttt{6588ae8a252b71aa}.
+The complete hash is in the manifest and laboratory guide. The layered $C^2$
+joint curve, time mappings and shape parameters are retained verbatim. No
+five-waypoint substitute is used. Cartesian position and orientation are
+functions of time obtained from independent pinned-XML FK:
+$T(t)=T_{MJCF}(q(t))$. Differentiation of the retained curve supplies
+$\dot q(t)$ and $\ddot q(t)$.
+
+The empty stock gripper passes a fixed virtual ball; there is no club or impact.
+The model represents the original narrow, open gripper and a nominal support
+surface. Scene assumptions require a separate physical review.
+\begin{figure}[ht]\centering
+\includegraphics[width=.90\linewidth]{figures/trajectory.png}
+\caption{Current tool position and orientation versus time; quaternion signs
+are made continuous for plotting.}
+\end{figure}
+\begin{figure}[ht]\centering
+\includegraphics[width=.88\linewidth]{figures/joints.png}
+\caption{Selected joint positions, velocities and accelerations; dashed values
+are project simulation thresholds.}
+\end{figure}
+
+The Menagerie model is pinned at revision
+\texttt{b0655057a9df2abe39ea7fc989914ba6f248301c}, with upstream licence retained.
+The simulation uses a 2~ms physics step and 10~ms clearance sampling. Velocity
+and gravity compensation are model-only and are not exported to hardware.
+\begin{center}
+\begin{tabular}{lr}\toprule
+Metric & Selected result\\\midrule
+Duration & 11.85 s\\
+Reference peak joint speed & 1.205083 rad/s\\
+Reference peak TCP speed & 0.414390 m/s\\
+Reference peak joint acceleration & 1.515468 rad/s$^2$\\
+Reference peak joint jerk & 6.223173 rad/s$^3$\\
+Minimum reference joint margin & 0.537287 rad\\
+Maximum model TCP tracking error & 0.252802 mm\\
+Minimum sampled simulated clearance & 8.179770 mm\\
+Forbidden contacts & 0\\\bottomrule
+\end{tabular}
+\end{center}
+The reference thresholds are 1.308997~rad/s, 0.45~m/s, 2.5~rad/s$^2$ and
+20~rad/s$^3$. The instantaneous simulated acceleration peaks at
+5.918084~rad/s$^2$, under a separate 6~rad/s$^2$ model criterion; sampled
+acceleration is 1.517358~rad/s$^2$. These are project acceptance criteria,
+not identified hardware capabilities. Collision checks enumerate forbidden
+geometry pairs and explicit mechanical exemptions. They remain finite nominal
+samples, not swept-volume proof or measured physical clearance.
+\begin{figure}[ht]\centering
+\includegraphics[width=.85\linewidth]{figures/simulation.png}
+\caption{Saved tracking and nominal clearance evidence.}
+\end{figure}
+
+\section{Task 3: guarded SDK execution and preliminary evidence}
+The preserved SDK 1.18.4 adapter uses native buffered mode~0 joint blending,
+with a separately audited initial approach. Its 25~s reference uniformly scales
+the same joint curve. Exactly 265 commands are acknowledged during an owned
+stationary pause, followed by one resume. Intermediate blending radii are
+positive and at most 0.5~mm; the final command settles. The actual controller
+interpolation and timing require a matching native Studio trace. Firmware below
+1.5.20 is rejected rather than silently substituting stopped joint moves.
+
+Safety gates retain explicit connection/execution opt-ins, serial confirmation,
+identity/firmware/SDK checks, measured TCP/world/payload, ready state/mode,
+reduced limits, empty queue, complete queue admission, path tracking and fluidity
+acceptance. Faults are not cleared automatically, calibration is not changed,
+and preexisting pauses/stops are not recovered. The physical E-stop is primary.
+See the commissioning guide for assumptions and operational limits.
+
+The earlier \texttt{high\_open} physical trial on 5 November took 29.609~s:
+7.187~s approach and 22.422~s swing, with ten intermediate stops. It is
+preliminary evidence motivating the continuous executor, not validation of the
+current selected trajectory. \textbf{The definitive current-swing experiment,
+its feedback/video and native review remain pending.}
+
+\section{Task 4: built-in IK and independent reconstruction}
+The new task interface prepares at least 201 distributed poses of the current
+selected curve, including its phase knots. Explicit read-only acquisition calls
+\texttt{get\_inverse\_kinematics}; raw results, SDK codes, actual frames,
+stationary feedback and identity are retained. Only valid code-zero joint
+vectors are reconstructed with independent nominal DH:
+\begin{equation}
+e_p=p_{requested}-p_{DH},\qquad
+e_R=\log(R_{requested}R_{DH}^{T})^{\vee}.
+\end{equation}
+The analysis reports position/orientation statistics, failures, missing requests
+and joint-branch changes. The previously observed zero active TCP is mapped
+separately from the 81.1~mm virtual model tool, without modifying the controller.
+Both active-TCP and virtual-tool reconstructions are reported. Residuals can
+reflect nominal-DH/XML differences, calibration, solver behaviour and sampling;
+they do not establish absolute physical accuracy.
+
+\textbf{Current-swing controller IK is pending.} The retained historical
+\texttt{SIMULATION\_ONLY} dataset is an exact regression input for the analyzer,
+not built-in controller IK evidence. Earlier FK telemetry cannot substitute for
+the required full-trajectory IK acquisition. After the actual session, report
+the genuine statistics and discuss failures before drawing an accuracy conclusion.
+
+\section{Reproduction and equivalence}
+Use Python~3.12 and \texttt{golf.py fk}, \texttt{simulate}, \texttt{ik} and
+\texttt{robot}. Defaults remain offline. The selected profile, model files,
+motion arrays, Cartesian trajectory, derivatives, fresh dynamics, collision
+metrics and SDK command plans are compared against the preserved research
+snapshot. Exact differences and tolerances are recorded in
+\texttt{experiments/simulation/equivalence.json}; the test results and delivery
+audit are in \texttt{docs/VERIFICATION.md} and \texttt{docs/DELIVERY.md}.
+
+Primary references: \href{https://docs.ufactory.cc/user_manual/ufactoryStudio/4.live_control.html}{UFACTORY Studio live control};
+\href{https://docs.ufactory.cc/user_manual/ufactoryStudio/10.motion_mode_and_state.html}{motion modes and states};
+\href{https://github.com/xArm-Developer/xArm-Python-SDK}{manufacturer Python SDK};
+\href{https://github.com/google-deepmind/mujoco_menagerie/tree/b0655057a9df2abe39ea7fc989914ba6f248301c/ufactory_lite6}{pinned Menagerie model}.
+The inspected SDK source and project-specific restrictions take precedence over
+assuming that newer online API descriptions apply to the laboratory firmware.
+\end{document}

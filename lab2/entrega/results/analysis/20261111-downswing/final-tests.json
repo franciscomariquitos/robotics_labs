@@ -1,0 +1,23 @@
+{
+  "source": "OFFLINE_LAB_DAY_TARGETED_TESTS",
+  "tests": 26,
+  "passed": true,
+  "errors": 0,
+  "failures": 0,
+  "elapsed_s": 23.182177300001058,
+  "modules": [
+    "tests.test_golf_backends",
+    "tests.test_golf_realism",
+    "tests.test_path_retiming",
+    "tests.test_docker_servo_guards",
+    "tests.test_tcp_sampling_attribution",
+    "tests.test_tcp_limit",
+    "tests.test_speed_uniformity"
+  ],
+  "physical_robot_contacts": 0,
+  "buffered_executor_regression": {
+    "tests": 18,
+    "passed": true,
+    "elapsed_s": 78.927
+  }
+}

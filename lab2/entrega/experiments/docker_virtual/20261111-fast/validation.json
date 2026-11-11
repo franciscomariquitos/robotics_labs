@@ -1,0 +1,23 @@
+{
+  "source": "RECORDED_FINAL_VALIDATION",
+  "observed_utc": "2026-11-11T13:49:33.998813+00:00",
+  "targeted_tests": {
+    "count": 75,
+    "elapsed_s": 10.543,
+    "exit_code": 0
+  },
+  "existing_continuous_executor_regressions": {
+    "count": 18,
+    "elapsed_s": 242.118,
+    "exit_code": 0
+  },
+  "total_tests_passed": 93,
+  "artifact_audit_passed": true,
+  "mathematical_profile_and_saved_mujoco_integrity_passed": true,
+  "full_dynamics_reruns": 0,
+  "actual_sdk_docker_trials": true,
+  "physical_robot_contacted": false,
+  "physical_motion_ready": false,
+  "native_dynamic_qualification_passed": false,
+  "note": "The selected candidate is prepared for supervised assigned-controller qualification. Docker derivatives/sample gaps did not pass the physical review gates."
+}

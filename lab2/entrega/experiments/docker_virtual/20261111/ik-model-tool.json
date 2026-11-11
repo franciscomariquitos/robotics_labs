@@ -1,0 +1,31 @@
+{
+  "reference": {
+    "source": "APPROVED_SIMULATION_REFERENCE",
+    "reference_name": "outward_bent_20261106",
+    "reference_sha256": "6588ae8a252b71aa80da0b95862c31ac9975e1b2f16f583057bcd7aeaaeb3714",
+    "reference_duration_s": 11.85,
+    "reference_manifest_sha256": "45b3d28791328ef28d14e948f58c213dbc76365eb57ed74aa4d56c36f9c764bc",
+    "reference_hardware_qualified": false
+  },
+  "source": "UFACTORY_DOCKER_VIRTUAL_IK",
+  "scope": "Independent nominal-DH reconstruction of the selected 81.1 mm model tool site",
+  "requested": 210,
+  "reconstructed": 210,
+  "failed": [],
+  "missing": [],
+  "branch_jump_indices": [
+    164
+  ],
+  "position_error_m": {
+    "mean": 1.846715207650135e-08,
+    "rms": 2.0979865961425296e-08,
+    "max": 4.913212653869669e-08,
+    "p95": 3.878725416740691e-08
+  },
+  "orientation_error_rad": {
+    "mean": 7.310139927211033e-08,
+    "rms": 7.90955268331686e-08,
+    "max": 1.45997985513575e-07,
+    "p95": 1.2556123471207193e-07
+  }
+}

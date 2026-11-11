@@ -1,0 +1,44 @@
+{
+  "source": "TCP_LIMIT_CORRECTION_EVIDENCE",
+  "tcp_limit_m_s": 0.5,
+  "hardware_qualified": false,
+  "source_manual": {
+    "filename": "Hardware Manual v2.6.2.pdf",
+    "sha256": "8a1ed3b8a945bd1e0e3c97ed5067e141d9097f7c3f524eb491d9b6b5011e5448",
+    "pdf_pages": [
+      2,
+      49
+    ]
+  },
+  "compact_files": {
+    "correction.json": "5d7eee5cd88e8b55bdfe94800aa59314e4c3b3bfcb878c0db6e3f1c483e039bc",
+    "fast-adaptive-5mm.json": "61f4d6f4e7bf90dabfed647dace84564b13c9741f36a258b97b5b9c54d414449",
+    "fast-adaptive-maxblend.json": "ce37d231c7d185961cee223692d74ee6a11ddc3aab28f85d5e7e7f78f0a17946",
+    "README.md": "d1d0c4f9316fe70509360faaa1b9f7ff002cd14abf7d6a5215df8ecb1aa85f64",
+    "smooth-acc035-50mm.json": "67de57481992b2af3745c4ba76a5296b3bdc8ecb84d7973057974ad4d421f8d4",
+    "smooth-acc06-50mm.json": "3703d7f7ee55d7682d82477e776c2b7d60df628980ee2ff603435bf9064adf35",
+    "smooth-adaptive-50mm.json": "390ba6db789ec91b9060128a8081f219bf69c206c4ede04db288d91f97aa76db",
+    "uniform-adaptive-50mm.json": "0772f1e00cb95c9790c34327ca2d0981bf9ed6a1643169ff6ba60d482e5cff27",
+    "uniform-wide-50mm.json": "4d7d851b918c5b7d6e7fe722acc7dc10d9659b69bd13e9a9f1e80612d442ed02",
+    "validation.json": "f5d90d986b8d77d5f2282f88babbae52f886a3ac72eb2bb1d240117d0e69a37e"
+  },
+  "code_inputs": {
+    "lite6lab/robot/fast_swing.py": "f3efde394a315036f62070ca92de7e5de8c9e7b073584e31f06b687870cfa08a",
+    "lite6lab/robot/continuous_swing.py": "0d7b8a627e9fc6396110e717b1b62db276f0eea8e8df6cd3a2ae69f5a1551c45",
+    "lite6lab/robot/docker_controller.py": "8715318f088876b58142db9db40287c9bbba4d04612f30c36fe8ff2af88bf493",
+    "lite6lab/cli/robot.py": "56cf4971fe85e8b682b450638fe49399c6a9e98332c826633ab89e12d8758ec3",
+    "scripts/audit_studio_trial.py": "8f8cae441fd4b2fb8a3d2a02dee2a775f93a4a4aa7769e4e401ae1bdb0dc2074",
+    "tests/test_tcp_limit.py": "6affb85ce97246ce3c6a4e7c754c36b287bcfd8768f5d4f0b8a96db6b626f02e",
+    "tests/test_fast_swing.py": "1e1c1c4a538072152608d9c8d80ce4000b74ee957ef1a957dd241604f085d715",
+    "config/fast_session_config.template.json": "2be28b67d92368d2ba7c9b9b7e4a10e0ff147092285db066afa9e735080560f2"
+  },
+  "original_capture_hashes": {
+    "fast-adaptive-5mm": "e9adac03ee57e4a05fa93efe61d7acbcb3296628657928e15271fc5e0b602e30",
+    "fast-adaptive-maxblend": "9a0db82e458dbeb3c6d7c550777e119c4e8da131fa020420a4d547cb39a056b8",
+    "uniform-adaptive-50mm": "58270ab9819bab1a1ffdd8aabf0d399538f93a11b22292dea9dd1f17fa4d1f41",
+    "uniform-wide-50mm": "70024d84c17352fe6ec961b195e0c8cde13fe423c547d8447b007b0eb821982e",
+    "smooth-adaptive-50mm": "ea754c19352337c603ab4551f13874d52f233a01a6a53e842a01fb0247857115",
+    "smooth-acc06-50mm": "7acab4a00565f64cf804d1f61df230d9a06624ad6183d64d05f215d23ca7774a",
+    "smooth-acc035-50mm": "bca9551e50804b93a06f279feed6ee9eb2ed11adbe06e8a774b436b734b6afea"
+  }
+}

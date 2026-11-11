@@ -1,0 +1,30 @@
+{
+  "source": "OBSERVED_LOCAL_VALIDATION",
+  "observed_utc": "2026-11-11T15:03:55.493732+00:00",
+  "latest_targeted_tests": {
+    "count": 22,
+    "elapsed_s": 0.846,
+    "exit_code": 0
+  },
+  "existing_executor_regressions": {
+    "count": 18,
+    "elapsed_s": 376.264,
+    "exit_code": 0
+  },
+  "distinct_passing_tests": 40,
+  "approved_artifacts_unchanged": true,
+  "replay_frames": 685,
+  "replay_duration_s": 34.24,
+  "actual_sdk_docker_experiments_this_revision": 5,
+  "dynamics_reruns": 0,
+  "physical_robot_contacted": false,
+  "native_review_passed": false,
+  "physical_motion_ready": false,
+  "failed_native_checks": [
+    "sample_gaps",
+    "joint_speed",
+    "joint_acceleration",
+    "model_tcp_speed"
+  ],
+  "note": "Software regressions passed; neither visible ripple statistics nor software tests qualify physical dynamics."
+}

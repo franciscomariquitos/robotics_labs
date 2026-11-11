@@ -1,0 +1,14 @@
+{
+  "source": "OFFLINE_TCP_TARGET_PUBLICATION_ATTRIBUTION",
+  "inputs": {
+    "results/docker/20261111/c2-servo-100hz-02/capture.json": "679abf8120cf343ae173bcfa73f9e60a1b35b66fd05a41a60483a6daba376323",
+    "results/docker/20261111/c2-servo-100hz-02/worker-result.json": "bbd137863b628b7989fd0038a54aacabf22b35bbba416ef5f5d293afb2e00164",
+    "experiments/docker_virtual/20261111-continuous-timing/servo-targets.json": "24bd7635164ace1aafe2fdfcf8cb3751384796ae76df65b4d4d315a6c146377d",
+    "experiments/docker_virtual/20261111-continuous-timing/trajectory.npz": "5e195a62457212f4622807001aef4a34053ef0c7057b9008d8e0a16e24a7e18a"
+  },
+  "code_sha256": "1985b34346fb73a29ea899a9b68dbe5afc7be029f123c0bcf2178449210799c5",
+  "files": {
+    "sampling-attribution.json": "230bb669b5240b1e3b713dd517129919c86921888a7db2b9c1293887a878f0c2",
+    "sampling-attribution.png": "b016cab9c58e5d807a25921b1180c73b2c27faeffe6ad159aa36876f7de9a596"
+  }
+}

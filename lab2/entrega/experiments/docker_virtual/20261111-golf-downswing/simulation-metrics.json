@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "failures": [],
+  "duration_s": 19.836603313027215,
+  "max_joint_speed_rad_s": 0.6273186409832214,
+  "max_tcp_speed_m_s": 0.15574614576096488,
+  "max_joint_acceleration_rad_s2": 4.937759319434488,
+  "sampled_joint_acceleration_rad_s2": 0.9844400798574753,
+  "acceleration_criteria": {
+    "trajectory_rad_s2": 1.0,
+    "sampled_rad_s2": 1.0,
+    "instantaneous_model_rad_s2": 6.0,
+    "scope": "Project simulation criteria, not identified manufacturer limits"
+  },
+  "minimum_clearance_m": 0.008179654554137925,
+  "max_tcp_tracking_error_m": 0.0001685842525963049,
+  "final_joint_error_rad": 3.226933249500519e-07,
+  "forbidden_contacts": 0,
+  "physics_step_s": 0.002,
+  "clearance_sampling_s": 0.01,
+  "source": "MUJOCO_SIMULATION_ONLY"
+}

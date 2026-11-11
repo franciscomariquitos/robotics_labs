@@ -1,0 +1,8 @@
+{
+  "record": "results\\docker\\20261111\\qualified-queue-stopped-03\\capture.json",
+  "capture_complete": true,
+  "native_review_passed": false,
+  "hardware_qualified": false,
+  "measured_duration_s": 55.139373,
+  "samples": 12211
+}

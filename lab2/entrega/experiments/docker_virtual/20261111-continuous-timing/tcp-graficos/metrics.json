@@ -1,0 +1,33 @@
+{
+  "source": "SAVED_TCP_LINEAR_KINEMATICS",
+  "physical_joint_measurements": false,
+  "definitions": {
+    "speed": "Norm of the TCP linear velocity vector, cm/s in plots, m/s in CSV",
+    "acceleration": "Norm of the TCP linear acceleration vector, m/s\u00b2; includes change of direction",
+    "tcp": "TCP point of the pinned nominal model",
+    "docker": "FK of raw controller TARGET positions; no smoothing"
+  },
+  "planned": {
+    "max_speed_cm_s": 37.932668394090996,
+    "max_acceleration_m_s2": 0.4575238755372536
+  },
+  "simulation_sampled": {
+    "max_speed_cm_s": 37.964337362994044,
+    "max_acceleration_m_s2": 0.4585518632496388,
+    "period_s": 0.010000000000001563
+  },
+  "docker_raw": {
+    "max_speed_cm_s": 93.60300657429124,
+    "max_acceleration_m_s2": 231.60152188789792
+  },
+  "validation": {
+    "independent_acceleration_max_error_m_s2": 1.5156114241936456e-07,
+    "checks": 31
+  },
+  "tcp_acceleration_limit_m_s2": null,
+  "limitations": [
+    "No physical TCP acceleration limit was inferred from the 50 cm/s speed limit.",
+    "Sampled maxima may differ from the full 500 Hz dynamics metrics.",
+    "Docker differences include timing/sample artefacts and are not physical motor measurements."
+  ]
+}

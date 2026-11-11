@@ -1,0 +1,22 @@
+{
+  "source": "UFACTORY_DOCKER_VIRTUAL_IK",
+  "jumps": [
+    {
+      "index": 164,
+      "reference_t_s": 9.243,
+      "delta_deg": [
+        -177.90722821707524,
+        -96.08159781881564,
+        0.3082122862968254,
+        -42.55364605759396,
+        -29.073663258832248,
+        -156.57367875967404
+      ],
+      "maximum_wrapped_delta_deg": 177.90722821707524,
+      "periodic_wrap_only": false
+    }
+  ],
+  "hardware_qualified": false,
+  "options": "SDK default limited=True, ref_angles=None; no seed/branch changes",
+  "interpretation": "Independent IK queries need not choose a continuous joint branch. These answers are analysis evidence and are not used to command the swing."
+}

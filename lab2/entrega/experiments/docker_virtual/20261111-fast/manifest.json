@@ -1,0 +1,59 @@
+{
+  "source": "FAST_DOCKER_CANDIDATE_EVIDENCE",
+  "hardware_qualified": false,
+  "selected_for_bench_qualification": true,
+  "raw_records": {
+    "results/docker/20261111/swing/capture.json": "7d5891eade51f96235eda7800c6abe323380b4bb24d6132fb35140baecd10fe9",
+    "results/docker/20261111/fast-0p5/capture.json": "3265a0b012d62da3b85782be31c3a8b5fb29eb0ecca63865470b2f434cb5bfce",
+    "results/docker/20261111/fast-5mm-65-clock/capture.json": "353c361f3fe8b0ab888c4d693d38b13052632904e14665a51ae13ae01bd6a90b",
+    "results/docker/20261111/fast-adaptive-5mm/capture.json": "e9adac03ee57e4a05fa93efe61d7acbcb3296628657928e15271fc5e0b602e30",
+    "results/docker/20261111/fast-adaptive-maxblend/capture.json": "9a0db82e458dbeb3c6d7c550777e119c4e8da131fa020420a4d547cb39a056b8"
+  },
+  "compact_files": {
+    "artifact-audit.json": "782cd98f5d65e2d2d825fc3c47f21f9f36e7881b63f5e89b93aecd55ef6401e7",
+    "audit.json": "6e146d63db9912945a9149e5e4fe2747a35dec5b4f4e2a1f8d5c48dc473a1021",
+    "benchmark.json": "22f7feadbdd17081012793e583648bdfa3317d1ffd3406967d56dd2280357547",
+    "benchmark.png": "1cf47420703fc332323492db3481d521b066107b2f261c57203fb3bf954665ae",
+    "benchmark.tex": "0b2c0a787e670fe8e87696d94143e374750cf4cd2baa407f97323ef95c79fbbe",
+    "comparison.json": "383145b59b6f69a39a14f5b2025fbe93082817e5af3ff8b6f61f3330581bdad3",
+    "comparison.png": "9ac65e2f12f55a3488c7ee156c52b88443aa74224984d29f893ee7ec9aa79c4d",
+    "comparison.tex": "52f1625d1ad65db4e457fe56390cfb97ca00d81e76562c52cb57612db3126632",
+    "controller-clock-metrics.json": "18efa783ff66b88796aaa4c083a3a1b2f4f78929361cc3905e4aa37597211001",
+    "paths.png": "47251ffecc4712786d390b25c1f0a5fc68835caaf9e79c053dee9bf8aac32ca1",
+    "plan.json": "a50a1e456c7a3034861f20746f7706dddc4a6de30efdc4ba9b3ba5cdcb65c411",
+    "README.md": "e6d3951b6fb51372b2b3ad20e928b88cd34f2e9a85a008ecaa23fa2a96a5bf04",
+    "rejected-fastest-comparison.json": "14bc168efde2c140a1e6e80ebe97b4fe1656013b84c20baa6a515ed1119fd701",
+    "rejected-fastest-controller-metrics.json": "a54412994aee260b33b69a138710dead01f74793e65f0291fa5ff639c0c5b182",
+    "validation.json": "f214ce378b7aaf443bd11bd9df4610a5b219b59cf44e5173b00524ad827e667e",
+    "replay/preview.png": "5271f6ee84fd957137e7ea81fbe67f63ed01fbad1766cde7cb9e87c15b661200",
+    "replay/provenance.json": "768b4b6a2f53bce6ee1d7f60dc05a673e6235bf814eb5edaf3cdc172033ca4e6",
+    "replay/swing.gif": "3aec83d565f3d7c91fab95101815d3f3a5d333ea8c957dc4837adafdf22969a1",
+    "replay/swing.mp4": "3d3a142d4c1f4d6281d206288ab3869a2fb59aab3e429721fe2617330f201c20"
+  },
+  "code_inputs": {
+    "lite6lab/robot/continuous_swing.py": "7cb2e10ca3d26bf5ad5636734f561b9abc39d6d49805b791057bf7259e20c70e",
+    "lite6lab/robot/telemetry.py": "d34c24e48646ac0197fe8bdccdbfee96fdeed16bf78db2bb46131cc02a0ecf40",
+    "lite6lab/robot/native_capture.py": "ee8d3bf17a6e17961cc31e5d8ed434c993ac821b4665015402e51c339aba4f37",
+    "lite6lab/robot/docker_controller.py": "e0bc87a12d8d1457fa13a2a65718071354a78369159b54e50c20eac970821045",
+    "lite6lab/cli/main.py": "2b5abe99a760a9f9eeda58a55ad6e372933e053f6e4669458165a178a7d0c27c",
+    "lite6lab/cli/robot.py": "9b09ed36a7b532f0e0525a7acffb33490f5f528825c197fa620eaf6be8548afc",
+    "scripts/docker_studio.py": "6ecb2ceb4119039e554d56aa98a58db2585de8edbd76e249e4e73d5921a082fb",
+    "lite6lab/analysis/docker_comparison.py": "f25f649a52305cfabaaffa5fa499f149dbaddaacc0c396f824c138fb9bfdbed4"
+  },
+  "rendering_inputs": {
+    "scripts/render_docker_capture.py": "9d79d4585b6304c0903c56be9579cf7dabd803145fde21bea6b9274a8e928281"
+  },
+  "code_snapshots": {
+    "lite6lab/robot/continuous_swing.py": "code-at-capture/lite6lab__robot__continuous_swing.py",
+    "lite6lab/cli/main.py": "code-at-capture/lite6lab__cli__main.py",
+    "lite6lab/cli/robot.py": "code-at-capture/lite6lab__cli__robot.py",
+    "scripts/docker_studio.py": "code-at-capture/scripts__docker_studio.py",
+    "lite6lab/robot/telemetry.py": "code-at-capture/lite6lab__robot__telemetry.py",
+    "lite6lab/robot/native_capture.py": "code-at-capture/lite6lab__robot__native_capture.py",
+    "lite6lab/robot/docker_controller.py": "code-at-capture/lite6lab__robot__docker_controller.py",
+    "lite6lab/analysis/docker_comparison.py": "code-at-capture/lite6lab__analysis__docker_comparison.py"
+  },
+  "historical_tcp_limit_m_s": 0.25,
+  "current_tcp_limit_m_s": 0.5,
+  "current_limit_reassessment": "../20261111-tcp-limit-correction/correction.json"
+}

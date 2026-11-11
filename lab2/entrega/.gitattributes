@@ -1,0 +1,3 @@
+# Integrity manifests hash exact bytes, including historical CRLF source snapshots.
+# Disable newline conversion within Lab 2 only; Git still detects text for diffs.
+* -text whitespace=cr-at-eol

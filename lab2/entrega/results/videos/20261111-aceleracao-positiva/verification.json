@@ -1,0 +1,20 @@
+{
+  "compativel-16s.mp4": {
+    "decoded_frames": 482,
+    "duration_s": 16.06,
+    "decode_passed": true,
+    "bytes": 427821
+  },
+  "rapido-7s.mp4": {
+    "decoded_frames": 231,
+    "duration_s": 7.7,
+    "decode_passed": true,
+    "bytes": 241100
+  },
+  "comparacao-1x.mp4": {
+    "decoded_frames": 482,
+    "duration_s": 16.06,
+    "decode_passed": true,
+    "bytes": 651414
+  }
+}

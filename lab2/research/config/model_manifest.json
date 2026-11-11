@@ -1,0 +1,163 @@
+﻿{
+  "repository": "https://github.com/google-deepmind/mujoco_menagerie",
+  "revision": "b0655057a9df2abe39ea7fc989914ba6f248301c",
+  "retrieved_on": "2026-11-01",
+  "license": "BSD-3-Clause; see ufactory_lite6/LICENSE",
+  "files": [
+    {
+      "path": "ufactory_lite6/CHANGELOG.md",
+      "git_blob_sha1": "9fd4f896c57d37729cb7e084137b01853afa16e8",
+      "size": 139
+    },
+    {
+      "path": "ufactory_lite6/LICENSE",
+      "git_blob_sha1": "2ac522888a6639e7de4666d8c8e2c25e8eaf21a4",
+      "size": 1522
+    },
+    {
+      "path": "ufactory_lite6/README.md",
+      "git_blob_sha1": "02e2e321690710c06f25c8b2e8e4087ee679a173",
+      "size": 3058
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/gripper_lite_body.stl",
+      "git_blob_sha1": "3100bc2a8c75aaaaa9f52ffc3c0916472cc636bc",
+      "size": 74484
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/gripper_lite_left_finger_wide_base.stl",
+      "git_blob_sha1": "52dde230b125dc84f5240ea60f0668c1b5bc9742",
+      "size": 21784
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/gripper_lite_left_finger_wide_tip.stl",
+      "git_blob_sha1": "6c9502db6e88c6fd90d780956e9a8a7cd154b810",
+      "size": 10284
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/gripper_lite_right_finger_wide_base.stl",
+      "git_blob_sha1": "b65bf27e16a122a7ed7f0192a094638c41e94f4a",
+      "size": 21484
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/gripper_lite_right_finger_wide_tip.stl",
+      "git_blob_sha1": "1724c1d03934f0a939b78d4db051d903e19fcf07",
+      "size": 11084
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/link1.stl",
+      "git_blob_sha1": "7f1a1b4b57f4c4daade07ea34856041ab117348e",
+      "size": 42384
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/link2.stl",
+      "git_blob_sha1": "d3451b7560980968611675538f2e32eec5768f13",
+      "size": 61484
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/link3.stl",
+      "git_blob_sha1": "2d9bf5a48676bd3aba5829081ace783b695a8178",
+      "size": 36184
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/link4.stl",
+      "git_blob_sha1": "9a93c31810d3c89a2eb7766fc0f56bf2cedd3091",
+      "size": 379184
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/link5.stl",
+      "git_blob_sha1": "ef7c2dba3153967b6f6301c113b1609d24e1167d",
+      "size": 352884
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/link6.stl",
+      "git_blob_sha1": "d2edc78fd5f90f0bb15267ce12c67b02aa9b8ee6",
+      "size": 17984
+    },
+    {
+      "path": "ufactory_lite6/assets/collision/link_base.stl",
+      "git_blob_sha1": "57802b3dba8dc3a443fcdfce9dfcdb50ac8ca76b",
+      "size": 69884
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/gripper_lite_body.stl",
+      "git_blob_sha1": "605d18167b1d367ae532fec441d5e213fc07e512",
+      "size": 254284
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/gripper_lite_left_finger_narrow.stl",
+      "git_blob_sha1": "8cfa8aee9342a4520e65a0019146e54d89721a89",
+      "size": 41484
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/gripper_lite_left_finger_wide.stl",
+      "git_blob_sha1": "e7cb19ec37f4b700db7143978abec1bec1f0adab",
+      "size": 40584
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/gripper_lite_right_finger_narrow.stl",
+      "git_blob_sha1": "d13e0d1bc226cdc64265782b81383654c80cfc2a",
+      "size": 40584
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/gripper_lite_right_finger_wide.stl",
+      "git_blob_sha1": "57db23a2c56d8d9f7e465410d1237c27d286a726",
+      "size": 41484
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/link1.stl",
+      "git_blob_sha1": "c846dbb08d0996823522313a62e8a4b113df388d",
+      "size": 172584
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/link2.stl",
+      "git_blob_sha1": "d1b1f83135d99cc6612a27b2c0b19833f1dcacfb",
+      "size": 207084
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/link3.stl",
+      "git_blob_sha1": "e2833e791ef10beaa533b34c0f6266600a8cf79e",
+      "size": 621084
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/link4.stl",
+      "git_blob_sha1": "8eec2c438dfe9a9b3476cdcf1e9b447b8b9da3c2",
+      "size": 752384
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/link5.stl",
+      "git_blob_sha1": "2c465633381d683f7e31852b4f8ee5fcbfc7ae02",
+      "size": 541084
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/link6.stl",
+      "git_blob_sha1": "60a915e2f4f35c15480a898c64f70dfc3056d059",
+      "size": 247884
+    },
+    {
+      "path": "ufactory_lite6/assets/visual/link_base.stl",
+      "git_blob_sha1": "56cf92dbee47b65c03e767cad4043b5f18593c9e",
+      "size": 231884
+    },
+    {
+      "path": "ufactory_lite6/lite6.xml",
+      "git_blob_sha1": "f1a4adc0df3ea1860e8d00a6245c9f6e7a5ce0bc",
+      "size": 5173
+    },
+    {
+      "path": "ufactory_lite6/lite6_gripper_narrow.xml",
+      "git_blob_sha1": "b415084ae6c74cf6cd6a792dbc98420b6486e901",
+      "size": 7605
+    },
+    {
+      "path": "ufactory_lite6/lite6_gripper_wide.xml",
+      "git_blob_sha1": "8538f429c1c0efc53add6972be3f2708d69e24ac",
+      "size": 8658
+    },
+    {
+      "path": "ufactory_lite6/scene.xml",
+      "git_blob_sha1": "f2667912f7942ae682287b16df61c18f62522e57",
+      "size": 819
+    }
+  ]
+}

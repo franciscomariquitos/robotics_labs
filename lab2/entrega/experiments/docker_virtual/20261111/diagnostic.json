@@ -1,0 +1,375 @@
+{
+  "source": "UFACTORY_DOCKER_VIRTUAL_DIAGNOSTIC",
+  "docker_proof": {
+    "environment": "docker_virtual",
+    "host": "127.0.0.1",
+    "container_id": "5ccb6a9ba7b52e105aa8a771c1027f586a1ff132f1bc9048b76089cdfca84e17",
+    "image_id": "sha256:ad56ecec2ba7818b7221650b7f9d26d5cac3f75af7aeb545854a860bd35c125a",
+    "image": "danielwang123321/uf-ubuntu-docker",
+    "ports": {
+      "18333/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "18333"
+        }
+      ],
+      "30000/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "30000"
+        }
+      ],
+      "30001/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "30001"
+        }
+      ],
+      "30002/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "30002"
+        }
+      ],
+      "30003/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "30003"
+        }
+      ],
+      "502/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "502"
+        }
+      ],
+      "503/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "503"
+        }
+      ],
+      "504/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "504"
+        }
+      ]
+    },
+    "processes": "UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD\nroot                458                 435                 0                   12:20               pts/0               00:00:00            /bin/bash\nroot                566                 435                 0                   12:22               pts/1               00:00:00            /bin/sh /xarm_scripts/xarm_start.sh 6 9\nroot                574                 458                 0                   12:22               ?                   00:00:00            SCREEN -dmS xarm_controller_screen\nroot                576                 574                 0                   12:22               ?                   00:00:00            /bin/sh\nroot                580                 576                 0                   12:22               ?                   00:00:00            /bin/sh /home/uf/xArm/xarm_controller_start.sh 6 9\nroot                581                 580                 49                  12:22               ?                   00:08:34            ./xarm6-type9-controller -loutes\nroot                584                 458                 0                   12:22               ?                   00:00:00            SCREEN -dmS xarm_studio_screen\nroot                586                 584                 0                   12:22               ?                   00:00:00            /bin/sh\nroot                593                 586                 0                   12:22               ?                   00:00:00            /bin/sh /home/uf/.UFACTORY/xarm/xarm_studio_start.sh\nroot                594                 566                 0                   12:22               pts/1               00:00:00            /bin/bash\nroot                605                 593                 0                   12:22               ?                   00:00:00            sudo -u uf /home/uf/.UFACTORY/xarm/software/studio/xarmdaemon\nroot                606                 605                 0                   12:22               ?                   00:00:00            sudo -u uf /home/uf/.UFACTORY/xarm/software/studio/xarmdaemon\n1000                607                 606                 0                   12:22               ?                   00:00:00            /home/uf/.UFACTORY/xarm/software/studio/xarmdaemon\n1000                608                 607                 1                   12:22               ?                   00:00:19            /home/uf/.UFACTORY/xarm/software/studio/xarmdaemon\n1000                614                 608                 0                   12:22               ?                   00:00:02            /home/uf/.UFACTORY/xarm/software/studio/xarmcore\n1000                615                 608                 1                   12:22               ?                   00:00:14            /home/uf/.UFACTORY/xarm/software/python/bin/python /home/uf/.UFACTORY/xarm/software/studio/xarm_jedi.py\n1000                626                 614                 2                   12:22               ?                   00:00:27            /home/uf/.UFACTORY/xarm/software/studio/xarmcore\nroot                675                 581                 5                   12:23               ?                   00:00:58            ./xarm6-type9-controller -loutes\n",
+    "observed_utc": "2026-11-11T12:40:04.074675+00:00",
+    "physical_motion": false
+  },
+  "before": {
+    "timestamp_utc": "2026-11-11T12:40:04.542458+00:00",
+    "connected": true,
+    "q_measured_rad": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "tcp_measured_mm_rad": [
+      87.0,
+      -0.0,
+      154.199997,
+      3.141593,
+      0.0,
+      -0.0
+    ],
+    "state": 5,
+    "mode": 0,
+    "error_code": 0,
+    "warning_code": 0,
+    "robot_serial": "",
+    "firmware_version": "6,9, ,XX0000,v2.4.0",
+    "sdk_version": "1.18.4",
+    "axis": 6,
+    "device_type": 9,
+    "simulation_robot": true,
+    "tcp_offset_mm_rad": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "world_offset_mm_rad": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "payload": [
+      0.82,
+      [
+        0.0,
+        0.0,
+        48.0
+      ]
+    ],
+    "joint_speed_limit_rad_s": [
+      0.0010000000474974513,
+      3.1415927410125732
+    ],
+    "joint_acc_limit_rad_s2": [
+      0.009999999776482582,
+      20.0
+    ],
+    "suppressed_sdk_fault_clears": {
+      "warning": 0,
+      "error": 0
+    },
+    "units": "joint rad; TCP mm, rad; R=Rz(yaw) Ry(pitch) Rx(roll)"
+  },
+  "after": {
+    "timestamp_utc": "2026-11-11T12:40:04.576266+00:00",
+    "connected": true,
+    "q_measured_rad": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "tcp_measured_mm_rad": [
+      87.0,
+      -0.0,
+      154.199997,
+      3.141593,
+      0.0,
+      -0.0
+    ],
+    "state": 5,
+    "mode": 0,
+    "error_code": 0,
+    "warning_code": 0,
+    "robot_serial": "",
+    "firmware_version": "6,9, ,XX0000,v2.4.0",
+    "sdk_version": "1.18.4",
+    "axis": 6,
+    "device_type": 9,
+    "simulation_robot": true,
+    "tcp_offset_mm_rad": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "world_offset_mm_rad": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "payload": [
+      0.82,
+      [
+        0.0,
+        0.0,
+        48.0
+      ]
+    ],
+    "joint_speed_limit_rad_s": [
+      0.0010000000474974513,
+      3.1415927410125732
+    ],
+    "joint_acc_limit_rad_s2": [
+      0.009999999776482582,
+      20.0
+    ],
+    "suppressed_sdk_fault_clears": {
+      "warning": 0,
+      "error": 0
+    },
+    "units": "joint rad; TCP mm, rad; R=Rz(yaw) Ry(pitch) Rx(roll)"
+  },
+  "configuration": {
+    "environment": "docker_virtual",
+    "robot_ip": "127.0.0.1",
+    "robot_serial": "",
+    "firmware_version": "6,9, ,XX0000,v2.4.0",
+    "sdk_version": "1.18.4",
+    "container_id": "5ccb6a9ba7b52e105aa8a771c1027f586a1ff132f1bc9048b76089cdfca84e17",
+    "image_id": "sha256:ad56ecec2ba7818b7221650b7f9d26d5cac3f75af7aeb545854a860bd35c125a",
+    "T_world_base": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "T_flange_tcp": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "controller_world_offset_mm_rad": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "payload_kg": 0.82,
+    "payload_cog_mm": [
+      0.0,
+      0.0,
+      48.0
+    ],
+    "joint_speed_limit_rad_s": 0.65,
+    "joint_acc_limit_rad_s2": 1.0,
+    "tcp_speed_limit_m_s": 0.25,
+    "hardware_qualified": false
+  },
+  "sdk_read_probes": {
+    "get_cmdnum": {
+      "status_code": 0,
+      "raw_return": [
+        0,
+        0
+      ],
+      "supported": true
+    },
+    "get_forward_kinematics": {
+      "status_code": 0,
+      "raw_return": [
+        0,
+        [
+          87.0,
+          -2.2900894369867406e-14,
+          154.1999969482422,
+          3.1415927410125732,
+          7.498798786105971e-33,
+          -1.2246468525851679e-16
+        ]
+      ],
+      "supported": true
+    },
+    "get_inverse_kinematics": {
+      "status_code": 0,
+      "raw_return": [
+        0,
+        [
+          -2.3033612706058193e-07,
+          3.9918450767117974e-08,
+          4.840736256284117e-09,
+          0.0,
+          0.0,
+          -2.3033614127143665e-07,
+          0.0
+        ]
+      ],
+      "supported": true
+    },
+    "is_joint_limit": {
+      "status_code": 0,
+      "raw_return": [
+        0,
+        false
+      ],
+      "supported": true
+    },
+    "get_reduced_states": {
+      "status_code": 0,
+      "raw_return": [
+        0,
+        [
+          0,
+          [
+            9999,
+            -9999,
+            9999,
+            -9999,
+            9999,
+            -9999
+          ],
+          1000.0,
+          3.1415929794311523,
+          [
+            -6.283185005187988,
+            6.283185005187988,
+            -2.059000015258789,
+            2.094399929046631,
+            -3.927000045776367,
+            0.1919800043106079,
+            -6.283185005187988,
+            6.283185005187988,
+            -1.6929700374603271,
+            3.1415929794311523,
+            -6.283185005187988,
+            6.283185005187988,
+            0.0,
+            0.0
+          ],
+          0,
+          1
+        ]
+      ],
+      "supported": true
+    }
+  },
+  "frame_check": {
+    "convention": "T_world_base=I; R=Rz(yaw)Ry(pitch)Rx(roll); SDK mm/rad; independent DH metres/radians",
+    "active_tcp_preserved": true,
+    "position_error_mm": 3.000000026176508e-06,
+    "orientation_error_deg": 1.9847842819546455e-05,
+    "sdk_fk_position_error_mm": 3.0517578464284156e-06,
+    "sdk_fk_orientation_error_deg": 5.0089563275141205e-06
+  },
+  "stationary": true,
+  "motion_features": "Not tested by read-only diagnostics; verified separately by capture feedback",
+  "hardware_qualified": false,
+  "passed": true
+}

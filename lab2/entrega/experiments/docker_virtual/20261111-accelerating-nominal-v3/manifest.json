@@ -1,0 +1,35 @@
+{
+  "source": "GOLF_REALISTIC_TIMING_CANDIDATE",
+  "hardware_qualified": false,
+  "physical_execution_ready": false,
+  "conditional_nominal_limits": true,
+  "reference": {
+    "source": "APPROVED_SIMULATION_REFERENCE",
+    "reference_name": "outward_bent_20261106",
+    "reference_sha256": "6588ae8a252b71aa80da0b95862c31ac9975e1b2f16f583057bcd7aeaaeb3714",
+    "reference_duration_s": 11.85,
+    "reference_manifest_sha256": "45b3d28791328ef28d14e948f58c213dbc76365eb57ed74aa4d56c36f9c764bc",
+    "reference_hardware_qualified": false
+  },
+  "files": {
+    "realism-audit.json": "1cebb1c9eb0a95cdb0e8881fc29ce60fc02ae9b88b9a44ad24b44ac4efd8a3bc",
+    "retiming.json": "ed771db913d42f7219df33228c4743bd9e4ac57bce8836e06e28962d819c978b",
+    "servo-targets.json": "e763842947082875dbb1a11901dcda794df3437ac33e18e97b889259c6cf7a5f",
+    "simulation-metrics.json": "47a6f173ee5ebbb2024e56c98a179cc7b85b377aa7396fbeccb0afff87b447a8",
+    "simulation-motion.npz": "ce76917eddc5c170568c9b48d1d3ac03cb3e85a1dee35bdfe7713090b19f1f94",
+    "speed-and-acceleration.csv": "e497596ea973d7f48943b011a8bfd61d74175c0ec1d139fe1d5f4934c4cfe639",
+    "speed-and-acceleration.png": "9335892122c4c91e303fddd43efb689ca9575a3bc786d4cdf1fb03d8d96bb669",
+    "squared-speed-solution.json": "373ae1bf81d36d2ea955a2bc018d105d2b9f194e3c4cfcd257179642c6695ab9",
+    "trajectory.npz": "51d74b9dc7b2af11660a2f7baf9bcfe8ffadd78f248dbe87272e7e10e5854c3c"
+  },
+  "code": {
+    "experiments/docker_virtual/20261111-accelerating-nominal-v3/code-at-capture/scripts/prepare_accelerating_swing.py": "3a159dafc0f271574711e49c7851cc892dd4b2a6e5a31e6640ce5042caad0352",
+    "experiments/docker_virtual/20261111-accelerating-nominal-v3/code-at-capture/lite6lab/robot/accelerating_retiming.py": "13cf9bff3b93443ea990586adca2433df6bebedae79dcc181e4d53e086ba54fb",
+    "experiments/docker_virtual/20261111-accelerating-nominal-v3/code-at-capture/lite6lab/analysis/swing_realism.py": "ef9d3d0fbc9c70a2ba42ec2559cd576af62f55efc610ae29be7c761931e22c5f"
+  },
+  "saved_code_versions": {
+    "scripts/prepare_accelerating_swing.py": "experiments/docker_virtual/20261111-accelerating-nominal-v3/code-at-capture/scripts/prepare_accelerating_swing.py",
+    "lite6lab/robot/accelerating_retiming.py": "experiments/docker_virtual/20261111-accelerating-nominal-v3/code-at-capture/lite6lab/robot/accelerating_retiming.py",
+    "lite6lab/analysis/swing_realism.py": "experiments/docker_virtual/20261111-accelerating-nominal-v3/code-at-capture/lite6lab/analysis/swing_realism.py"
+  }
+}

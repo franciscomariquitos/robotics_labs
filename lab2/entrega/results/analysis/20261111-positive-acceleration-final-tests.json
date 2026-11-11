@@ -1,0 +1,24 @@
+{
+  "source": "FINAL_POSITIVE_ACCELERATION_CHECKS",
+  "tests": 28,
+  "passed": true,
+  "errors": 0,
+  "failures": 0,
+  "elapsed_s": 38.41193159999966,
+  "modules": [
+    "tests.test_positive_acceleration",
+    "tests.test_golf_backends",
+    "tests.test_golf_realism",
+    "tests.test_path_retiming",
+    "tests.test_tcp_limit",
+    "tests.test_fast_swing.FastSwingTests.test_invalid_duration_and_speed_are_rejected"
+  ],
+  "physical_robot_contacts": 0,
+  "prior_full_regression": {
+    "path": "results/analysis/20261111-positive-acceleration-tests.json",
+    "tests": 67,
+    "passed_tests": 66,
+    "obsolete_failure": "test_invalid_duration_and_speed_are_rejected expected 0.3 m/s to be rejected; corrected to 0.51 m/s and rerun",
+    "other_failures": 0
+  }
+}

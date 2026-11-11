@@ -1,0 +1,28 @@
+{
+  "source": "GOLF_REALISTIC_TIMING_CANDIDATE",
+  "hardware_qualified": false,
+  "physical_execution_ready": false,
+  "reference": {
+    "source": "APPROVED_SIMULATION_REFERENCE",
+    "reference_name": "outward_bent_20261106",
+    "reference_sha256": "6588ae8a252b71aa80da0b95862c31ac9975e1b2f16f583057bcd7aeaaeb3714",
+    "reference_duration_s": 11.85,
+    "reference_manifest_sha256": "45b3d28791328ef28d14e948f58c213dbc76365eb57ed74aa4d56c36f9c764bc",
+    "reference_hardware_qualified": false
+  },
+  "files": {
+    "downswing-comparison.png": "20f70c71ef7f8faa582cce2623455627631155ec6359a1113c2df65e5759da0e",
+    "previous-realism-audit.json": "6920088a27ca8caba24b641d7a6a7f570673d3a911bcd758eb9289d8c2c7cef7",
+    "realism-audit.json": "d0f967f89c05aa5680c44c79389e73785c3e4492c8c0b3e73c8d4143162ca3ec",
+    "retiming.json": "0ee88c95fa14445c443217d4732cdf718b9073ac800a1f434b58eb45ac2c1eb5",
+    "servo-targets.json": "4aa9d3fa8174849c3d0cf015bb829e504583e3a9697b318888fed6fe6ca45fad",
+    "simulation-metrics.json": "15738f6afa5e981183eed85bd21c8aa6006531fe24cf20b6478709c02f19725b",
+    "simulation-motion.npz": "bd59c3733dee9185f422e160057587067850e0732aaeee30bd545860f9dedb5a",
+    "trajectory.npz": "8cff7d902f124b7454bc584254b9ffdb0be8d23298563495cda01ccfabf57ed9"
+  },
+  "code": {
+    "scripts/prepare_golf_timing.py": "edd9edf5ea1fea4ad82ed3a06c3123f5df953b1ebfb3024cd409b369f9d760ae",
+    "lite6lab/robot/golf_retiming.py": "e9ca3e7db0436aa485a198a100f4c7d47c5596d7ae45e680e197f55edde94fb3",
+    "lite6lab/analysis/swing_realism.py": "738f4d014c234bd51e7471ba52b6d3cf82144a79c00022c963686bd3239a8232"
+  }
+}
