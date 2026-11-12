@@ -48,34 +48,7 @@ selected address are in \texttt{experiments/simulation/fk.json}.
 
 \input{task2}
 
-\section{Task 3: SDK execution and physical evidence}
-SDK 1.18.4 sends the 60-command V3 queue using native mode-0 joint blending.
-The initial approach is audited from the measured starting pose. Commands are
-acknowledged during an owned stationary preload hold, then released together;
-no intermediate settling waits are requested. Native interpolation is reviewed
-with the matching assigned-controller Sim trace rather than assumed identical
-to the continuous mathematical time law.
-
-The assigned controller is Lite6 serial \texttt{LI100605266F1A}, firmware
-\texttt{v2.7.1}, at the bench IP recorded in the local configuration. The saved
-native Sim review and the two physical journals share command digest prefix
-\texttt{7e0aa16840f89227}. Real telemetry explicitly reads actual joints using
-\texttt{is\_real=True} and retains target joints as a separate quantity.
-
-The two physical attempts on 12 November are preserved. The first reached the
-end of the commanded motion but failed final fluidity acceptance: maximum
-sampled interior dwell 0.1946 s against 0.1500 s. The second completed in
-10.5819 s and passed, with maximum dwell 0.1116 s. Neither recorded nonzero
-controller error or warning codes during swing feedback. Its speed and
-acceleration plots are estimates derived from asynchronous actual-joint samples,
-not native high-rate velocity measurements. Both outcomes must remain visible
-when discussing repeatability.
-
-The project entry point is \texttt{executar.ps1}. Results and raw telemetry are
-under \texttt{results/physical/workflow/}; derived CSV and plots are under
-\texttt{results/analysis/20261112-candidato-real/}. Physical camera videos held
-by the students still need to be added and matched to these trials. The original
-geometry baseline remains separately recorded and is not silently replaced.
+\input{task3}
 
 \section{Task 4: built-in IK and independent reconstruction}
 The new task interface prepares at least 201 distributed poses of the current

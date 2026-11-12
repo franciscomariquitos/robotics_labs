@@ -78,3 +78,5 @@ A resposta detalhada à **Task 2**, com equações, tabelas, legendas e sugestõ
 Para a entrega em Overleaf, descarrega [report/overleaf-task2.zip](report/overleaf-task2.zip): texto inglês e pasta `Images/` atualizados para o impacto central na bola sobre tee. O contacto e a projeção são simulados; as experiências reais foram feitas sem bola.
 
 Num clone novo, repõe os registos de `report/evidence/selected-controller-records.zip` na pasta `entrega`. Copia os perfis `config/baseline.template.json` e `config/candidato.template.json` para os respetivos nomes `.local.json` e verifica a configuração da bancada antes de autorizar movimento. Os templates não transportam a autorização local de operação.
+
+A [Task 3 em inglês](report/task3.tex) explica o SDK, o preload, a monitorização e os dois ensaios reais. [Pacote Overleaf com Tasks 2 e 3](report/overleaf-task2-task3.zip), com figuras em `Images/`.
