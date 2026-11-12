@@ -1,78 +1,80 @@
-# IST Robotics Lab 2 — Lite 6 golf swing
+# Lite6 — execução e entrega
 
-Esta é a versão de **entrega académica**, independente da pasta `research`.
-Para o candidato rápido preparado para o próximo ensaio, consultar
-[o guia de 12/11/2026](ENSAIO_20261112.md): 65 comandos, 28,54 s no Docker,
-qualificação dinâmica no controlador da bancada ainda pendente.
-Comece pelo relatório e pelos quatro comandos abaixo. Para navegar no código,
-consulte [o guia comentado](docs/CODIGO.md); as configurações estão agrupadas
-em [config/](config/README.md).
+Este é o único guia atual. O comando de entrada é `executar.ps1`.
 
-Four tasks: independent standard-DH forward kinematics; a six-axis swing and
-MuJoCo validation; guarded SDK execution; built-in controller IK evaluated by
-independent FK. The verified trajectory is `outward_bent_20261106`.
+| Perfil | Estado |
+| --- | --- |
+| `baseline` | Quatro execuções reais concluídas, 11,22–11,38 s; trajetória escolhida |
+| `candidato` | V3 com captura Sim aceite e dois ensaios reais; um concluído em 10,58 s e um reprovado na fluidez final |
 
-![Selected swing — simulation](approved/swing.gif)
+A candidata encurtou o downswing de 3,21 para 2,62 s no Docker. Ainda tem desaceleração visível: o objetivo de eliminar a travagem não está demonstrado. O limite configurado do TCP é **50 cm/s**.
 
-The simulation lasts **11.85 s**, with **0.253 mm** maximum model TCP tracking
-error, **8.180 mm** minimum sampled nominal clearance and **zero forbidden
-contacts**. The controller reference is stretched to **25 s**. Native Studio
-review on the laboratory controller, physical current-swing IK and the definitive
-physical swing remain pending. The local Docker controller has now completed
-the swing and 210 actual SDK IK queries; see [Docker results and automation](docs/DOCKER_STUDIO.md).
-The stock gripper is open and empty; the ball is virtual.
+## Executar
 
-Para repetir o fluxo Docker automaticamente, dentro de `entrega`:
+Abre PowerShell nesta pasta. Para repetir a baseline, com o Studio em **Real**:
 
 ```powershell
-$py = '.\.venv\Scripts\python.exe'
-if (Test-Path '..\.venv\Scripts\python.exe') { $py = '..\.venv\Scripts\python.exe' }
-& $py scripts\docker_studio.py all --execute --open-studio
+powershell -NoProfile -ExecutionPolicy Bypass -File .\executar.ps1 -Perfil baseline -Acao real
 ```
 
-Este comando inicia o contentor existente, avalia IK, prepara a pose virtual,
-executa a fila e gera gráficos. Reutiliza a evidência MuJoCo aprovada, sem repetir
-a dinâmica. Os resultados Docker nunca autorizam movimento físico.
-
-Use CPython **3.12**, Windows PowerShell, and open **the `entrega` directory**:
+A captura Sim da candidata atual já está guardada em `config/workflow.json`. Para recapturar após alterações à fila, seleciona **Sim** no Studio:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\setup_lab.ps1
-$py = '.\.venv\Scripts\python.exe'
-if (Test-Path '..\.venv\Scripts\python.exe') { $py = '..\.venv\Scripts\python.exe' }
-& $py golf.py fk
-& $py golf.py simulate
-& $py golf.py ik
-& $py golf.py robot
-& $py golf.py check --tests
+powershell -NoProfile -ExecutionPolicy Bypass -File .\executar.ps1 -Perfil candidato -Acao sim
 ```
 
-All four task defaults are offline and non-moving. `ik` prepares current-swing
-pose requests; `robot` defaults to a diagnostic dry-run. JSON outputs go to new
-files under `verification/`. `simulate` repeats the original 500 Hz dynamics
-and checks every saved array; use `--verify-only` for a faster evidence check.
-Setup downloads the checksum-pinned model only if it is missing.
+Só depois de a captura terminar com sucesso, seleciona **Real**:
 
-| Task | Read first | Implementation |
-| --- | --- | --- |
-| 1 — FK | [Report PDF](report/academic.pdf), [LaTeX](report/main.tex) | `lite6lab/core/kinematics.py` |
-| 2 — swing | [Metrics](approved/simulation_metrics.json), [video](approved/swing.mp4) | `lite6lab/swing/`, `lite6lab/simulation/` |
-| 3 — SDK | [Lab-day quickstart](LAB_DAY_QUICKSTART.md), [full guide](docs/physical_lab/GUIDE.md) | `lite6lab/robot/` |
-| 4 — IK | [Current-swing IK procedure](docs/physical_lab/GUIDE.md#task-4-current-swing-ik) | `lite6lab/analysis/task4.py` |
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\executar.ps1 -Perfil candidato -Acao real
+```
 
-The public task interface is `golf.py`. The adapter in
-`lite6lab/cli/tasks.py` delegates to the verified implementation; current-swing
-IK belongs to `lite6lab/analysis/current_swing.py` and JSON persistence to
-`lite6lab/io.py`. The layered
-curve builder is retained because its composition defines the selected motion;
-it has not been replaced by sparse interpolation. Existing
-`check/preview/diagnose/plan/record-studio/run` commands remain compatible.
+O comando `real` envia movimento. Mantém a área livre e o botão de emergência acessível. O script verifica a configuração medida e a correspondência entre fila e captura. Não recupera falhas automaticamente. O IP guardado é `192.168.1.158`. Os novos ensaios ficam em `results/physical/workflow/`, com resultado JSON e telemetria JSONL.
 
-[Regression and equivalence](docs/VERIFICATION.md) records measured differences
-from `lab2/full-research`. [Provenance](docs/PROVENANCE.md) explains the compact
-historical data. Previous physical results in
-[experiments/physical_preliminary](experiments/physical_preliminary/README.md)
-belong to the earlier `high_open` trajectory. No current physical success is
-claimed; [physical_final](experiments/physical_final/README.md) lists what is
-still required. The [original detailed guide](START_HERE.md) and SDK reviews
-remain available for exceptional cases (todos os comandos locais partem agora de `entrega`).
+## Organização
+
+| Caminho | Conteúdo |
+| --- | --- |
+| `config/workflow.json` | Associa pacote, configuração e revisão a cada perfil |
+| `trajectories/baseline/`, `trajectories/candidato/` | As únicas duas filas ativas; conteúdo verificado por manifesto |
+| `lite6lab/` | Código partilhado de cinemática, planeamento, execução e análise |
+| `scripts/` | Cinco scripts de preparação, execução e instalação |
+| `approved/` | Referência geométrica congelada; necessária ao carregamento |
+| `tests/` | Regressões offline, sem comandos ao robô |
+| `results/` | Evidência selecionada da baseline e candidata |
+| `report/` | Relatório editável e figuras; incorporar os ensaios finais |
+| `../research/` | Investigação, afinação, trajetórias antigas e histórico |
+
+## Vídeos, gráficos e relatório
+
+- [Vídeo da baseline](results/analysis/20261112-downswing-videos/baseline/swing.mp4)
+- [Vídeo da candidata V3](results/analysis/20261112-downswing-videos/candidato-v3/swing.mp4)
+- [Comparação do downswing](results/analysis/20261112-downswing-comparison/downswing-comparison.png)
+- [Velocidade e aceleração V3 no Docker](results/docker/20261112/downswing-tuned-v3-resumed/docker-speed-acceleration.png)
+- [Gráfico da baseline real](results/physical/baseline-20261112-rapida/real-baseline.png)
+- [Resumo numérico e proveniência](results/analysis/20261112-downswing-comparison/summary.json)
+- [Relatório editável](report/main.tex)
+
+Os vídeos reconstituem os alvos capturados no Docker; não são filmagens do robô real. Os CSV junto da comparação guardam as séries para o relatório. A mediana de 80 ms é apenas diagnóstico visual; os valores brutos estão preservados. Os caminhos dentro das capturas históricas descrevem a organização na data do ensaio; o mapa das mudanças está em `../research/organization-moves.json`.
+
+## Ambiente e testes
+
+O Python partilhado está em `../.venv`. Para reinstalar, usa `setup_lab.ps1`; as versões estão fixadas em `requirements-lock.txt`. `vendor/` e `verification/` contêm modelos necessários.
+
+```powershell
+& ..\.venv\Scripts\python.exe -m unittest discover -s tests -t .
+```
+
+As regressões históricas podem importar ferramentas de `../research/tools/`. A execução dos dois perfis usa os scripts locais e `lite6lab`.
+
+## Ensaios reais da candidata — 12/11, 16h
+
+Foram encontrados dois registos reais, com leituras das juntas efetivas. O ensaio iniciado às 16:04:04 terminou com sucesso: swing de **10,5819 s**, verificação de fluidez aceite. O ensaio anterior, iniciado às 16:02:40, chegou ao fim do movimento, mas reprovou a verificação final de fluidez: pausa interior estimada de **0,1946 s**, acima do critério de **0,1500 s**. Conta como tentativa física com dados, não como execução aceite.
+
+[Resumo dos dois ensaios](results/analysis/20261112-candidato-real/summary.json). Na mesma pasta estão os gráficos PNG/PDF e CSV de juntas e estimativas de velocidade/aceleração. As derivadas usam amostras assíncronas no relógio do PC; os picos não certificam velocidades instantâneas no controlador. Os vídeos filmados pelo utilizador ainda não foram localizados no workspace.
+
+A resposta detalhada à **Task 2**, com equações, tabelas, legendas e sugestões de imagens, está em [report/TASK2.md](report/TASK2.md). As novas figuras estão em `report/Images/`.
+
+Para a entrega em Overleaf, descarrega [report/overleaf-task2.zip](report/overleaf-task2.zip): texto inglês e pasta `Images/` atualizados para o impacto central na bola sobre tee. O contacto e a projeção são simulados; as experiências reais foram feitas sem bola.
+
+Num clone novo, repõe os registos de `report/evidence/selected-controller-records.zip` na pasta `entrega`. Copia os perfis `config/baseline.template.json` e `config/candidato.template.json` para os respetivos nomes `.local.json` e verifica a configuração da bancada antes de autorizar movimento. Os templates não transportam a autorização local de operação.

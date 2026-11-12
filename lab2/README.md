@@ -1,33 +1,11 @@
-# IST Robotics — Laboratório 2
+# Lite6 robotics laboratory
 
-As duas versões estão separadas e ao mesmo nível:
+[Execution workflow and report](entrega/README.md)
 
-- [entrega/](entrega/README.md): versão para entrega; começar por aqui.
-- [research/](research/README.md): versão completa de investigação e preparação.
+- `entrega/`: operational code, baseline and V3 candidate, selected evidence and report.
+- `research/`: shared research tools, historical documentation and compressed source/telemetry archives.
+- `.venv/`: local shared Python environment.
 
-Cada pasta contém o seu código, testes, configurações, documentação e evidência.
-O [enunciado](lab_2_2026.pdf) e o ambiente Python `.venv/` ficam na raiz. Os
-backups e as entregas anteriores ficam exclusivamente em `.preservation/`.
+V3 has an accepted native Sim review and two real attempts: one completed and one failed the final fluidity check. The physical trials contained no ball. The current Task 2 adds a dynamic simulated ball on a tee, with a near-central strike using the same robot trajectory and a replay of measured joints.
 
-No PowerShell, a partir desta pasta:
-
-```powershell
-.\entrega\lab.cmd fk
-.\entrega\lab.cmd simulate
-.\entrega\lab.cmd ik
-.\entrega\lab.cmd robot
-.\research\lab.cmd check --tests
-```
-
-Os comandos por defeito são offline e não movem o robô. O ensaio físico
-definitivo do swing atual continua pendente.
-
-Instalação (se necessária):
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\entrega\setup_lab.ps1
-```
-
-O [mapa do código](entrega/docs/CODIGO.md) explica responsabilidades, unidades
-e proteções. O Python próprio das duas versões está documentado em português;
-os modelos e bibliotecas de terceiros mantêm os seus fontes e licenças originais.
+[Download the English Overleaf Task 2 package](entrega/report/overleaf-task2.zip). All image paths use `Images/`.

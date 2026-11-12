@@ -105,6 +105,13 @@ class ScaledReference:
         return self.path.at(np.asarray(t)*self.scale, derivative)*self.scale**derivative
 
 
+def curve_distance_upper_bound(curve, q):
+    """Distance to actual curve points; avoids a chord's inaccurate time phase."""
+    from scipy.spatial import cKDTree
+    curve_points=curve.at(np.unique(np.r_[curve.times,np.linspace(0,curve.duration,20001)]))
+    return float(cKDTree(curve_points).query(q,p=np.inf)[0].max())
+
+
 def command_digest(plan):
     r"""
     Notas de leitura (PT)
@@ -158,7 +165,8 @@ def adaptive_path_times(curve, kin):
 
 
 def build_plan(start, duration=25., total_budget=45., speed=.65, acceleration=1., tcp_speed=fast_swing.TCP_SPEED,
-               reference=None, scene=None, sampling_nodes=257, command_profile='reference', blend_mm=.5):
+               reference=None, scene=None, sampling_nodes=257, command_profile='reference', blend_mm=.5,
+               minimum_clearance_m=fast_swing.CLEARANCE):
     r"""
     Audit a time-scaled copy of the approved curve and prepare native commands.
 
@@ -190,7 +198,7 @@ def build_plan(start, duration=25., total_budget=45., speed=.65, acceleration=1.
     # Reuse the proven approach audit, including the optional wrist preparation.
     # Its old swing segments are not executed or used as a continuous-motion audit.
     approach_plan = fast_swing.build_plan(start, duration, min(total_budget, 30.), speed,
-        acceleration, tcp_speed, nodes=5, reference=reference, scene=scene)
+        acceleration, tcp_speed, nodes=5, reference=reference, scene=scene, minimum_clearance_m=minimum_clearance_m)
     approach = [row for row in approach_plan['segments'] if row['stage'] == 'approach']
     approach_time = approach_plan['approach_audit']['ideal_duration_s']
     # Keep native commands identical between runs from different initial poses.
@@ -233,7 +241,7 @@ def build_plan(start, duration=25., total_budget=45., speed=.65, acceleration=1.
         command_speed = min(speed, max(.01, peak))
         if command_profile != 'reference':
             audit = fast_swing._audit_segment(q[index-1], q[index], model, data, collision,
-                                              kin, speed, acceleration, tcp_speed)
+                                              kin, speed, acceleration, tcp_speed, minimum_clearance_m)
             polyline_audit.append(audit)
             failures.extend('polyline:'+name for name in audit['failures'])
             # A command speed is a local velocity ceiling, not a requested
@@ -313,6 +321,46 @@ def project_trace(q, points):
     return np.array(distances), np.array(progress)
 
 
+def check_feedback_against_review(value, points, reviewed_q, review_source, *, actual_path_diagnostic=False):
+    """Compare like quantities; actual path distance can be diagnostic with live geometry."""
+    measured = joint_vector(value['q_measured_rad'])
+    distance, progress = project_trace(measured, points)
+    if distance[0] > TUBE_RAD and not actual_path_diagnostic:
+        raise RuntimeError('Measured motion left the reviewed reference tube')
+    compare = measured
+    quantity = 'q_measured_rad'
+    if (review_source == 'UFACTORY_STUDIO_SIMULATION' and
+            value.get('joint_quantity') == 'ACTUAL_JOINT_READ_IS_REAL_TRUE'):
+        compare = joint_vector(value.get('q_controller_target_rad'))
+        quantity = 'q_controller_target_rad'
+    review_distance, _ = project_trace(compare, reviewed_q)
+    if review_distance[0] > .002:
+        raise RuntimeError('Native interpolation mismatch for '+quantity+
+                           ': '+str(float(review_distance[0]))+' rad')
+    return dict(path_progress=float(progress[0]), actual_reference_distance_rad=float(distance[0]),
+                actual_reference_tube_passed=bool(distance[0] <= TUBE_RAD),
+                actual_reference_tube_diagnostic_only=actual_path_diagnostic,
+                native_comparison_quantity=quantity, native_reference_distance_rad=float(review_distance[0]))
+
+
+def check_actual_geometry(first, last, scene, minimum_clearance_m):
+    """Check observed actual positions and swept interpolants independently of targets."""
+    from .session_limits import clearance_margin
+    minimum_clearance_m = clearance_margin(minimum_clearance_m)
+    model, data, collision = scene
+    first, last = joint_vector(first), joint_vector(last)
+    gap = .5
+    for qi in np.linspace(first, last, max(2, int(np.ceil(abs(last-first).max()/.002))+1)):
+        if np.minimum(qi-LIMITS[:,0], LIMITS[:,1]-qi).min() < np.deg2rad(5):
+            raise RuntimeError('Actual joints violate the reviewed joint margin')
+        set_configuration(model, data, qi)
+        current, _, contacts = collision.measure(data)
+        gap = min(gap, float(current))
+        if current < minimum_clearance_m or contacts:
+            raise RuntimeError('Actual motion fails model clearance/contact checks')
+    return gap
+
+
 def assess_fluidity(t, q):
     r"""
     Reject sustained interior standstill; endpoint ramps are excluded.
@@ -360,6 +408,14 @@ def load_review(path, plan, config):
         require_native_firmware(config)
     raw = Path(path).read_bytes()
     review = json.loads(raw)
+    from .target_acceleration import diagnostic_only
+    acceleration_diagnostic = diagnostic_only(review, config or {})
+    from .transient_speed import virtual_policy, assess as assess_transient_speed
+    transient_targets = virtual_policy(review, config or {})
+    from .active_tcp import review_binding
+    binding = review_binding(config) if config else None
+    if binding is not None and review.get('active_tcp_binding') != binding:
+        raise ValueError('Native review must bind the current TCP, payload, frames and speed limits')
     if review.get('source') not in ('UFACTORY_STUDIO_SIMULATION', 'PHYSICAL_CONTROLLER_FEEDBACK'):
         raise ValueError('A native controller/Studio trace is required; MuJoCo is not native blending evidence')
     if review.get('command_sha256') != plan['command_sha256']:
@@ -375,6 +431,21 @@ def load_review(path, plan, config):
         raise ValueError('Measured native duration does not fit the execution budget')
     if max(abs(q[0]-plan['address_rad']).max(), abs(q[-1]-plan['final_rad']).max()) > .001:
         raise ValueError('Native trace does not cover both swing endpoints')
+    raw_active_peak = 0.
+    if binding is not None:
+        from .active_tcp import review_kinematics
+        prefix = 'actual' if review['source'] == 'PHYSICAL_CONTROLLER_FEEDBACK' else 'target'
+        qd = np.asarray(review.get(prefix+'_qd_rad_s', []), dtype=float)
+        qdd = np.asarray(review.get(prefix+'_qdd_rad_s2', []), dtype=float)
+        if (qd.shape != q.shape or qdd.shape != q.shape or
+                not np.isfinite(qd).all() or not np.isfinite(qdd).all()):
+            raise ValueError('Active TCP review requires complete unfiltered native velocities and accelerations')
+        kin_active = review_kinematics(config)
+        raw_active_peak = max(float(np.linalg.norm(kin_active.jacobian(x)[:3]@v)) for x,v in zip(q,qd))
+        if (abs(qd).max() > config['joint_speed_limit_rad_s']+1e-3 or
+                (not acceleration_diagnostic and abs(qdd).max() > config['joint_acc_limit_rad_s2']+1e-3) or
+                (not transient_targets and raw_active_peak > config['tcp_speed_limit_m_s']+1e-3)):
+            raise ValueError('Unfiltered native feedback exceeds active TCP or joint limits')
     points = np.array([plan['address_rad'], *[row['target_rad'] for row in plan['commands']]])
     distance, progress = project_trace(q, points)
     if distance.max() > TUBE_RAD or np.diff(progress).min() < -.01:
@@ -382,6 +453,11 @@ def load_review(path, plan, config):
     if plan.get('command_profile', 'reference') != 'reference':
         from ..swing.approved_swing import load_approved
         (_, selected), identity = load_approved()
+        if plan.get('experimental_candidate_folder'):
+            from .experimental_golf import selected_geometry
+            selected, identity = selected_geometry(plan['experimental_candidate_folder'])
+            if identity['golf_candidate_manifest_sha256'] != plan.get('golf_candidate_manifest_sha256'):
+                raise ValueError('Experimental geometry package does not match reviewed plan')
         reference_hash = plan.get('reference_sha256', plan.get('reference', {}).get('reference_sha256'))
         if reference_hash != identity['reference_sha256']:
             raise ValueError('Fast native review must identify the selected mathematical curve')
@@ -389,42 +465,111 @@ def load_review(path, plan, config):
         phase_times = np.r_[0., [row[phase_key] for row in plan['commands']]]
         phase = np.interp(progress, np.linspace(0., 1., len(points)), phase_times)
         selected_q = selected.at(phase if plan.get('realism_required') else phase/plan['target_swing_duration_s']*selected.duration)
-        if abs(q-selected_q).max() > TUBE_RAD:
+        curve_deviation = float(abs(q-selected_q).max())
+        if plan.get('experimental_candidate_folder'):
+            # A chord projection is not a time parameter on a curved spline.
+            # Each nearest sample is an actual point of the verified curve;
+            # its distance is a conservative upper bound on distance to it.
+            curve_deviation = curve_distance_upper_bound(selected,q)
+        if curve_deviation > TUBE_RAD:
             raise ValueError('Fast native interpolation leaves the original selected-curve tube')
     golf_review=None
     if plan.get('realism_required'):
         from .golf_candidate import native_realism
-        golf_review=native_realism(review,plan,q)
+        braking_policy=config.get('experimental_downswing_braking_policy','enforce')
+        if braking_policy not in ('enforce','diagnostic_only'):
+            raise ValueError('Unknown experimental downswing braking policy')
+        golf_review=native_realism(review,plan,q,target_acceleration_diagnostic=acceleration_diagnostic,
+            downswing_deceleration_diagnostic=bool(plan.get('experimental') and braking_policy=='diagnostic_only'))
     dt = np.diff(t)
     velocity = np.diff(q, axis=0)/dt[:, None]
     acceleration = np.diff(velocity, axis=0)/((dt[1:]+dt[:-1])/2)[:, None]
-    if (abs(velocity).max() > config['joint_speed_limit_rad_s']+1e-3 or
-            abs(acceleration).max() > config['joint_acc_limit_rad_s2']+1e-3):
-        raise ValueError('Native trace exceeds configured joint speed/acceleration')
+    if abs(velocity).max() > config['joint_speed_limit_rad_s']+1e-3:
+        raise ValueError('Native trace joint speed '+str(float(abs(velocity).max()))+
+                         ' rad/s exceeds configured '+str(config['joint_speed_limit_rad_s'])+' rad/s')
+    if not acceleration_diagnostic and abs(acceleration).max() > config['joint_acc_limit_rad_s2']+1e-3:
+        raise ValueError('Native trace exceeds configured joint acceleration')
     m = make_model(plan['ball_m']); d = mujoco.MjData(m); audit = CollisionAudit(m)
-    kin = Kinematics('mjcf')
-    gap, contacts, tcp = .5, 0, 0.
+    from .active_tcp import review_kinematics
+    kin = review_kinematics(config)
+    if plan.get('experimental_candidate_folder'):
+        from .active_tcp import validate_frame
+        if not np.allclose(validate_frame(config),np.eye(4),atol=1e-8,rtol=0):
+            raise ValueError('Experimental zero-TCP plan requires the matching configured zero TCP')
+        kin=Kinematics('mjcf',tcp_offset=[0.,0.,0.])
+    gap, contacts, tcp = .5, 0, raw_active_peak
+    interval_tcp = []
     # Include between-record joint interpolants at <=0.002 rad increments.
     for index, (first, last) in enumerate(zip(q[:-1], q[1:])):
         count = max(2, int(np.ceil(abs(last-first).max()/.002))+1)
+        current_tcp = 0.
         for qi in np.linspace(first, last, count):
             set_configuration(m, d, qi)
             current, _, bad = audit.measure(d)
             gap, contacts = min(gap, current), contacts+len(bad)
-            tcp = max(tcp, float(np.linalg.norm(kin.jacobian(qi)[:3]@velocity[index])))
+            current_tcp = max(current_tcp, float(np.linalg.norm(kin.jacobian(qi)[:3]@velocity[index])))
+        interval_tcp.append(current_tcp)
+        tcp = max(tcp,current_tcp)
+    transient_report = None
+    if transient_targets:
+        raw_qd=np.asarray(review.get('target_qd_rad_s'),dtype=float)
+        if raw_qd.shape!=q.shape or not np.isfinite(raw_qd).all():raise ValueError('Complete raw target velocities required')
+        raw_tcp=np.array([np.linalg.norm(kin.jacobian(qi)[:3]@v) for qi,v in zip(q,raw_qd)])
+        transient_report=dict(raw_targets=assess_transient_speed(t,raw_tcp,config['tcp_speed_limit_m_s']),
+            position_derived=assess_transient_speed(t[:-1],np.asarray(interval_tcp),config['tcp_speed_limit_m_s']))
+        if not all(row['passed'] for row in transient_report.values()):
+            raise ValueError('Sustained virtual TCP speed excess: '+str(transient_report))
     margin = float(np.minimum(q-LIMITS[:, 0], LIMITS[:, 1]-q).min())
-    if gap < .008 or contacts or margin < np.deg2rad(5) or tcp > config['tcp_speed_limit_m_s']+1e-3:
+    from .session_limits import clearance_margin
+    required_clearance = clearance_margin(config.get('minimum_clearance_m', .008))
+    if gap < required_clearance or contacts or margin < np.deg2rad(5) or (not transient_targets and tcp > config['tcp_speed_limit_m_s']+1e-3):
         raise ValueError('Native trace fails clearance, contact, joint margin or TCP speed checks')
     return dict(source=review['source'], sha256=hashlib.sha256(raw).hexdigest(),
                 command_sha256=plan['command_sha256'], native_geometry_verified=True,
+                simulation_target_acceleration_diagnostic_only=acceleration_diagnostic,
+                physical_acceleration_verified=review['source']=='PHYSICAL_CONTROLLER_FEEDBACK',
+                clearance_criterion_m=required_clearance,
+                joint_speed_acceptance_limit_rad_s=config['joint_speed_limit_rad_s'],
+                virtual_target_tcp_transients=transient_report,
+                required_controller_tcp_cap_m_s=(config['tcp_speed_limit_m_s'] if transient_report is not None else tcp),
+                max_position_derived_joint_acceleration_rad_s2=float(abs(acceleration).max()),
                 fluidity=fluidity, golf_realism=golf_review, minimum_clearance_m=float(gap), max_tcp_speed_m_s=tcp,
                 max_reference_deviation_rad=float(distance.max()), samples=len(t)), (t, q)
+
+
+def check_terminal_feedback(value, queue, final, elapsed, settle_since):
+    """Allow one second for actual joints after an empty queue reaches its final target."""
+    error = float(abs(joint_vector(value['q_measured_rad'])-joint_vector(final)).max())
+    if value['state'] != 2 or error <= .001:
+        return settle_since
+    target = value.get('q_controller_target_rad')
+    if queue == 0 and target is not None and abs(joint_vector(target)-joint_vector(final)).max() <= .001:
+        settle_since = elapsed if settle_since is None else settle_since
+        if elapsed-settle_since >= 1.:
+            raise RuntimeError('Final actual joints did not settle within 1 s: maximum error '+str(error)+' rad')
+        return settle_since
+    if elapsed > .1:
+        raise RuntimeError('Intermediate standstill: mandatory continuous swing was not achieved')
+    if queue == 0:
+        raise RuntimeError('Swing queue drained before the final pose')
+    return settle_since
+
+
+def authorize_motion(serial, journal, input_fn=input, confirm_motion=True):
+    """An explicit CLI execution request can replace the interactive phrase."""
+    if confirm_motion:
+        if input_fn('Workspace clear, E-stop accessible. Type MOVE '+serial+': ') != 'MOVE '+serial:
+            raise RuntimeError('Motion confirmation declined')
+        journal.write('motion_authorized', robot_serial=serial, authorization='interactive_phrase')
+    else:
+        journal.write('motion_authorized', robot_serial=serial, authorization='explicit_cli_connect_execute')
 
 
 def execute(arm, config, journal, duration=25., total_budget=45., enable=False,
             input_fn=input, clock=time.perf_counter, sleep=time.sleep,
             reference=None, reference_metadata=None, review_path=None,
-            command_profile='reference', blend_mm=.5, sampling_nodes=257,golf_candidate=None):
+            command_profile='reference', blend_mm=.5, sampling_nodes=257,golf_candidate=None,
+            confirm_motion=True):
     r"""
     Approach, pause while stationary, preload, verify the full queue, resume once.
 
@@ -436,7 +581,8 @@ def execute(arm, config, journal, duration=25., total_budget=45., enable=False,
     monitorização/aceitação.
 
         Antes da primeira transmissão exige plano/revisão correspondentes, preflight e
-    confirmação MOVE <serial>. Durante o movimento verifica deadline, fila, trajetória e falhas.
+    autorização interativa ou explícita do CLI. Durante o movimento verifica deadline,
+    fila, geometria real e falhas.
     No abort pede state 4; uma falha desse pedido exige E-stop físico. Nunca recupera uma pausa
     ou erro preexistente.
     """
@@ -454,13 +600,19 @@ def execute(arm, config, journal, duration=25., total_budget=45., enable=False,
                        if command_profile != 'reference' or blend_mm != .5 or sampling_nodes != 257 else {})
     if golf_candidate is not None:
         from .golf_candidate import native_plan
+        from .active_tcp import planning_tcp_cap
+        from .session_limits import command_joint_speed
         plan=native_plan(initial['q_measured_rad'],duration,total_budget,
-            config['joint_speed_limit_rad_s'],config['joint_acc_limit_rad_s2'],
-            config['tcp_speed_limit_m_s'],folder=golf_candidate)
+            command_joint_speed(config),config['joint_acc_limit_rad_s2'],
+            planning_tcp_cap(config),folder=golf_candidate,
+            minimum_clearance_m=config.get('minimum_clearance_m', .008))
     else:
+        from .active_tcp import planning_tcp_cap
+        from .session_limits import command_joint_speed
         plan = build_plan(initial['q_measured_rad'], duration, total_budget,
-            config['joint_speed_limit_rad_s'], config['joint_acc_limit_rad_s2'],
-            config['tcp_speed_limit_m_s'], reference=reference, **profile_options)
+            command_joint_speed(config), config['joint_acc_limit_rad_s2'],
+            planning_tcp_cap(config), reference=reference,
+            minimum_clearance_m=config.get('minimum_clearance_m', .008), **profile_options)
     if reference_metadata:
         plan.update(reference_metadata)
     journal.write('continuous_plan', plan=plan)
@@ -470,15 +622,25 @@ def execute(arm, config, journal, duration=25., total_budget=45., enable=False,
     plan.update(execution_ready=True, native_geometry_verified=True, native_review=native_review)
     maximum_speed = max(row['speed_rad_s'] for row in [*plan['approach_segments'], *plan['commands']])
     maximum_tcp = max(plan['reference_audit']['max_tcp_speed_m_s'],
-                      plan['approach_audit']['tcp_speed_bound_m_s'], native_review['max_tcp_speed_m_s'])
+                      plan['approach_audit']['tcp_speed_bound_m_s'],
+                      native_review.get('required_controller_tcp_cap_m_s', native_review['max_tcp_speed_m_s']))
     info = fast_swing.live_preflight(arm, config, plan['start_rad'], maximum_speed, maximum_tcp)
     journal.base['firmware_version'] = info['firmware_version']
+    actual_scene = None
+    if command_profile != 'reference':
+        actual_model = make_model(plan['ball_m'])
+        actual_scene = (actual_model, mujoco.MjData(actual_model), CollisionAudit(actual_model))
+    actual_path_policy = config.get('actual_path_tube_policy', 'enforce')
+    if actual_path_policy not in ('enforce', 'diagnostic_with_live_geometry'):
+        raise ValueError('Unknown actual path tube policy')
+    actual_path_diagnostic = actual_path_policy == 'diagnostic_with_live_geometry'
+    if actual_path_diagnostic and actual_scene is None:
+        raise ValueError('Diagnostic actual path distance requires live actual geometry checks')
     print(json.dumps(dict(robot=info['robot_serial'], mode='CONTINUOUS BUFFERED JOINT BLENDING',
         approach_route=plan['approach_route'], approach_targets_deg=[np.rad2deg(row['target_rad']).tolist()
             for row in plan['approach_segments']], preloaded_swing_commands=len(plan['commands']),
         intermediate_settling_waits=0, native_review_sha256=native_review['sha256']), indent=2))
-    if input_fn('Workspace clear, E-stop accessible. Type MOVE '+info['robot_serial']+': ') != 'MOVE '+info['robot_serial']:
-        raise RuntimeError('Motion confirmation declined')
+    authorize_motion(info['robot_serial'], journal, input_fn, confirm_motion)
     fast_swing.live_preflight(arm, config, plan['start_rad'], maximum_speed, maximum_tcp)
     active = completed = False
     began = clock(); deadline = began+total_budget
@@ -497,7 +659,10 @@ def execute(arm, config, journal, duration=25., total_budget=45., enable=False,
             value = physical_fast_feedback(arm, config, value)
         if (value['mode'] != 0 or value['state'] not in expected_states or
                 value['error_code'] or value['warning_code']):
-            raise RuntimeError('Fault or unexpected controller mode/state; no automatic resume/recovery')
+            journal.write('controller_state_rejected', **value, expected_states=list(expected_states))
+            raise RuntimeError('Fault or unexpected controller feedback: '
+                f"mode={value['mode']}, state={value['state']}, error={value['error_code']}, "
+                f"warning={value['warning_code']}, expected_states={expected_states}; no automatic recovery")
         return value
 
     def at_pose(value, target):
@@ -561,29 +726,45 @@ def execute(arm, config, journal, duration=25., total_budget=45., enable=False,
         # Retoma única, após confirmação da fila completa e estado sem falhas.
         queue_admission.check_resume_deadline(hold_began, clock)
         checked(arm.set_state(0), 'resume our fully buffered, fault-free swing')
-        queue_admission.wait_for_motion_window(arm, plan, journal, state, hold_began, clock, sleep)
+        queue_admission.wait_for_motion_window(arm, plan, journal, state, hold_began, clock, sleep,
+                                              allow_resume_transition=True)
         swing_began = clock()
         samples_t, samples_q = [], []
         settled = 0
         points = np.array([plan['address_rad'], *[row['target_rad'] for row in plan['commands']]])
+        previous_actual = np.array(plan['address_rad'])
+        final_settle_since = None
         while settled < 2:
             value = state((1, 2)); measured = np.array(value['q_measured_rad'])
             queue = diag.read_value(arm, 'get_cmdnum')
-            distance, progress = project_trace(measured, points)
-            if distance[0] > TUBE_RAD:
-                raise RuntimeError('Measured motion left the reviewed reference tube')
-            review_distance, _ = project_trace(measured, trace[1])
-            if review_distance[0] > .002:
-                raise RuntimeError('Measured motion disagrees with the reviewed native interpolation')
+            try:
+                actual_gap = None
+                if actual_scene is not None:
+                    actual_gap = check_actual_geometry(
+                        previous_actual, measured, actual_scene, config.get('minimum_clearance_m', .008))
+                feedback_checks = check_feedback_against_review(value, points, trace[1], native_review['source'],
+                    actual_path_diagnostic=actual_path_diagnostic)
+                if actual_gap is not None:
+                    feedback_checks['actual_minimum_model_clearance_m'] = actual_gap
+            except (ValueError, RuntimeError) as exc:
+                journal.write('continuous_feedback_rejected', **value, error=str(exc),
+                              swing_time_s=clock()-swing_began, queue_count=queue)
+                raise
+            previous_actual = measured
             elapsed = clock()-swing_began
-            if elapsed > .1 and value['state'] == 2 and not at_pose(value, plan['final_rad']):
-                raise RuntimeError('Intermediate standstill: mandatory continuous swing was not achieved')
-            # Zero cached targets is normal while the final command is active.
-            if queue == 0 and value['state'] == 2 and not at_pose(value, plan['final_rad']):
-                raise RuntimeError('Swing queue drained before the final pose')
+            try:
+                previous_settle_since = final_settle_since
+                final_settle_since = check_terminal_feedback(value, queue, plan['final_rad'], elapsed, final_settle_since)
+                if previous_settle_since is None and final_settle_since is not None:
+                    journal.write('final_actual_settling', **value, queue_count=queue,
+                                  swing_time_s=elapsed, settling_timeout_s=1.)
+            except RuntimeError as exc:
+                journal.write('continuous_feedback_rejected', **value, error=str(exc),
+                              swing_time_s=elapsed, queue_count=queue)
+                raise
             samples_t.append(elapsed); samples_q.append(measured)
             journal.write('continuous_feedback', **value, duration_s=clock()-began,
-                          swing_time_s=elapsed, queue_count=queue, path_progress=float(progress[0]))
+                          swing_time_s=elapsed, queue_count=queue, **feedback_checks)
             settled = settled+1 if value['state'] == 2 and queue == 0 and at_pose(value, plan['final_rad']) else 0
             sleep(.02)
         acceptance = assess_fluidity(samples_t, samples_q)

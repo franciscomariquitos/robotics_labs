@@ -1,0 +1,56 @@
+{
+  "source": "SIMULATION_ONLY_GEOMETRIC_TEE_CONTACT_EXPERIMENT",
+  "physical_ball_strike_observed": false,
+  "trajectory_changed": false,
+  "original_ball_m": [
+    0.294019973352476,
+    0.05960079923853841,
+    0.09499999999980574
+  ],
+  "ball_center_m": [
+    0.2913796590632818,
+    0.10913571521047889,
+    0.12925427019253047
+  ],
+  "ball_radius_m": 0.02135,
+  "support_height_m": 0.04,
+  "tee_height_above_support_m": 0.06790427019253045,
+  "total_support_to_ball_bottom_height_m": 0.10790427019253046,
+  "first_reference_contact_s": 5.47128565642433,
+  "contacting_gripper_geometry": "gripper_right_finger",
+  "first_contact_signed_distance_m": -1.884256639606008e-14,
+  "initial_gripper_ball_clearance_m": 0.021897819015137335,
+  "minimum_other_arm_ball_clearance_m": 0.07246810727838351,
+  "minimum_robot_tee_clearance_m": 0.03778867399745362,
+  "full_reference_samples": 2001,
+  "fixed_ball_overlap_after_contact_expected": true,
+  "post_impact_ball_motion_simulated": false,
+  "contact_forces_measured": false,
+  "video_scope": "Slow geometric approach replay ending at first touch, then frozen; no ball flight or impact dynamics.",
+  "recorded_real_joint_replays": [
+    {
+      "journal": "results/physical/workflow/candidato-real-20261112-160240-058.jsonl",
+      "sha256": "2870668f378fb75de013d35fe3d03190e7da19bbea09ba24fc886496a491c3f7",
+      "gripper_ball_intersection_predicted": true,
+      "minimum_signed_distance_m": -0.003321304050497822,
+      "minimum_other_arm_ball_distance_m": 0.07271144461006843,
+      "minimum_robot_tee_distance_m": 0.03841398893339519,
+      "scope": "Nominal-model replay of recorded real joint configurations with a newly placed virtual ball; no physical ball contact measurement.",
+      "physical_ball_contact_verified": false
+    },
+    {
+      "journal": "results/physical/workflow/candidato-real-20261112-160404-610.jsonl",
+      "sha256": "a32ae05afe3bfa3d4d7e2a876263c6b365896a64ee4eaac1054291ab166e0920",
+      "gripper_ball_intersection_predicted": true,
+      "minimum_signed_distance_m": -0.0027746746653209697,
+      "minimum_other_arm_ball_distance_m": 0.0728317873931833,
+      "minimum_robot_tee_distance_m": 0.03823626463673172,
+      "scope": "Nominal-model replay of recorded real joint configurations with a newly placed virtual ball; no physical ball contact measurement.",
+      "physical_ball_contact_verified": false
+    }
+  ],
+  "provenance": {
+    "candidate_manifest_sha256": "736615332be0a7e989d89d4091b53075ff0f49e42be3e45d712b3278a8800632",
+    "command_sha256": "7e0aa16840f89227e96ed771888c6387036856f1f7a330238aad78c2afb380d8"
+  }
+}

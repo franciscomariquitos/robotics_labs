@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import Mock, patch
 
-SPEC = importlib.util.spec_from_file_location('physical_slow_swing', Path(__file__).resolve().parents[1]/'scripts/physical_slow_swing.py')
+SPEC = importlib.util.spec_from_file_location('physical_slow_swing', Path(__file__).resolve().parents[2]/'research/tools/physical_slow_swing.py')
 trial = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(trial)
 

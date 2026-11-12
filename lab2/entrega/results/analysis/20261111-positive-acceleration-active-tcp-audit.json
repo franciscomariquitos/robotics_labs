@@ -1,9 +1,0 @@
-{
-  "source": "NOMINAL_TOOL_AND_ACTIVE_FLANGE_TCP_SPEED_AUDIT",
-  "physical_execution_ready": false,
-  "trajectory_nominal_tool_cm_s": 48.500798263472156,
-  "trajectory_flange_cm_s": 40.749845137489764,
-  "simulation-motion_nominal_tool_cm_s": 48.5975058834325,
-  "simulation-motion_flange_cm_s": 40.744268703494754,
-  "passed": true
-}

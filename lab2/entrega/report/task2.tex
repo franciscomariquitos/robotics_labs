@@ -1,0 +1,482 @@
+\section{Task 2 --- Swing Trajectory Design and Feasibility}
+\label{sec:task2}
+
+\subsection{Objective and motion design}
+
+The objective was to design a trajectory for the UFACTORY Lite6
+manipulator analogous to the swing movement studied in the first
+laboratory assignment, while adapting the motion to the dimensions
+and limits of its six revolute joints.
+
+The movement was organised into address, backswing, transition
+at the top, downswing, passage and follow-through. The design
+aimed to produce coordinated arm and wrist motion rather than
+a sequence of independent movements with stops between poses.
+
+The trajectory presented here is candidate V3. It retains the
+geometry of the selected swing while modifying its time
+parameterisation to increase downswing speed. The gripper remains open. In simulation, a ball is initially supported by a tee and is deliberately struck near its equator. The physical trials used the same robot motion without a ball; their joint measurements are replayed in the model to assess whether a ball at the proposed position would be contacted.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{Images/06-swing-storyboard.png}
+    \caption{Representative configurations of the V3 reference:
+    address, top of the backswing, downswing, passage and finish.
+    The images are MuJoCo model reconstructions from a fixed
+    camera. The displayed times refer to the mathematical
+    reference trajectory.}
+    \label{fig:t2-storyboard}
+\end{figure}
+
+The simulated ball is initially at rest on a tee, with its centre expressed in the robot base frame as
+\begin{equation}
+{}^0\mathbf{p}_{b}(0)=
+\begin{bmatrix}0.280443\\0.130295\\0.148457\end{bmatrix}\ \mathrm{m}.
+\label{eq:t2-ball}
+\end{equation}
+The ball radius is 21.35 mm. A 60 mm support raises a tee whose height to the ball's lower surface is approximately 67.11 mm above that support. The ball remains at this initial position before contact, apart from a model settling displacement below 0.01 mm; it is free to move after being struck.
+
+The position was selected using the actual collision geometry of the gripper fingers, rather than simply making the TCP coincide with the ball centre. At first contact, the right finger touches approximately 0.28 mm below the ball equator. The normal to the contact is closely aligned with the local finger velocity:
+\begin{equation}
+\eta=\frac{\mathbf{n}^{T}\mathbf{v}_{c}}{\|\mathbf{v}_{c}\|}=0.9838.
+\end{equation}
+Here $\mathbf{n}$ points from the gripper towards the ball centre and $\mathbf{v}_{c}$ is the velocity of the contacting point. The small vertical offset and alignment close to one describe a near-central, near-frontal strike rather than a grazing touch. Exact perfect alignment is not claimed.
+
+The reference first-contact time is approximately $t_c=5.5115$ s. The gripper reference point at that instant is approximately
+\begin{equation}
+{}^0\mathbf{p}_{G}(t_c)=
+\begin{bmatrix}0.291727\\0.099410\\0.153461\end{bmatrix}\ \mathrm{m}.
+\end{equation}
+This point differs from the contact point on the finger surface. A central strike concerns the surface contact relative to the ball centre, not coincidence between the tool reference point and that centre.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Images/07-central-strike.png}
+\caption{Dynamic model snapshots before contact, at near-equatorial contact and after ball release. The robot motion is prescribed; the ball motion is simulated with assumed contact parameters. These are not images of a physical ball strike.}
+\label{fig:t2-central-strike}
+\end{figure}
+
+\subsection{Coordinate frames and gripper reference point}
+
+Frame \(0\) is fixed to the robot base. Internal calculations
+use metres and radians.
+
+The flange homogeneous transformation is written as
+\begin{equation}
+    {}^{0}T_{6}(\mathbf{q})
+    =
+    \begin{bmatrix}
+        {}^{0}R_{6}(\mathbf{q}) &
+        {}^{0}\mathbf{p}_{6}(\mathbf{q})\\
+        \mathbf{0}^{T} & 1
+    \end{bmatrix}.
+\end{equation}
+
+In the geometric model, the gripper reference point \(G\)
+is displaced by 81.1~mm along the local flange \(z\)-axis:
+\begin{equation}
+    {}^{6}T_{G}
+    =
+    \operatorname{Trans}(0,0,0.0811).
+\end{equation}
+
+Consequently,
+\begin{equation}
+    {}^{0}T_{G}(t)
+    =
+    {}^{0}T_{6}(\mathbf{q}(t))\,{}^{6}T_{G}.
+    \label{eq:t2-tool-transform}
+\end{equation}
+
+The position and orientation of this point are
+\begin{align}
+    \mathbf{p}_{G}(t)
+    &=
+    \mathbf{p}_{6}(t)
+    +
+    R_{6}(t)
+    \begin{bmatrix}
+        0\\0\\0.0811
+    \end{bmatrix},\\
+    R_{G}(t) &= R_{6}(t).
+\end{align}
+
+During the experiments, the active controller TCP had zero
+offset relative to the flange. Its position therefore corresponds
+to \(\mathbf{p}_{6}\), whereas the virtual gripper reference point
+corresponds to \(\mathbf{p}_{G}\).
+
+This distinction also affects linear velocity:
+\begin{equation}
+    \dot{\mathbf{p}}_{G}
+    =
+    \dot{\mathbf{p}}_{6}
+    +
+    \boldsymbol{\omega}
+    \times
+    \left(
+        R_{6}
+        \begin{bmatrix}
+            0\\0\\0.0811
+        \end{bmatrix}
+    \right).
+    \label{eq:t2-tool-velocity}
+\end{equation}
+
+The two points can therefore have different linear velocities,
+despite belonging to the same rigid tool. They are identified
+separately in the plots.
+
+\subsection{Time-dependent position and orientation}
+
+The trajectory was initially constructed in joint space.
+Let
+\begin{equation}
+    \mathbf{q}_{g}(s)
+    =
+    \begin{bmatrix}
+        q_{g,1}(s)&\cdots&q_{g,6}(s)
+    \end{bmatrix}^{T}
+\end{equation}
+denote the geometric joint path of the selected swing.
+
+The parameter \(s\) retains the scale of the original reference,
+with \(s\in[0,11.85]\), but does not directly represent the
+execution time of candidate V3.
+
+The construction uses polynomial segments with prescribed
+position, velocity and acceleration conditions at their
+junctions. A generic quintic segment can be written as
+\begin{equation}
+    q_i(\tau)
+    =
+    a_{i0}+a_{i1}\tau+a_{i2}\tau^2+
+    a_{i3}\tau^3+a_{i4}\tau^4+a_{i5}\tau^5,
+\end{equation}
+where the coefficients are determined by the conditions at
+both segment endpoints.
+
+The shape, smoothing and timing layers preserved in the project
+define the complete curve. The representative poses illustrate
+the movement but do not replace this definition.
+
+To modify speed without changing the path geometry, a monotonic
+time transformation was introduced:
+\begin{equation}
+    h(s)=\frac{dt}{ds}>0,
+    \qquad
+    t(s)=\int_{0}^{s}h(\sigma)\,d\sigma.
+    \label{eq:t2-clock}
+\end{equation}
+
+The function \(h(s)\) is a positive natural cubic spline.
+Its nodes and values are stored in
+\texttt{trajectories/candidato/retiming.json}.
+
+Since \(h(s)>0\), the function \(t(s)\) is strictly increasing
+and has an inverse \(s(t)\). The final joint trajectory is
+therefore
+\begin{equation}
+    \boxed{
+        \mathbf{q}(t)=\mathbf{q}_{g}(s(t))
+    }.
+    \label{eq:t2-joint-law}
+\end{equation}
+
+Joint velocities and accelerations follow from the chain rule:
+\begin{align}
+    \dot{\mathbf{q}}(t)
+    &=
+    \frac{\mathbf{q}'_{g}(s)}{h(s)},\\
+    \ddot{\mathbf{q}}(t)
+    &=
+    \frac{\mathbf{q}''_{g}(s)}{h(s)^2}
+    -
+    \frac{\mathbf{q}'_{g}(s)h'(s)}{h(s)^3}.
+    \label{eq:t2-joint-derivatives}
+\end{align}
+
+Using independent forward kinematics of the Lite6 MJCF
+geometric chain, the required Cartesian functions are
+defined by
+\begin{equation}
+    \boxed{
+        {}^{0}T_{G}(t)
+        =
+        FK_{\mathrm{MJCF}}
+        \left(\mathbf{q}_{g}(s(t))\right)
+        {}^{6}T_{G}
+    }.
+\end{equation}
+
+The translation component provides \(\mathbf{p}_{G}(t)\),
+and the rotation component provides \(R_{G}(t)\).
+The MJCF model is explicitly identified because its geometry
+can differ slightly from the nominal DH parameterisation.
+
+Cartesian velocities are obtained from the geometric Jacobian:
+\begin{align}
+    \dot{\mathbf{p}}_{G}(t)
+    &=
+    J_{v,G}(\mathbf{q}(t))\dot{\mathbf{q}}(t),\\
+    \boldsymbol{\omega}_{G}(t)
+    &=
+    J_{\omega}(\mathbf{q}(t))\dot{\mathbf{q}}(t).
+\end{align}
+
+Orientation is represented internally by rotation matrices.
+For plotting, unit quaternions in \((x,y,z,w)\) order were
+used, with their signs made continuous between samples.
+This avoids artificial graphical jumps between quaternions
+\(\mathbf{r}\) and \(-\mathbf{r}\), which represent the same
+orientation.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]
+        {Images/01-trajectory-orientation.pdf}
+    \caption{Three-dimensional trajectory of the virtual gripper
+    reference point, coloured by reference speed. Local axes show
+    the tool orientation at selected configurations, and the
+    marker indicates the initial position of the tee-supported ball.}
+    \label{fig:t2-trajectory}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]
+        {Images/02-pose-versus-time.pdf}
+    \caption{Position, orientation quaternion and angular speed
+    magnitude versus V3 reference time. Solid position curves
+    correspond to the virtual gripper point, while dotted curves
+    correspond to the flange. The green region extends from the top to the intended central strike.}
+    \label{fig:t2-pose}
+\end{figure}
+
+The main reference phases are summarised in
+Table~\ref{tab:t2-phases}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Representative configurations of the V3 mathematical
+    reference trajectory.}
+    \label{tab:t2-phases}
+    \begin{tabular}{lrrrr}
+        \toprule
+        Phase & \(t\) (s) & \(x_G\) (mm) &
+        \(y_G\) (mm) & \(z_G\) (mm)\\
+        \midrule
+        Address & 0.000 & 294.020 & 59.601 & 150.000\\
+        Top     & 2.680 & 141.831 & -256.782 & 680.298\\
+        Contact & 5.512 & 291.727 & 99.410 & 153.461\\
+        Finish  & 8.347 & -188.194 & 60.432 & 573.034\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The contact phase is defined by the new tee-supported ball position. Its gripper pose and time differ from those associated with the former non-contact virtual marker; the joint path itself is unchanged.
+
+\subsection{Velocity-limit verification}
+
+The manufacturer specifies a maximum TCP speed of
+\(500~\mathrm{mm/s}=0.5~\mathrm{m/s}\) and a maximum joint
+speed of \(180^\circ/\mathrm{s}=\pi~\mathrm{rad/s}\).
+\footnote{Official technical specifications:
+\url{https://docs.lite6.ufactory.cc/9.technical_specifications.html}.
+The same values are stated in the Lite6 v2.6.2 hardware manual.}
+
+The reference was checked against
+\begin{align}
+    \left\|
+        J_{v,6}(\mathbf{q}(t))\dot{\mathbf{q}}(t)
+    \right\|
+    &\leq 0.5~\mathrm{m/s},\\
+    |\dot q_i(t)|
+    &\leq \pi~\mathrm{rad/s},
+    \qquad i=1,\ldots,6.
+\end{align}
+
+The reference was evaluated at 1610 instants, including the
+main phase instants. The results are presented in
+Table~\ref{tab:t2-speeds}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Calculated maxima for the V3 mathematical reference.}
+    \label{tab:t2-speeds}
+    \begin{tabular}{lrr}
+        \toprule
+        Quantity & Obtained maximum & Comparison limit\\
+        \midrule
+        Joint speed
+            & \(77.66^\circ/\mathrm{s}\)
+            & \(180^\circ/\mathrm{s}\)\\
+        Active TCP speed
+            & \(0.340768~\mathrm{m/s}\)
+            & \(0.5~\mathrm{m/s}\)\\
+        Virtual gripper-point speed
+            & \(0.469999~\mathrm{m/s}\)
+            & \(0.5~\mathrm{m/s}\)\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The maximum calculated reference joint acceleration is
+approximately \(2.3651~\mathrm{rad/s^2}\).
+This value characterises the planned motion law; it is not
+a measurement of motor torque or instantaneous physical
+joint acceleration.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]
+        {Images/03-joints-and-speed-limits.pdf}
+    \caption{Reference joint positions and velocities, together
+    with linear speeds at the active TCP and virtual gripper
+    point. Dashed lines indicate the velocity limits used
+    for comparison.}
+    \label{fig:t2-speeds}
+\end{figure}
+
+\subsection{Joint limits and reachability}
+
+For each joint, the following condition was checked:
+\begin{equation}
+    q_{i,\min}\leq q_i(t)\leq q_{i,\max}.
+\end{equation}
+
+The allowed ranges and observed extrema are presented in
+Table~\ref{tab:t2-joint-limits}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Joint limits and observed V3 reference ranges.
+    All values are in degrees.}
+    \label{tab:t2-joint-limits}
+    \begin{tabular}{lrr}
+        \toprule
+        Joint & Allowed range & Observed range\\
+        \midrule
+        J1 & \([-360,360]\) & \([-75.466,140.000]\)\\
+        J2 & \([-150,150]\) & \([-40.056,17.667]\)\\
+        J3 & \([-3.5,300]\) & \([27.284,106.172]\)\\
+        J4 & \([-360,360]\) & \([-45.009,55.526]\)\\
+        J5 & \([-124,124]\) & \([-54.000,-34.628]\)\\
+        J6 & \([-360,360]\) & \([-22.284,130.000]\)\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The smallest observed margin to a joint limit is approximately
+\(30.784^\circ\), occurring at joint J3.
+
+Cartesian trajectory points are obtained by applying forward
+kinematics to admissible joint configurations. They therefore
+belong to the kinematically reachable set of the model.
+This verification considers the complete arm configuration,
+rather than relying only on an approximate spherical
+representation of its reach.
+
+The initial ball position was also checked with an offline position-only numerical solution. One admissible configuration is approximately
+\begin{equation}
+\mathbf{q}_{b}=[33.1819,16.8688,33.3425,32.6040,-35.0501,78.9790]^T
+\quad\text{(degrees)}.
+\end{equation}
+Its forward kinematics places the gripper reference point at the initial ball centre with a numerical residual below $10^{-8}$ m. This is a reachability witness, not the striking configuration, an executed pose or a replacement for the built-in IK assessment in Task 4.
+
+\subsection{Intended contact and unintended-collision verification}
+The scene includes the arm, open gripper, ball, tee, support and nominal table/floor. Neighbouring mechanical interfaces and the base mounting interface have explicit geometric exemptions. The finger--ball contact is intentional; contact between other robot parts and the ball, tee or support is checked separately.
+
+The reference joint path was sampled at 840 configurations. The ball position at each instant was taken from the dynamic simulation. The smallest sampled self-clearance remained approximately 8.18 mm. The ball gap approaches zero at the intended strike and can become slightly negative under the compliant contact model; it must not be described as a forbidden collision or as rigid physical penetration. The largest sampled signed overlap was about 3.28 mm; this is a property of the compliant numerical contact model, not a measurement of ball deformation.
+
+For an additional full dynamic check, the minimum robot-to-tee/support distance was 22.96 mm for reference motion and 23.62 mm when replaying recorded physical motion. The respective minimum distances between the ball and other arm parts were 54.70 mm and 54.81 mm. No unintended robot--tee or other-arm--ball contact was found in those sampled checks.
+
+\begin{table}[H]
+\centering
+\caption{Geometric separation in the central-strike model.}
+\label{tab:t2-clearance}
+\begin{tabular}{lrr}
+\toprule
+Quantity & Reference motion & Recorded-motion replay\\
+\midrule
+Robot--tee/support minimum & 22.96 mm & 23.62 mm\\
+Other arm--ball minimum & 54.70 mm & 54.81 mm\\
+Finger--ball contact & Intended & Predicted\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.95\linewidth]{Images/04-clearance-and-joint-margins.pdf}
+\caption{Sampled distances in the central-strike scene, using the simulated moving-ball position, and joint-limit margins. The finger--ball contact is intentional. The environment curve includes the tee and support.}
+\label{fig:t2-clearance}
+\end{figure}
+
+These are model-based finite-sample checks, not measured physical clearances or a continuous swept-volume proof. Cables and objects absent from the model are not covered.
+
+\subsection{Simulated momentum transfer and physical-motion evidence}
+The V3 mathematical reference lasts 8.347 s. To assess a central strike, the unchanged robot motion was prescribed in a separate MuJoCo scene containing a dynamic ball. The simulation step is 0.5 ms. The ball has an assumed mass of 0.046 kg and radius 0.02135 m. The chosen contact parameters include friction $(0.4,0.005,0.0001)$ and MuJoCo \texttt{solref} $(0.005,1)$. These are explicit model assumptions, not parameters identified from an impact experiment.
+
+The reference simulation predicts first contact at 5.5115 s and transfer of momentum sufficient to move the ball off the tee. The predicted outgoing horizontal speed is approximately 0.358 m/s, evaluated shortly after separation. The model peak normal contact force is approximately 5.26 N, and the time integral of its magnitude is approximately 0.0279 N\,s. These quantities support a simulated strike; they do not measure the force available from the real gripper. A short contact-window check with the time step halved to 0.25 ms preserved the first-contact time and changed the predicted peak force by about 0.6\%; this checks numerical sensitivity, not physical calibration.
+
+The native controller follows a 60-command blended queue, with its own timing. The accepted physical trial lasted 10.582 s and was performed without a ball. Its actual joint readings were interpolated and prescribed in the same ball/tee model. This second simulation also predicts a near-central strike: the first contact lies about 0.14 mm below the ball equator, with alignment approximately 0.983. Its predicted outgoing horizontal ball speed is approximately 0.300 m/s. The two simulations therefore support the expectation that a ball placed at the proposed location would be contacted by the recorded motion, subject to geometry and placement uncertainty.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.95\linewidth]{Images/08-impact-model.pdf}
+\caption{Predicted contact force and horizontal ball speed for reference motion and recorded-motion replay. The ball mass and contact parameters are assumed. No physical impact force or ball launch speed was measured.}
+\label{fig:t2-impact-model}
+\end{figure}
+
+The simulation prescribes joint motion and does not validate the robot's closed-loop torque response to a real impact. Consequently, a successful simulated strike must not be reported as an experimentally observed physical strike, nor as a guarantee of its physical force or exit speed.
+
+Two physical swing attempts were recorded without a ball. The first completed the motion but failed the final fluidity criterion, with a maximum estimated dwell of 0.1946 s against 0.1500 s. The second passed, with 0.1116 s. The peak active-TCP speed estimated from asynchronous actual-joint readbacks in the accepted trial was 0.4542 m/s; these samples do not certify instantaneous physical peak speed.
+
+The native controller Sim contains isolated raw target-speed peaks around 0.6865 m/s. Raw targets, analytical derivatives and host-sampled physical estimates are distinguished in Figure~\ref{fig:t2-comparison}. The analytical reference respects the velocity limits; the available data do not establish a universal instantaneous bound for every native target or physical sample interval.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{Images/05-simulation-real-phase-comparison.pdf}
+\caption{Active TCP speed in the mathematical reference, raw native controller Sim and estimates from actual joint readbacks, aligned by geometric phase. Green shading extends to the new central-strike event. Sim and physical data use the same command sequence.}
+\label{fig:t2-comparison}
+\end{figure}
+
+\subsection{Motion interpretation}
+
+The three-dimensional trajectory coloured by speed, together
+with local tool axes, provides a combined interpretation of
+path shape, motion rhythm and gripper orientation.
+
+Further insight follows from the decomposition of Cartesian
+acceleration:
+\begin{equation}
+    \ddot{\mathbf{p}}
+    =
+    a_t\,\hat{\mathbf{t}}
+    +
+    v^2\kappa\,\hat{\mathbf{n}},
+    \qquad
+    a_t=\frac{dv}{dt},
+\end{equation}
+where \(a_t\) is tangential acceleration, \(\kappa\) is path
+curvature, and \(\hat{\mathbf{t}}\) and \(\hat{\mathbf{n}}\)
+are the tangent and normal directions.
+
+Even when speed increases, path curvature requires normal
+acceleration to change the direction of motion.
+Consequently, increasing Cartesian speed does not imply
+positive acceleration at every joint.
+
+The developed trajectory reproduces the intended swing phases
+and satisfies the joint-range and velocity conditions in
+the reference evaluations.
+The updated scene includes intentional finger--ball contact and maintains separation from the tee and other arm parts in the evaluated configurations.
+
+Physical execution confirms that the robot can perform the
+gesture, although speed variations and deceleration remain
+during the downswing. A strictly increasing physical
+downswing speed is therefore not claimed as an achieved
+experimental result.
+
+The physical trials demonstrate execution of the swing without a ball. The dynamic model and replay of actual joint measurements support a predicted near-central ball strike at the proposed tee position. Experimental verification of a real ball strike, its force and ball motion remains outside the evidence collected.

@@ -1,0 +1,117 @@
+{
+  "source": "SIMULATION_ONLY_CENTRAL_TEE_STRIKE",
+  "physical_ball_present_during_real_trials": false,
+  "physical_strike_measured": false,
+  "ball_center_m": [
+    0.2804429030434739,
+    0.130295219847626,
+    0.14845728477593786
+  ],
+  "ball_radius_m": 0.02135,
+  "assumed_ball_mass_kg": 0.046,
+  "support_height_m": 0.06,
+  "tee_contact_height_above_support_m": 0.06710728477593786,
+  "contact_parameters": {
+    "friction": [
+      0.4,
+      0.005,
+      0.0001
+    ],
+    "solref": [
+      0.005,
+      1.0
+    ],
+    "solimp": [
+      0.95,
+      0.99,
+      0.001
+    ]
+  },
+  "scope": "Robot joints are prescribed; ball dynamics use assumed, uncalibrated mass/contact/friction. Forces and outgoing ball speed are model predictions, not hardware measurements.",
+  "reference": {
+    "source": "PRESCRIBED_ANALYTICAL_REFERENCE",
+    "first_contact_s": 5.5115,
+    "last_gripper_contact_s": 5.5605,
+    "first_contact": {
+      "time_s": 5.5115,
+      "gripper_geom": "gripper_right_finger",
+      "height_offset_from_ball_center_m": -0.0002803583489087713,
+      "normal_velocity_alignment": 0.98383623777188,
+      "normal": [
+        -0.04868497519531823,
+        0.9987277777737927,
+        0.013137697410629834
+      ],
+      "gripper_contact_speed_m_s": 0.3402988563204164
+    },
+    "maximum_ball_speed_m_s": 3.7169602564870337,
+    "ball_velocity_60ms_after_first_contact_m_s": [
+      -0.035496277311954795,
+      0.3562922508699887,
+      -0.3086940231778201
+    ],
+    "ball_speed_60ms_after_first_contact_m_s": 0.4727537981642439,
+    "maximum_ball_displacement_m": 1.2827769942430474,
+    "model_peak_normal_contact_force_N": 5.258090501081184,
+    "model_integrated_normal_contact_impulse_Ns": 0.027894580300474,
+    "minimum_robot_tee_distance_m": 0.02296409206292194,
+    "minimum_other_arm_ball_distance_m": 0.054695084585067964,
+    "maximum_precontact_ball_drift_m": 9.214734005379233e-06,
+    "dt_s": 0.0005,
+    "samples": 1750,
+    "outgoing_velocity_after_separation_m_s": [
+      -0.035496277311954795,
+      0.3562922508699887,
+      -0.25964402317782015
+    ],
+    "outgoing_horizontal_speed_m_s": 0.35805607624087343,
+    "outgoing_speed_m_s": 0.44228856248491727,
+    "whole_scene_peak_speed_includes_gravity_and_fall": true
+  },
+  "recorded_motion": {
+    "source": "PRESCRIBED_INTERPOLATED_ACTUAL_JOINT_READINGS",
+    "first_contact_s": 5.9665,
+    "last_gripper_contact_s": 6.0200000000000005,
+    "first_contact": {
+      "time_s": 5.9665,
+      "gripper_geom": "gripper_right_finger",
+      "height_offset_from_ball_center_m": -0.0001385707456210139,
+      "normal_velocity_alignment": 0.9827858324059381,
+      "normal": [
+        -0.061037872957211095,
+        0.9981142956744982,
+        0.006498525606618998
+      ],
+      "gripper_contact_speed_m_s": 0.28741976715812384
+    },
+    "maximum_ball_speed_m_s": 3.7143863031151376,
+    "ball_velocity_60ms_after_first_contact_m_s": [
+      -0.04659339488231427,
+      0.29615260243100355,
+      -0.18028148730005175
+    ],
+    "ball_speed_60ms_after_first_contact_m_s": 0.3498267042929028,
+    "maximum_ball_displacement_m": 1.6234941975022184,
+    "model_peak_normal_contact_force_N": 5.153543479969105,
+    "model_integrated_normal_contact_impulse_Ns": 0.03343121931207696,
+    "minimum_robot_tee_distance_m": 0.02361742674814869,
+    "minimum_other_arm_ball_distance_m": 0.05481336901145371,
+    "maximum_precontact_ball_drift_m": 9.214734005379233e-06,
+    "dt_s": 0.0005,
+    "samples": 2191,
+    "outgoing_velocity_after_separation_m_s": [
+      -0.04659339488231427,
+      0.29615260243100355,
+      -0.13123148730005182
+    ],
+    "outgoing_horizontal_speed_m_s": 0.2997954442170783,
+    "outgoing_speed_m_s": 0.32725985337694413,
+    "whole_scene_peak_speed_includes_gravity_and_fall": true
+  },
+  "input_sha256": {
+    "entrega/trajectories/candidato/manifest.json": "736615332be0a7e989d89d4091b53075ff0f49e42be3e45d712b3278a8800632",
+    "entrega/trajectories/candidato/retiming.json": "dc91a060ee437e67736acf1d7e7a279615869e158f13d75812939797b76fc2a9",
+    "entrega/results/physical/workflow/candidato-real-20261112-160404-610.jsonl": "a32ae05afe3bfa3d4d7e2a876263c6b365896a64ee4eaac1054291ab166e0920",
+    "research/tools/simulate_central_strike.py": "86e14bbfd95a9d01fd13162fe5de94cb26959ff742446e0e540c16b7d7cdcf11"
+  }
+}

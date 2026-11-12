@@ -1,0 +1,10 @@
+{
+  "targeted_runtime_tests_passed": 60,
+  "reference_normal_alignment": 0.98383623777188,
+  "reference_equator_offset_mm": 0.2803583489087713,
+  "recorded_motion_equator_offset_mm": 0.1385707456210139,
+  "step_refinement_peak_force_relative_change": 0.006012674360025949,
+  "physical_impact_measured": false,
+  "latex_compiled_locally": false,
+  "overleaf_image_paths_verified": true
+}

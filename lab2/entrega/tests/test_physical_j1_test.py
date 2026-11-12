@@ -5,7 +5,7 @@ import unittest
 import copy
 from unittest.mock import Mock, patch
 
-SPEC = importlib.util.spec_from_file_location('physical_j1_test', Path(__file__).resolve().parents[1]/'scripts/physical_j1_test.py')
+SPEC = importlib.util.spec_from_file_location('physical_j1_test', Path(__file__).resolve().parents[2]/'research/tools/physical_j1_test.py')
 trial = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(trial)
 

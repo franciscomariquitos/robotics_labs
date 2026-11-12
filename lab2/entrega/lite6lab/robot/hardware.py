@@ -148,7 +148,9 @@ def preflight(arm,c):
         raise RuntimeError("Active TCP differs from reviewed calibration")
     load=arm.tcp_load
     if abs(load[0]-c["payload_kg"])>1e-4 or not np.allclose(load[1],c["payload_cog_mm"],atol=.1,rtol=0):
-        raise RuntimeError("Payload configuration mismatch")
+        raise RuntimeError(
+            f"Payload configuration mismatch: controller={load!r}; "
+            f"expected mass={c['payload_kg']} kg, CoG={c['payload_cog_mm']} mm")
     return {"serial":sn,"firmware":version,"axis":arm.axis}
 
 def commands(plan,speed_scale=.25,hz=100):

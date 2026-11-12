@@ -1,5 +1,57 @@
 # SDK execution review
 
+**Positive-acceleration correction, 11 November 2026:** the nearly constant
+19.837 s candidate was rejected. Use the
+[current bench guide](../ENSAIO_20261112.md): the saved-cap candidate is now
+16.040 s; a conditional higher-joint-limit study completed dynamics in 7.667 s
+with 0.4860 m/s peak TCP and positive measured model downswing acceleration.
+The fast study does not fit the saved 0.64 rad/s / 1 rad/s² configuration.
+Both adapters reject incompatible candidates before connecting. Linux servo
+may validate reviewed joint limits within manufacturer ranges, with mandatory
+live controller/reduced-mode readback; mode-0 defaults are preserved. No limit
+or operator flag is changed automatically. Native review now also requires
+positive tangential acceleration, rather than merely no speed drop.
+
+The following paragraphs describe earlier workflows and results.
+
+**Earlier golf workflow, 11 November 2026:** use the
+[two-option bench guide](../ENSAIO_20261112.md). The current 19.837 s reference
+has increasing TCP speed throughout the downswing, peaking at virtual-ball
+passage. Saved dynamics passed. `buffered_golf_session.py` provides the mode-0
+Windows path; its Docker rehearsal completed but failed the new phase criterion.
+`linux_golf_session.py` provides a separate conditional Linux PREEMPT_RT mode-1
+path with timing qualification, exact-table review and actual feedback guards.
+It has mock tests, not hardware commissioning. Physical execution requires a
+fresh matching assigned-controller review and the existing operator/preflight
+checks. The 12.703 s candidate below is historical and fails the requested
+no-braking downswing. The Docker-only worker still refuses physical controllers;
+it is not the Linux RT entry point.
+
+**Latest Docker-only continuous candidate, 11 November 2026:** a monotonic C2
+time change preserves the approved path and reduces the modeled duration to
+12.703 s within 0.64 rad/s, 1 rad/s² and 0.5 m/s TCP. A fresh dynamics run
+passed with 0.37965 m/s TCP and 0.2311 mm maximum tracking error. A Linux worker
+inside the isolated Docker controller sent 1,272 mode-1 targets and recorded
+12.666 s of detectable motion. Raw target dynamic spikes still fail review.
+That completed trial also contained a 1.365 ms command interval; a stricter
+5–20 ms interval guard was added. The subsequent trial aborted after 9 sends
+on a >10 ms deadline miss. Mode-1 physical execution remains uncommissioned;
+the new worker refuses physical controllers. See the
+[current evidence and timing limitations](../experiments/docker_virtual/20261111-continuous-timing/README.md).
+The older mode-0 experiments below are historical comparisons.
+
+**Docker review, 11 November 2026:** absence of intermediate stops did not
+establish uniform speed. The 28.54 s profile had 48 pronounced interior speed
+peaks. The experimental `continuous_smooth_adaptive` profile uses wider native
+blends and lower command velocity/acceleration; its 34.24 s capture reduced
+that count to 3. **TCP limit correction:** Lite6's maximum is 0.5 m/s, not
+0.25 m/s. The saved 34.24 s trace passes TCP at that limit (0.2973 m/s from
+target velocities; 0.4794 m/s from position differences). Joint speed,
+joint acceleration and sampling still fail. See the
+[corrected evaluation](../experiments/docker_virtual/20261111-tcp-limit-correction/README.md),
+the [evidence and videos](../experiments/docker_virtual/20261111-smooth/README.md)
+and [current bench guide](../ENSAIO_20261112.md). Mode-1 streaming remains uncommissioned.
+
 **Current continuous workflow, 6 November 2026:**
 [CONTINUOUS_EXECUTION.md](CONTINUOUS_EXECUTION.md) supersedes the stopped
 rehearsal as the normal swing executor. It uses positive-radius native joint

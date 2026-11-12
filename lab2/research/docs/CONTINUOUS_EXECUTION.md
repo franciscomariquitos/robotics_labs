@@ -8,6 +8,22 @@ controller execution is an approximation with its own measured timing.
 
 ## Native queue
 
+**Controller finding, 10 November 2026:** on the observed Lite6 firmware 2.7.1,
+commands acknowledged in an empty state-3 pause did not increase the cache
+count. An active non-motion sleep task before the pause did permit admission.
+When that task expired during pause, the cache count returned to zero. The
+current protocol therefore starts a 12 s non-motion hold, confirms active state
+1 and a stationary pose, then pauses. Admission and the single resume must
+finish within 10 s of starting the hold. Every cache count is still checked;
+the host never resumes an unverified or expired queue.
+
+After resume the controller completes the remaining non-motion hold. Its
+feedback is saved separately, before the swing time base begins. Stationary
+startup time is excluded from the motion budget, as is stationary preloading.
+The hold duration and admission protocol are included in the command digest;
+older native reviews must be captured again. Simulation compatibility findings
+alone do not qualify a physical swing.
+
 The planner retains the authored phase knots and 257 uniformly spaced times,
 removing exact duplicate targets. The current profile produces 265 commands.
 Every intermediate target uses `wait=False` and a positive blending radius;
@@ -45,6 +61,15 @@ The recorded times are host receive estimates, explicitly labelled; controller
 timestamps are not invented. Poor timestamps, gaps or numerical derivatives
 can cause rejection and require a better controller/Studio export.
 
+Timing uses `time.perf_counter` because the validated Windows Python 3.12
+`monotonic` clock has a 15.625 ms tick. Any failed capture with measurements
+also saves an explicitly unqualified `.partial.json` after requesting STOP.
+Simulation-only `--diagnostic --capture-timeout-s 90` collects a longer trace
+with a distinct source that the native-review loader rejects. It does not
+extend physical execution or the normal review's duration limits. See
+[next-session instructions](physical_lab/NEXT_SESSION.md) for the observed
+timeout, offline report and diagnostic procedure.
+
 `--review` also accepts a genuine trace labelled
 `PHYSICAL_CONTROLLER_FEEDBACK`. MuJoCo output and synthetic fixtures are not
 accepted as native-controller evidence. Software can verify contents and hashes,
@@ -65,7 +90,9 @@ checked at <=0.002 rad increments. These remain sampled nominal geometry checks.
 ## Mandatory acceptance
 
 The measured motion is checked against both the nominal path tube and reviewed
-native trace. Empty queue before the finish, unexpected idle state or fault
+native trace. The cache count excludes the active command: zero cached targets
+while state 1 is still executing is monitored until the active target finishes.
+An idle empty queue before the final pose, unexpected idle state or fault
 aborts the run. Final arrival is followed by a separate sampled fluidity test:
 an interior standstill of >=150 ms at joint-speed norm below 0.005 rad/s fails.
 The first/last 5 percent are excluded for start/stop ramps; instantaneous
@@ -87,4 +114,5 @@ protocol fixtures; they are not exported as real controller evidence.
 Installed SDK 1.18.4 was also inspected: `set_servo_angle` dispatches nonnegative
 radii to `move_jointb` without converting the radius with the angle units.
 Firmware below 1.5.20 is explicitly rejected: the SDK would otherwise fall
-back to ordinary stopped joint motion. The current retained suite passes 167 tests.
+back to ordinary stopped joint motion. The original 167-test suite is retained;
+the academic task interface has additional tests recorded in validation.json.

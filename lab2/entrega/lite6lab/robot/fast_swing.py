@@ -42,7 +42,7 @@ def move_time(distance, speed, acceleration):
             else distance/speed+speed/acceleration)
 
 
-def _audit_segment(first, last, model, data, audit, kin, speed, acceleration, tcp_speed):
+def _audit_segment(first, last, model, data, audit, kin, speed, acceleration, tcp_speed, minimum_clearance_m=CLEARANCE):
     r"""
     Notas de leitura (PT)
     Refina o segmento articular até incrementos <=0,002 rad, mede folgas e margens e limita
@@ -50,6 +50,8 @@ def _audit_segment(first, last, model, data, audit, kin, speed, acceleration, tc
     um contacto.
     """
     from ..simulation.simulation import set_configuration
+    from .session_limits import clearance_margin
+    minimum_clearance_m = clearance_margin(minimum_clearance_m)
     delta = last-first
     distance = float(np.max(abs(delta)))
     samples = np.linspace(first, last, max(3, int(np.ceil(distance/.002))+1))
@@ -69,7 +71,7 @@ def _audit_segment(first, last, model, data, audit, kin, speed, acceleration, tc
     failures = []
     if margin < np.deg2rad(5):
         failures.append('joint_margin')
-    if minimum < CLEARANCE:
+    if minimum < minimum_clearance_m:
         failures.append('clearance')
     if contacts:
         failures.append('forbidden_contact')
@@ -80,7 +82,7 @@ def _audit_segment(first, last, model, data, audit, kin, speed, acceleration, tc
 
 
 def build_plan(start, duration=25., total_budget=30., speed=.65, acceleration=1., tcp_speed=TCP_SPEED,
-               nodes=9, reference=None, scene=None):
+               nodes=9, reference=None, scene=None, minimum_clearance_m=CLEARANCE):
     r"""
     Plan approach -> address -> swing; fail closed if either path is invalid.
 
@@ -119,7 +121,7 @@ def build_plan(start, duration=25., total_budget=30., speed=.65, acceleration=1.
         model, data, audit, kin = scene
     segments = []
     approach = _audit_segment(start, q[0], model, data, audit, kin,
-                              min(speed, .35), acceleration, min(tcp_speed, .125))
+                              min(speed, .35), acceleration, min(tcp_speed, .125), minimum_clearance_m)
     approach['stage'] = 'approach'
     direct_approach = approach.copy()
     approach_route = 'direct'
@@ -133,7 +135,7 @@ def build_plan(start, duration=25., total_budget=30., speed=.65, acceleration=1.
         waypoint = start.copy()
         waypoint[4] = (start[4]+q[0, 4])/2
         candidate = [_audit_segment(a, b, model, data, audit, kin,
-                     min(speed, .35), acceleration, min(tcp_speed, .125))
+                     min(speed, .35), acceleration, min(tcp_speed, .125), minimum_clearance_m)
                      for a, b in ((start, waypoint), (waypoint, q[0]))]
         if all(not row['failures'] for row in candidate):
             for row in candidate:
@@ -150,7 +152,7 @@ def build_plan(start, duration=25., total_budget=30., speed=.65, acceleration=1.
         segments.extend(approach_rows)
     swing_segments = []
     for first, last in zip(q[:-1], q[1:]):
-        segment = _audit_segment(first, last, model, data, audit, kin, speed, acceleration, tcp_speed)
+        segment = _audit_segment(first, last, model, data, audit, kin, speed, acceleration, tcp_speed, minimum_clearance_m)
         segment['stage'] = 'swing'
         swing_segments.append(segment)
     fastest = sum(row['ideal_duration_s'] for row in swing_segments)
@@ -233,14 +235,17 @@ def validate_fast_config(c,nominal_joint_limits=False):
         raise ValueError('Scene base frame requires revalidation')
     # The active SDK TCP can be flange or the nominal tool point. Neither
     # choice changes the geometry of the mounted original gripper.
-    if not any(np.allclose(c['T_flange_tcp'], frame, atol=1e-6, rtol=0)
-               for frame in (np.eye(4), transform(p=[0, 0, .0811]))):
-        raise ValueError('Active controller TCP frame requires revalidation')
+    from .active_tcp import validate_frame
+    validate_frame(c)
     # Only the separately qualified Linux golf adapter opts into manufacturer
     # ranges. Legacy mode-0 defaults remain unchanged; live readback is still
     # required and this function never changes a controller setting.
-    speed_cap=np.pi if nominal_joint_limits else JOINT_SPEED
-    acceleration_cap=np.deg2rad(1145.) if nominal_joint_limits else JOINT_ACC
+    from .session_limits import joint_acceptance_cap, command_joint_speed, clearance_margin
+    speed_cap=joint_acceptance_cap(c, nominal_joint_limits)
+    if c.get('joint_speed_acceptance_policy') == 'manufacturer_180_deg_s':
+        command_joint_speed(c)
+    clearance_margin(c.get('minimum_clearance_m', CLEARANCE))
+    acceleration_cap=np.deg2rad(1145.) if nominal_joint_limits or c.get('command_limits_policy')=='nominal_lite6' else JOINT_ACC
     for key, cap in (('joint_speed_limit_rad_s', speed_cap),
                      ('joint_acc_limit_rad_s2', acceleration_cap), ('tcp_speed_limit_m_s', TCP_SPEED)):
         value = c.get(key)
@@ -292,7 +297,10 @@ def live_preflight(arm, config, expected_start, required_joint_speed=0., require
     if np.max(abs(np.array(info['q_measured_rad'])-expected_start)) > .002:
         raise RuntimeError('Measured start changed: rebuild the automatic approach')
     reduced = diag.read_value(arm, 'get_reduced_states', is_radian=True)
-    if len(reduced) < 4 or reduced[0] != 1 or not 0 < reduced[2] <= config['tcp_speed_limit_m_s']*1000 or not 0 < reduced[3] <= config['joint_speed_limit_rad_s']:
+    from .active_tcp import POLICY, validate_reduced_caps
+    if config.get('active_tcp_policy') == POLICY or config.get('reviewed_controller_reduced_caps') is not None:
+        validate_reduced_caps(config, reduced)
+    elif len(reduced) < 4 or reduced[0] != 1 or not 0 < reduced[2] <= config['tcp_speed_limit_m_s']*1000 or not 0 < reduced[3] <= config['joint_speed_limit_rad_s']:
         raise RuntimeError('Reduced mode and reviewed speed limits must be configured on the controller')
     if reduced[3]+1e-6 < required_joint_speed or reduced[2]/1000+1e-6 < required_tcp_speed:
         raise RuntimeError('Controller reduced limits would slow the plan beyond its estimated timing; re-plan at those limits')
@@ -327,9 +335,11 @@ def execute(arm, config, journal, duration=25., total_budget=30., enable=False,
     validate_fast_config(config)
     initial = diag.snapshot(arm)
     reference_options = dict(reference=reference, nodes=nodes) if reference is not None else {}
+    from .active_tcp import planning_tcp_cap
+    from .session_limits import command_joint_speed
     plan = build_plan(initial['q_measured_rad'], duration, total_budget,
-                      config['joint_speed_limit_rad_s'], config['joint_acc_limit_rad_s2'],
-                      config['tcp_speed_limit_m_s'], **reference_options)
+                      command_joint_speed(config), config['joint_acc_limit_rad_s2'],
+                      planning_tcp_cap(config), minimum_clearance_m=config.get('minimum_clearance_m', CLEARANCE), **reference_options)
     if reference_metadata:
         plan.update(reference_metadata)
     journal.write('fast_plan', plan=plan)

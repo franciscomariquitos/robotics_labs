@@ -1,0 +1,309 @@
+{
+  "reference_duration_s": 8.346984255120868,
+  "phase_top_s": 2.6799118967842452,
+  "phase_passage_s": 5.5115,
+  "ball_m": [
+    0.2804429030434739,
+    0.130295219847626,
+    0.14845728477593786
+  ],
+  "central_strike": {
+    "source": "SIMULATION_ONLY_CENTRAL_TEE_STRIKE",
+    "physical_ball_present_during_real_trials": false,
+    "physical_strike_measured": false,
+    "ball_center_m": [
+      0.2804429030434739,
+      0.130295219847626,
+      0.14845728477593786
+    ],
+    "ball_radius_m": 0.02135,
+    "assumed_ball_mass_kg": 0.046,
+    "support_height_m": 0.06,
+    "tee_contact_height_above_support_m": 0.06710728477593786,
+    "contact_parameters": {
+      "friction": [
+        0.4,
+        0.005,
+        0.0001
+      ],
+      "solref": [
+        0.005,
+        1.0
+      ],
+      "solimp": [
+        0.95,
+        0.99,
+        0.001
+      ]
+    },
+    "scope": "Robot joints are prescribed; ball dynamics use assumed, uncalibrated mass/contact/friction. Forces and outgoing ball speed are model predictions, not hardware measurements.",
+    "reference": {
+      "source": "PRESCRIBED_ANALYTICAL_REFERENCE",
+      "first_contact_s": 5.5115,
+      "last_gripper_contact_s": 5.5605,
+      "first_contact": {
+        "time_s": 5.5115,
+        "gripper_geom": "gripper_right_finger",
+        "height_offset_from_ball_center_m": -0.0002803583489087713,
+        "normal_velocity_alignment": 0.98383623777188,
+        "normal": [
+          -0.04868497519531823,
+          0.9987277777737927,
+          0.013137697410629834
+        ],
+        "gripper_contact_speed_m_s": 0.3402988563204164
+      },
+      "maximum_ball_speed_m_s": 3.7169602564870337,
+      "ball_velocity_60ms_after_first_contact_m_s": [
+        -0.035496277311954795,
+        0.3562922508699887,
+        -0.3086940231778201
+      ],
+      "ball_speed_60ms_after_first_contact_m_s": 0.4727537981642439,
+      "maximum_ball_displacement_m": 1.2827769942430474,
+      "model_peak_normal_contact_force_N": 5.258090501081184,
+      "model_integrated_normal_contact_impulse_Ns": 0.027894580300474,
+      "minimum_robot_tee_distance_m": 0.02296409206292194,
+      "minimum_other_arm_ball_distance_m": 0.054695084585067964,
+      "maximum_precontact_ball_drift_m": 9.214734005379233e-06,
+      "dt_s": 0.0005,
+      "samples": 1750,
+      "outgoing_velocity_after_separation_m_s": [
+        -0.035496277311954795,
+        0.3562922508699887,
+        -0.25964402317782015
+      ],
+      "outgoing_horizontal_speed_m_s": 0.35805607624087343,
+      "outgoing_speed_m_s": 0.44228856248491727,
+      "whole_scene_peak_speed_includes_gravity_and_fall": true
+    },
+    "recorded_motion": {
+      "source": "PRESCRIBED_INTERPOLATED_ACTUAL_JOINT_READINGS",
+      "first_contact_s": 5.9665,
+      "last_gripper_contact_s": 6.0200000000000005,
+      "first_contact": {
+        "time_s": 5.9665,
+        "gripper_geom": "gripper_right_finger",
+        "height_offset_from_ball_center_m": -0.0001385707456210139,
+        "normal_velocity_alignment": 0.9827858324059381,
+        "normal": [
+          -0.061037872957211095,
+          0.9981142956744982,
+          0.006498525606618998
+        ],
+        "gripper_contact_speed_m_s": 0.28741976715812384
+      },
+      "maximum_ball_speed_m_s": 3.7143863031151376,
+      "ball_velocity_60ms_after_first_contact_m_s": [
+        -0.04659339488231427,
+        0.29615260243100355,
+        -0.18028148730005175
+      ],
+      "ball_speed_60ms_after_first_contact_m_s": 0.3498267042929028,
+      "maximum_ball_displacement_m": 1.6234941975022184,
+      "model_peak_normal_contact_force_N": 5.153543479969105,
+      "model_integrated_normal_contact_impulse_Ns": 0.03343121931207696,
+      "minimum_robot_tee_distance_m": 0.02361742674814869,
+      "minimum_other_arm_ball_distance_m": 0.05481336901145371,
+      "maximum_precontact_ball_drift_m": 9.214734005379233e-06,
+      "dt_s": 0.0005,
+      "samples": 2191,
+      "outgoing_velocity_after_separation_m_s": [
+        -0.04659339488231427,
+        0.29615260243100355,
+        -0.13123148730005182
+      ],
+      "outgoing_horizontal_speed_m_s": 0.2997954442170783,
+      "outgoing_speed_m_s": 0.32725985337694413,
+      "whole_scene_peak_speed_includes_gravity_and_fall": true
+    },
+    "input_sha256": {
+      "entrega/trajectories/candidato/manifest.json": "736615332be0a7e989d89d4091b53075ff0f49e42be3e45d712b3278a8800632",
+      "entrega/trajectories/candidato/retiming.json": "dc91a060ee437e67736acf1d7e7a279615869e158f13d75812939797b76fc2a9",
+      "entrega/results/physical/workflow/candidato-real-20261112-160404-610.jsonl": "a32ae05afe3bfa3d4d7e2a876263c6b365896a64ee4eaac1054291ab166e0920",
+      "research/tools/simulate_central_strike.py": "86e14bbfd95a9d01fd13162fe5de94cb26959ff742446e0e540c16b7d7cdcf11"
+    }
+  },
+  "gripper_reference_offset_m": [
+    0,
+    0,
+    0.0811
+  ],
+  "active_tcp_offset_m": [
+    0,
+    0,
+    0
+  ],
+  "passage_gripper_position_m": [
+    0.2917268838585313,
+    0.09940956168097123,
+    0.1534607245714915
+  ],
+  "passage_gripper_minus_ball_m": [
+    0.011283980815057382,
+    -0.030885658166654756,
+    0.005003439795553649
+  ],
+  "max_reference_joint_speed_deg_s": 77.66390551337486,
+  "max_reference_joint_acceleration_rad_s2": 2.365093771443224,
+  "max_reference_active_tcp_speed_m_s": 0.3407678816586251,
+  "max_reference_gripper_speed_m_s": 0.4699992831094997,
+  "minimum_joint_margin_deg": 30.784395556991992,
+  "joint_ranges_deg": [
+    [
+      -360.0,
+      360.0
+    ],
+    [
+      -150.0,
+      150.0
+    ],
+    [
+      -3.5,
+      300.0
+    ],
+    [
+      -360.0,
+      360.0
+    ],
+    [
+      -124.0,
+      124.0
+    ],
+    [
+      -360.0,
+      360.0
+    ]
+  ],
+  "joint_observed_min_deg": [
+    -75.46582797434293,
+    -40.05582020619581,
+    27.284395556991992,
+    -45.00884561413138,
+    -54.0,
+    -22.283855217023437
+  ],
+  "joint_observed_max_deg": [
+    140.0000007759002,
+    17.666979354481434,
+    106.17186007370468,
+    55.52647602577481,
+    -34.628334655229914,
+    130.0
+  ],
+  "minimum_self_clearance_mm": 8.179650459998895,
+  "minimum_ball_clearance_mm": -3.2841461372317036,
+  "minimum_environment_clearance_mm": 22.963739362911735,
+  "forbidden_contacts": 0,
+  "sampled_clearance_configurations": 840,
+  "active_position_min_m": [
+    -0.12730417754235418,
+    -0.2984235894274433,
+    0.20089486429250158
+  ],
+  "active_position_max_m": [
+    0.2823520394675393,
+    0.31471046501900946,
+    0.6280421633455538
+  ],
+  "virtual_gripper_position_min_m": [
+    -0.18820096557983051,
+    -0.3610621842303595,
+    0.1489098943710909
+  ],
+  "virtual_gripper_position_max_m": [
+    0.3615588699701324,
+    0.38130849129489636,
+    0.6818271233896583
+  ],
+  "reference_samples": 1610,
+  "command_sha256": "7e0aa16840f89227e96ed771888c6387036856f1f7a330238aad78c2afb380d8",
+  "sources": {
+    "results\\physical\\workflow\\candidato-sim-20261112-160027-489.json": "b8de3e71a31b6e05304dd22d4f1df15d07363b2705ff2e14b07814360afc801b",
+    "results\\physical\\workflow\\candidato-real-20261112-160404-610.jsonl": "a32ae05afe3bfa3d4d7e2a876263c6b365896a64ee4eaac1054291ab166e0920",
+    "trajectories\\candidato\\manifest.json": "736615332be0a7e989d89d4091b53075ff0f49e42be3e45d712b3278a8800632"
+  },
+  "scope": "Central tee-strike scene. Gripper/ball contact is intentional; ball position is interpolated from model dynamics. Other contacts and joint bounds are audited. Real force or physical ball contact was not measured.",
+  "ball_reachability_witness": {
+    "q_deg": [
+      33.181947797440955,
+      16.868822136697876,
+      33.34245712761128,
+      32.60399265805899,
+      -35.050116652022155,
+      78.9790195061051
+    ],
+    "position_error_m": 8.326672684688674e-17,
+    "scope": "Offline position-only numerical reachability witness; not controller built-in IK or an executed pose."
+  },
+  "phase_keyframes": [
+    {
+      "name": "address",
+      "reference_time_s": 0.0,
+      "joints_deg": [
+        11.459373203220256,
+        13.184261849761937,
+        28.459724271839995,
+        0.0,
+        -35.0,
+        0.0
+      ],
+      "gripper_position_m": [
+        0.294019973352476,
+        0.05960079923853841,
+        0.14999999999980573
+      ]
+    },
+    {
+      "name": "top",
+      "reference_time_s": 2.6799118967842452,
+      "joints_deg": [
+        -75.00009343446574,
+        1.4031853850291165,
+        106.16664478148071,
+        -45.0,
+        -44.0,
+        -14.999999999999996
+      ],
+      "gripper_position_m": [
+        0.14183066676463696,
+        -0.2567823395706776,
+        0.6802980758977724
+      ]
+    },
+    {
+      "name": "passage",
+      "reference_time_s": 5.5115,
+      "joints_deg": [
+        27.10721598991788,
+        15.356716699200927,
+        32.64117270817595,
+        32.60399265805899,
+        -35.050116652022155,
+        78.9790195061051
+      ],
+      "gripper_position_m": [
+        0.2917268838585313,
+        0.09940956168097123,
+        0.1534607245714915
+      ]
+    },
+    {
+      "name": "finish",
+      "reference_time_s": 8.346984255120868,
+      "joints_deg": [
+        140.0000007759002,
+        -40.05582020619581,
+        50.0,
+        -40.0,
+        -54.0,
+        130.0
+      ],
+      "gripper_position_m": [
+        -0.18819413361669912,
+        0.06043152212651114,
+        0.573033897305262
+      ]
+    }
+  ]
+}

@@ -24,9 +24,9 @@ def stats(values):
 
 
 def reference_plan_comparison(plan):
-    old = json.loads((LAB/'experiments/simulation/offline-plan.json').read_text(encoding='utf-8'))
+    old = json.loads((LAB.parent/'research/legacy/experiments-layout/simulation/offline-plan.json').read_text(encoding='utf-8'))
     keys = ('startup_hold_s', 'preload_strategy', 'preload_timeout_s')
-    return dict(reference_file='experiments/simulation/offline-plan.json',
+    return dict(reference_file='../research/legacy/experiments-layout/simulation/offline-plan.json',
                 commands_identical=plan['commands'] == old['commands'],
                 address_identical=plan['address_rad'] == old['address_rad'],
                 duration_identical=plan['target_swing_duration_s'] == old['target_swing_duration_s'],

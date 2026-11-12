@@ -1,9 +1,0 @@
-{
-  "source": "TARGETED_OFFLINE_SAMPLING_TESTS",
-  "tests_run": 2,
-  "passed": true,
-  "errors": 0,
-  "failures": 0,
-  "new_motion_executed": false,
-  "new_dynamics_executed": false
-}

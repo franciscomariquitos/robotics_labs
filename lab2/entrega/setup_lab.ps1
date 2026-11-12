@@ -2,12 +2,13 @@ param([switch]$CheckOnly)
 # Falhar imediatamente: uma instalação parcial não deve parecer validada.
 $ErrorActionPreference = 'Stop'
 $labRoot = $PSScriptRoot
-# No workspace com as duas versões usa-se um único ambiente. Um ZIP autónomo
+# No workspace usa-se o ambiente partilhado. Um ZIP autónomo
 # continua instalável: nesse caso a pasta .venv fica junto deste script.
 $labEnvironment = Join-Path $labRoot '.venv'
 $labWorkspace = Split-Path -Parent $labRoot
 if ((Test-Path -LiteralPath (Join-Path $labWorkspace 'entrega')) -and
-    (Test-Path -LiteralPath (Join-Path $labWorkspace 'research'))) {
+    ((Test-Path -LiteralPath (Join-Path $labWorkspace '.venv')) -or
+     (Test-Path -LiteralPath (Join-Path $labWorkspace 'lab_2_2026.pdf')))) {
     $labEnvironment = Join-Path $labWorkspace '.venv'
 }
 $labPython = Join-Path $labEnvironment 'Scripts\python.exe'

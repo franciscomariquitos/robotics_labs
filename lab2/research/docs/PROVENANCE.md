@@ -5,26 +5,33 @@ trajectory, recorded simulation, curve-building code and pinned model inputs
 before preview or planning. No selected trajectory or recorded state was changed
 by repository cleanup. Hardware qualification remains pending.
 
-[report.zip](../report.zip) packages the academic LaTeX report, its 16 figures
-and the numerical evidence behind its historical baseline. All 40 files retain
-their exact bytes from Git commit `c50828b`; the ZIP contains an individual-file
-manifest and has a [published SHA-256 checksum](../report.zip.sha256).
-`lite6lab/evidence.py` reads baseline data directly from the ZIP, without creating
-extracted copies. The original 220-test result in that historical report belongs
-to its original snapshot; current tests cover the retained implementation.
+The complete original `report.zip`, its 16 historical figures and all 40 original
+manifested files remain in `lab2/full-research:lab2/report.zip` (research commit
+`64d7d7463237194a6310bce8ba1b65cb877db1b8`). The academic
+[historical bundle](../experiments/historical.zip) retains eight exact-byte inputs
+needed by existing regressions and preliminary evidence. Each input retains its
+original SHA-256; the bundle has its own [checksum](../experiments/historical.zip.sha256).
+[The member-by-member audit](historical_artifact_audit.json) lists every retained
+or excluded original report member and its recovery location.
+`lite6lab/analysis/evidence.py` reads the compact inputs without extraction.
+The historical `SIMULATION_ONLY` IK records belong to `high_open`, not the current
+selected swing. The current report is [report/main.tex](../report/main.tex),
+with a separately generated [portable PDF](../report/academic.pdf).
 
-Obsolete candidate arrays, duplicate exports, four old animations, historical
-comparison directories, report-generation code and superseded guides were
-deleted. Their previous versions remain in Git history. The report's model and
-physical evidence remain distinct from the current 11.85 s selected simulation.
+Earlier cleanup predates this academic branch; earlier source material remains
+in Git history and the preserved local archives. No numerical engine or safety
+adapter was simplified in the academic version. Layered curve dependencies and
+the complete original regression suite are retained deliberately. The report's
+historical physical evidence remains distinct from the current 11.85 s simulation.
 
 The MuJoCo Menagerie model is fetched at the pinned revision, with its upstream
 BSD-3-Clause licence, and verified against `config/model_manifest.json` and
 `config/model_checksums.json`. Vendor installations are local. Lab 2 disables newline
 conversion because source manifests hash exact bytes.
 
-Course originals, source media, physical logs, measured configurations, virtual
-environments and temporary files are excluded from publication. Published robot
+Course source media, private physical logs, measured configurations, virtual
+environments and temporary files are excluded from the submission. The provided
+assignment PDF remains in the lab root as requested. Published robot
 animations and figures come from this project's simulation or numerical results.
 The selected GIF is a 20 fps conversion of its original frozen MP4.
 

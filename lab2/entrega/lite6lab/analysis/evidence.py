@@ -16,7 +16,7 @@ import numpy as np
 
 from ..paths import LAB
 
-BUNDLE = LAB/'experiments/historical.zip'
+BUNDLE = LAB.parent/'research/legacy/experiments-layout/historical.zip'
 
 
 def read_bytes(name):

@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "candidate": "trajectories/baseline",
+    "config": "config/baseline.local.json",
+    "review": "results/physical/fast-trials-20261112/same-geometry-sim-review-v2.json",
+    "physical_run": "results/physical/fast-trials-20261112/rapida-real-20261112-131148-917.json",
+    "physical_duration_s": 11.223138300003484,
+    "completed_physical_runs": 4,
+    "observed_duration_range_s": [
+      11.223138300003484,
+      11.379306800008635
+    ]
+  },
+  "candidato": {
+    "candidate": "trajectories/candidato",
+    "config": "config/candidato.local.json",
+    "review": ".\\results\\physical\\workflow\\candidato-sim-20261112-160027-489.json",
+    "status": "Assigned-controller Sim review accepted; two physical attempts recorded, one completed and one failed final fluidity acceptance.",
+    "downswing_quality_goal_met": false,
+    "physical_attempts": 2,
+    "completed_physical_runs": 1,
+    "physical_run": "results/physical/workflow/candidato-real-20261112-160404-610.json",
+    "physical_duration_s": 10.581945500001893,
+    "failed_physical_journal": "results/physical/workflow/candidato-real-20261112-160240-058.jsonl"
+  }
+}

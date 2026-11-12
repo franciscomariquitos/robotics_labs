@@ -1,8 +1,0 @@
-{
-  "record": "results\\docker\\20261111\\qualified-queue-fast-affinity-01\\capture.json",
-  "capture_complete": true,
-  "native_review_passed": false,
-  "hardware_qualified": false,
-  "measured_duration_s": 20.079744,
-  "samples": 4726
-}

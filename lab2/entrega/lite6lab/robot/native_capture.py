@@ -102,9 +102,21 @@ def write_record(path, record):
         stream.write('\n')
 
 
+def confirm_drained_endpoint(arm, target):
+    """Recheck the endpoint through a synchronous SDK read, at the same tolerance.
+
+    The rich-report position and SDK state/queue reads are not atomic. This
+    never sends motion or widens the endpoint tolerance.
+    """
+    fresh = joint_vector(diag.read_value(arm, 'get_servo_angle', is_radian=True)[:6])
+    if np.max(abs(fresh-joint_vector(target))) > .001:
+        raise RuntimeError('Studio queue drained before the final pose')
+    return fresh
+
+
 def capture(arm, config, plan, output, journal, input_fn=input,
             clock=time.perf_counter, sleep=time.sleep, diagnostic=False, capture_timeout_s=None,
-            docker_session=None, controller_clock=False):
+            docker_session=None, controller_clock=False, confirm_simulation=True):
     r"""
     Notas de leitura (PT)
     Grava a fila exata apenas em Simulate Robot, depois de rever início, identidade e
@@ -147,8 +159,10 @@ def capture(arm, config, plan, output, journal, input_fn=input,
         command_sha256=plan['command_sha256'], diagnostic=diagnostic,
         capture_budget_s=budget), indent=2))
     phrase = 'SIMULATE '+info['robot_serial']
-    if input_fn('Studio simulation selected. Type '+phrase+': ') != phrase:
+    if confirm_simulation and input_fn('Studio simulation selected. Type '+phrase+': ') != phrase:
         raise RuntimeError('Simulation confirmation declined')
+    if not confirm_simulation:
+        journal.write('simulation_authorization', reason='explicit_cli_connect_execute', simulation_robot=True)
     active = completed = False
     motion_completed = False
     failure = None
@@ -160,6 +174,7 @@ def capture(arm, config, plan, output, journal, input_fn=input,
     clock_info = time.get_clock_info('perf_counter') if clock is time.perf_counter else None
 
     def record(source, complete):
+        from .active_tcp import review_binding
         if docker_session is not None:
             source = 'UFACTORY_DOCKER_VIRTUAL_FEEDBACK'
         return dict(schema_version=1, source=source,
@@ -167,6 +182,7 @@ def capture(arm, config, plan, output, journal, input_fn=input,
             docker_proof=docker_session.proof if docker_session is not None else None,
             robot_serial=info['robot_serial'], firmware_version=info['firmware_version'],
             sdk_version='1.18.4', command_sha256=plan['command_sha256'],
+            active_tcp_binding=review_binding(config),
             startup_hold_s=plan['startup_hold_s'], preload_strategy=plan['preload_strategy'],
             reference_duration_s=plan['target_swing_duration_s'], capture_budget_s=budget,
             capture_complete=complete, diagnostic=diagnostic,
@@ -263,7 +279,14 @@ def capture(arm, config, plan, output, journal, input_fn=input,
             final = np.max(abs(joint_vector(measured)-plan['final_rad'])) <= .001
             # get_cmdnum counts cached commands, not the currently executing one.
             if queue == 0 and value['state'] == 2 and not final:
-                raise RuntimeError('Studio queue drained before the final pose')
+                fresh = confirm_drained_endpoint(arm, plan['final_rad'])
+                fresh_stamp = clock()-began
+                if fresh_stamp > t[-1]:
+                    t.append(fresh_stamp); q.append(fresh.tolist())
+                journal.write('studio_endpoint_synchronous_confirmation',
+                    q_measured_rad=fresh.tolist(), swing_time_s=fresh_stamp,
+                    tolerance_rad=.001, quantity='SDK_TARGET_JOINT_READ')
+                final = True
             settled = settled+1 if final and value['state'] == 2 and queue == 0 else 0
             sleep(.005)
         motion_completed = True

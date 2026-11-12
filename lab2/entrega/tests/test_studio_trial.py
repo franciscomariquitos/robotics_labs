@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock
 
-SPEC = importlib.util.spec_from_file_location('studio_trial', Path(__file__).resolve().parents[1]/'scripts/studio_trial.py')
+SPEC = importlib.util.spec_from_file_location('studio_trial', Path(__file__).resolve().parents[2]/'research/tools/studio_trial.py')
 trial = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(trial)
 

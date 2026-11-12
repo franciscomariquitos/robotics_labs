@@ -1,17 +1,7 @@
-# Current academic report
+# Report and Overleaf package
 
-`main.tex` is the editable academic source. From this directory, use a local
-LaTeX toolchain to compile it (`pdflatex main.tex`, twice for references).
-No LaTeX compiler was installed on the preparation machine, so this source has
-not been claimed as compiled.
+`task2.tex` is the current complete English Task 2 section. All of its image paths use **Images/**, matching the Overleaf project. Upload `overleaf-task2.zip` to get the section, a small standalone `main.tex`, and all figures. Alternatively copy the section into the existing report and upload the Images directory. Required packages: amsmath, graphicx, booktabs, hyperref and float.
 
-`academic.pdf` is a six-page portable report generated using the already-pinned
-PyMuPDF package by `scripts/build_academic_outputs.py`. It presents the same
-four tasks, DH convention and current simulation results, with the generated
-scientific figures. Its matrix page gives all six transforms numerically at
-the selected address; `main.tex` also provides all six symbolic matrices.
+The final scene uses a tee-supported ball and a near-central simulated strike. The real trials contained no ball. Replaying their measured robot motion in the dynamic model supports predicted contact, but impact force and outgoing ball speed are model estimates.
 
-All figures are produced from the preserved reference using NumPy/Matplotlib.
-The final physical experiment and current-swing built-in IK are explicitly
-pending in both report formats. The historical report is preserved unchanged
-in the full-research branch; it is not presented as the current report.
+The full multi-task source is the local `main.tex`. `academic.pdf` is an older export and has not been rebuilt; compile the updated LaTeX in Overleaf. Current numerical data are in `task2_metrics.json`; model-ball dynamics are in `../results/analysis/20261112-central-strike/`.

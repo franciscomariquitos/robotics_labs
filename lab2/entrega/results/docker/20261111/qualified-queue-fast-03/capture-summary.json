@@ -1,8 +1,0 @@
-{
-  "record": "results\\docker\\20261111\\qualified-queue-fast-03\\capture.json",
-  "capture_complete": true,
-  "native_review_passed": false,
-  "hardware_qualified": false,
-  "measured_duration_s": 20.108814,
-  "samples": 4685
-}

@@ -1,8 +1,0 @@
-{
-  "record": "results\\docker\\20261111\\qualified-queue-blend05-fast-01\\capture.json",
-  "capture_complete": true,
-  "native_review_passed": false,
-  "hardware_qualified": false,
-  "measured_duration_s": 35.004243,
-  "samples": 7602
-}

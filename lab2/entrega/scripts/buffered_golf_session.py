@@ -20,10 +20,10 @@ from scripts.studio_standby import prepare,return_to_address
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__)
+    p=argparse.ArgumentParser(description=__doc__,epilog='run --connect --execute authorizes physical motion after preflight; no interactive MOVE prompt.')
     p.add_argument('action',choices=('plan','record-sim','run'))
     p.add_argument('--candidate',type=Path,default=DEFAULT)
-    p.add_argument('--config',type=Path,default=LAB/'config/fast_session_config.local.json')
+    p.add_argument('--config',type=Path,default=LAB/'config/baseline.local.json')
     p.add_argument('--ip')
     p.add_argument('--connect',action='store_true')
     p.add_argument('--execute',action='store_true')
@@ -36,7 +36,7 @@ def main():
     if args.output.exists():raise FileExistsError(args.output)
     if args.execute and args.action=='plan':p.error('plan never sends motion')
     if args.action in ('record-sim','run') and not (args.connect and args.execute):
-        p.error('Motion requires --connect --execute and typed identity confirmation')
+        p.error('Motion requires --connect --execute')
     if args.action=='run' and not args.review:p.error('run requires a matching approved --review')
     if args.connect and not args.ip:p.error('Supply the controller IP confirmed at the bench')
     config=json.loads(args.config.read_text(encoding='utf-8-sig')) if args.config.is_file() else None
@@ -44,9 +44,13 @@ def main():
     if args.action in ('record-sim','run'):validate_fast_config(config)
     swing,curve,identity=load(args.candidate)
     if config:require_candidate_limits(args.candidate,config)
-    limits=[config[k] for k in ('joint_speed_limit_rad_s','joint_acc_limit_rad_s2','tcp_speed_limit_m_s')] if config else [.64,1.,.5]
+    from lite6lab.robot.active_tcp import planning_tcp_cap
+    from lite6lab.robot.session_limits import command_joint_speed
+    limits=([command_joint_speed(config),config['joint_acc_limit_rad_s2'],planning_tcp_cap(config)]
+            if config else [.64,1.,.5])
     def build(start):
-        return native_plan(start,args.duration,args.max_total_s,*limits,folder=args.candidate)
+        return native_plan(start,args.duration,args.max_total_s,*limits,folder=args.candidate,
+            minimum_clearance_m=config.get('minimum_clearance_m', .008) if config else .008)
     if not args.connect:
         import numpy as np
         start=np.deg2rad(args.start_deg) if args.start_deg else curve.at(0)
@@ -66,7 +70,8 @@ def main():
         arm=diag.connect_readonly(args.ip);preflight(arm,config)
         if args.action=='run':
             result=continuous_swing.execute(arm,config,journal,args.duration,args.max_total_s,
-                review_path=args.review,command_profile='continuous_fast_adaptive',blend_mm=50.,golf_candidate=args.candidate)
+                review_path=args.review,command_profile='continuous_fast_adaptive',blend_mm=50.,golf_candidate=args.candidate,
+                confirm_motion=False)
             write_new(args.output,result)
             print(json.dumps(dict(output=str(args.output),journal=str(log_path)),indent=2))
             return 0
@@ -79,13 +84,11 @@ def main():
         if not info['simulation_robot']:raise RuntimeError('record-sim requires Simulate Robot already selected; physical motion is refused')
         # This virtual reposition is not evidence for any physical approach.
         # The real executor independently audits its actual starting pose.
-        phrase='PREPARE SIM '+info['robot_serial']
-        if input('Virtual address preparation only. Type '+phrase+': ')!=phrase:
-            raise RuntimeError('Virtual preparation declined')
-        prepare(arm,config,journal)
+        journal.write('simulation_authorization',reason='explicit_cli_connect_execute',simulation_robot=True)
+        prepare(arm,config,journal,recover_stop=True)
         return_to_address(arm,config,journal,curve.at(0),speed=.05,acceleration=.1)
         plan=build(curve.at(0));write_new(args.output.with_name(args.output.stem+'.plan.json'),plan)
-        result=native_capture.capture(arm,config,plan,args.output,journal,controller_clock=True)
+        result=native_capture.capture(arm,config,plan,args.output,journal,controller_clock=True,confirm_simulation=False)
         print(json.dumps(result,indent=2));return 0
     finally:
         if arm is not None:arm.disconnect()

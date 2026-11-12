@@ -248,6 +248,43 @@ class ContinuousSwingTests(unittest.TestCase):
                 input_fn=input_fn, clock=arm.clock.now, sleep=arm.clock.sleep)
         return result, journal
 
+    def test_final_ready_with_actual_feedback_lag_can_settle_without_stop(self):
+        arm = BufferedArm(self.plan, self.curve, FakeClock())
+        update = arm.update
+        snapshot = continuous.diag.snapshot
+        def lagging_update():
+            update()
+            if arm.started is not None and arm.state == 2 and arm.clock.now()-arm.started < self.curve.duration+.2:
+                arm.q = np.array(self.plan['final_rad'])
+                arm.q[0] -= .0015
+        arm.update = lagging_update
+        def with_target(*args, **kwargs):
+            value=snapshot(*args, **kwargs)
+            value['q_controller_target_rad']=self.plan['final_rad']
+            return value
+        with patch.object(continuous.diag,'snapshot',side_effect=with_target):
+            result,journal=self.invoke(arm)
+        self.assertTrue(result['measured_fluidity']['passed'])
+        self.assertNotIn(('state',4),arm.calls)
+        self.assertTrue(any(call.args[0]=='final_actual_settling' for call in journal.write.call_args_list))
+
+    def test_owned_resume_accepts_short_state_zero_transition(self):
+        arm = BufferedArm(self.plan, self.curve, FakeClock())
+        update = arm.update
+        observed_zero = []
+        def transient_update():
+            update()
+            if (arm.started is not None and arm.state not in (3,4) and
+                    arm.clock.now() < arm.hold_until-12.+.1):
+                arm.state = 0
+                observed_zero.append(arm.clock.now())
+        arm.update = transient_update
+        result, _ = self.invoke(arm)
+        self.assertTrue(observed_zero)
+        self.assertTrue(result['measured_fluidity']['passed'])
+        self.assertEqual(arm.calls.count(('state',0)), 1)
+        self.assertNotIn(('state',4), arm.calls)
+
     def test_all_targets_are_queued_before_one_resume_and_no_host_wait_occurs_between_them(self):
         r"""
         Notas de leitura (PT)

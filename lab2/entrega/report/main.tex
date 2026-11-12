@@ -1,17 +1,18 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage[margin=19mm]{geometry}
-\usepackage{amsmath,amssymb,graphicx,booktabs,hyperref}
+\usepackage{amsmath,amssymb,graphicx,booktabs,hyperref,float}
 \title{Robotics Laboratory 2: Verified Lite 6 Golf Swing}
 \author{IST Robotics Laboratory}
-\date{8 November 2026}
+\date{12 November 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-We preserve an independently validated six-axis golf swing while presenting four
-assignment tasks through a compact interface. The selected outward motion lasts
-11.85~s in MuJoCo, with a 25~s controller reference. The definitive physical
-experiment, native controller review and current-swing built-in IK measurements
-remain pending. Earlier physical results are explicitly preliminary.
+The Lite6 performs a golf-like swing using a preserved geometric path with
+explicit time-dependent gripper position and orientation. The V3 reference
+lasts 8.347 s and is checked against velocity, joint-range and nominal collision
+constraints. Native controller Sim and two real attempts are recorded; one
+real run completes in 10.582 s and one fails the final fluidity check.
+Built-in controller IK acquisition for Task 4 remains to be documented.
 \end{abstract}
 
 \section{Task 1: independent forward kinematics}
@@ -45,81 +46,36 @@ selected address are in \texttt{experiments/simulation/fk.json}.
 \caption{Nominal DH frame assignment at the selected address.}
 \end{figure}
 
-\section{Task 2: selected swing and simulation}
-The exact selected configuration is \texttt{outward\_bent\_20261106}, frozen in
-\texttt{approved/trajectory.json}. Its SHA-256 begins \texttt{6588ae8a252b71aa}.
-The complete hash is in the manifest and laboratory guide. The layered $C^2$
-joint curve, time mappings and shape parameters are retained verbatim. No
-five-waypoint substitute is used. Cartesian position and orientation are
-functions of time obtained from independent pinned-XML FK:
-$T(t)=T_{MJCF}(q(t))$. Differentiation of the retained curve supplies
-$\dot q(t)$ and $\ddot q(t)$.
+\input{task2}
 
-The empty stock gripper passes a fixed virtual ball; there is no club or impact.
-The model represents the original narrow, open gripper and a nominal support
-surface. Scene assumptions require a separate physical review.
-\begin{figure}[ht]\centering
-\includegraphics[width=.90\linewidth]{figures/trajectory.png}
-\caption{Current tool position and orientation versus time; quaternion signs
-are made continuous for plotting.}
-\end{figure}
-\begin{figure}[ht]\centering
-\includegraphics[width=.88\linewidth]{figures/joints.png}
-\caption{Selected joint positions, velocities and accelerations; dashed values
-are project simulation thresholds.}
-\end{figure}
+\section{Task 3: SDK execution and physical evidence}
+SDK 1.18.4 sends the 60-command V3 queue using native mode-0 joint blending.
+The initial approach is audited from the measured starting pose. Commands are
+acknowledged during an owned stationary preload hold, then released together;
+no intermediate settling waits are requested. Native interpolation is reviewed
+with the matching assigned-controller Sim trace rather than assumed identical
+to the continuous mathematical time law.
 
-The Menagerie model is pinned at revision
-\texttt{b0655057a9df2abe39ea7fc989914ba6f248301c}, with upstream licence retained.
-The simulation uses a 2~ms physics step and 10~ms clearance sampling. Velocity
-and gravity compensation are model-only and are not exported to hardware.
-\begin{center}
-\begin{tabular}{lr}\toprule
-Metric & Selected result\\\midrule
-Duration & 11.85 s\\
-Reference peak joint speed & 1.205083 rad/s\\
-Reference peak TCP speed & 0.414390 m/s\\
-Reference peak joint acceleration & 1.515468 rad/s$^2$\\
-Reference peak joint jerk & 6.223173 rad/s$^3$\\
-Minimum reference joint margin & 0.537287 rad\\
-Maximum model TCP tracking error & 0.252802 mm\\
-Minimum sampled simulated clearance & 8.179770 mm\\
-Forbidden contacts & 0\\\bottomrule
-\end{tabular}
-\end{center}
-The reference thresholds are 1.308997~rad/s, 0.45~m/s, 2.5~rad/s$^2$ and
-20~rad/s$^3$. The instantaneous simulated acceleration peaks at
-5.918084~rad/s$^2$, under a separate 6~rad/s$^2$ model criterion; sampled
-acceleration is 1.517358~rad/s$^2$. These are project acceptance criteria,
-not identified hardware capabilities. Collision checks enumerate forbidden
-geometry pairs and explicit mechanical exemptions. They remain finite nominal
-samples, not swept-volume proof or measured physical clearance.
-\begin{figure}[ht]\centering
-\includegraphics[width=.85\linewidth]{figures/simulation.png}
-\caption{Saved tracking and nominal clearance evidence.}
-\end{figure}
+The assigned controller is Lite6 serial \texttt{LI100605266F1A}, firmware
+\texttt{v2.7.1}, at the bench IP recorded in the local configuration. The saved
+native Sim review and the two physical journals share command digest prefix
+\texttt{7e0aa16840f89227}. Real telemetry explicitly reads actual joints using
+\texttt{is\_real=True} and retains target joints as a separate quantity.
 
-\section{Task 3: guarded SDK execution and preliminary evidence}
-The preserved SDK 1.18.4 adapter uses native buffered mode~0 joint blending,
-with a separately audited initial approach. Its 25~s reference uniformly scales
-the same joint curve. Exactly 265 commands are acknowledged during an owned
-stationary pause, followed by one resume. Intermediate blending radii are
-positive and at most 0.5~mm; the final command settles. The actual controller
-interpolation and timing require a matching native Studio trace. Firmware below
-1.5.20 is rejected rather than silently substituting stopped joint moves.
+The two physical attempts on 12 November are preserved. The first reached the
+end of the commanded motion but failed final fluidity acceptance: maximum
+sampled interior dwell 0.1946 s against 0.1500 s. The second completed in
+10.5819 s and passed, with maximum dwell 0.1116 s. Neither recorded nonzero
+controller error or warning codes during swing feedback. Its speed and
+acceleration plots are estimates derived from asynchronous actual-joint samples,
+not native high-rate velocity measurements. Both outcomes must remain visible
+when discussing repeatability.
 
-Safety gates retain explicit connection/execution opt-ins, serial confirmation,
-identity/firmware/SDK checks, measured TCP/world/payload, ready state/mode,
-reduced limits, empty queue, complete queue admission, path tracking and fluidity
-acceptance. Faults are not cleared automatically, calibration is not changed,
-and preexisting pauses/stops are not recovered. The physical E-stop is primary.
-See the commissioning guide for assumptions and operational limits.
-
-The earlier \texttt{high\_open} physical trial on 5 November took 29.609~s:
-7.187~s approach and 22.422~s swing, with ten intermediate stops. It is
-preliminary evidence motivating the continuous executor, not validation of the
-current selected trajectory. \textbf{The definitive current-swing experiment,
-its feedback/video and native review remain pending.}
+The project entry point is \texttt{executar.ps1}. Results and raw telemetry are
+under \texttt{results/physical/workflow/}; derived CSV and plots are under
+\texttt{results/analysis/20261112-candidato-real/}. Physical camera videos held
+by the students still need to be added and matched to these trials. The original
+geometry baseline remains separately recorded and is not silently replaced.
 
 \section{Task 4: built-in IK and independent reconstruction}
 The new task interface prepares at least 201 distributed poses of the current
