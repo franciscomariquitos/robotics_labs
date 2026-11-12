@@ -13,14 +13,19 @@ at the top, downswing, passage and follow-through. The design
 aimed to produce coordinated arm and wrist motion rather than
 a sequence of independent movements with stops between poses.
 
-The trajectory presented here is candidate V3. It retains the
-geometry of the selected swing while modifying its time
-parameterisation to increase downswing speed. The gripper remains open. In simulation, a ball is initially supported by a tee and is deliberately struck near its equator. The physical trials used the same robot motion without a ball; their joint measurements are replayed in the model to assess whether a ball at the proposed position would be contacted.
+A single swing trajectory was selected for simulation and physical
+execution. Its joint-space path and time parameterisation define
+one coordinated movement through the swing phases. The gripper
+remains open throughout. In simulation, a ball rests on a tee and
+is struck near its equator. The physical trials used the same
+commanded swing without a ball; their recorded joint measurements
+are replayed in the model to assess contact with a ball at the
+specified position.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth]{Images/06-swing-storyboard.png}
-    \caption{Representative configurations of the V3 reference:
+    \caption{Representative configurations of the selected trajectory:
     address, top of the backswing, downswing, passage and finish.
     The images are MuJoCo model reconstructions from a fixed
     camera. The displayed times refer to the mathematical
@@ -129,7 +134,7 @@ separately in the plots.
 
 \subsection{Time-dependent position and orientation}
 
-The trajectory was initially constructed in joint space.
+The trajectory is defined in joint space.
 Let
 \begin{equation}
     \mathbf{q}_{g}(s)
@@ -140,9 +145,9 @@ Let
 \end{equation}
 denote the geometric joint path of the selected swing.
 
-The parameter \(s\) retains the scale of the original reference,
-with \(s\in[0,11.85]\), but does not directly represent the
-execution time of candidate V3.
+The path parameter \(s\in[0,11.85]\) labels configurations
+along the swing. It is distinct from physical execution time
+\(t\).
 
 The construction uses polynomial segments with prescribed
 position, velocity and acceleration conditions at their
@@ -156,12 +161,12 @@ junctions. A generic quintic segment can be written as
 where the coefficients are determined by the conditions at
 both segment endpoints.
 
-The shape, smoothing and timing layers preserved in the project
-define the complete curve. The representative poses illustrate
+The geometric curve, smoothing functions and time law
+define the complete trajectory. The representative poses illustrate
 the movement but do not replace this definition.
 
-To modify speed without changing the path geometry, a monotonic
-time transformation was introduced:
+Progress along the path is defined by a strictly increasing
+time map:
 \begin{equation}
     h(s)=\frac{dt}{ds}>0,
     \qquad
@@ -247,7 +252,7 @@ orientation.
     \includegraphics[width=0.95\linewidth]
         {Images/02-pose-versus-time.pdf}
     \caption{Position, orientation quaternion and angular speed
-    magnitude versus V3 reference time. Solid position curves
+    magnitude versus analytical reference time. Solid position curves
     correspond to the virtual gripper point, while dotted curves
     correspond to the flange. The green region extends from the top to the intended central strike.}
     \label{fig:t2-pose}
@@ -258,7 +263,7 @@ Table~\ref{tab:t2-phases}.
 
 \begin{table}[htbp]
     \centering
-    \caption{Representative configurations of the V3 mathematical
+    \caption{Representative configurations of the mathematical
     reference trajectory.}
     \label{tab:t2-phases}
     \begin{tabular}{lrrrr}
@@ -274,7 +279,9 @@ Table~\ref{tab:t2-phases}.
     \end{tabular}
 \end{table}
 
-The contact phase is defined by the new tee-supported ball position. Its gripper pose and time differ from those associated with the former non-contact virtual marker; the joint path itself is unchanged.
+The contact phase corresponds to the first finger--ball contact
+in the simulated tee scene. Its time and gripper pose are
+evaluated on the selected trajectory.
 
 \subsection{Velocity-limit verification}
 
@@ -302,7 +309,7 @@ Table~\ref{tab:t2-speeds}.
 
 \begin{table}[htbp]
     \centering
-    \caption{Calculated maxima for the V3 mathematical reference.}
+    \caption{Calculated maxima for the selected mathematical reference.}
     \label{tab:t2-speeds}
     \begin{tabular}{lrr}
         \toprule
@@ -350,7 +357,7 @@ Table~\ref{tab:t2-joint-limits}.
 
 \begin{table}[htbp]
     \centering
-    \caption{Joint limits and observed V3 reference ranges.
+    \caption{Joint limits and observed reference ranges.
     All values are in degrees.}
     \label{tab:t2-joint-limits}
     \begin{tabular}{lrr}
@@ -416,7 +423,7 @@ Finger--ball contact & Intended & Predicted\\
 These are model-based finite-sample checks, not measured physical clearances or a continuous swept-volume proof. Cables and objects absent from the model are not covered.
 
 \subsection{Simulated momentum transfer and physical-motion evidence}
-The V3 mathematical reference lasts 8.347 s. To assess a central strike, the unchanged robot motion was prescribed in a separate MuJoCo scene containing a dynamic ball. The simulation step is 0.5 ms. The ball has an assumed mass of 0.046 kg and radius 0.02135 m. The chosen contact parameters include friction $(0.4,0.005,0.0001)$ and MuJoCo \texttt{solref} $(0.005,1)$. These are explicit model assumptions, not parameters identified from an impact experiment.
+The mathematical reference lasts 8.347 s. To assess the strike, this joint motion was prescribed in a MuJoCo scene containing a dynamic ball on a tee. The simulation step is 0.5 ms. The ball has an assumed mass of 0.046 kg and radius 0.02135 m. The chosen contact parameters include friction $(0.4,0.005,0.0001)$ and MuJoCo \texttt{solref} $(0.005,1)$. These are explicit model assumptions, not parameters identified from an impact experiment.
 
 The reference simulation predicts first contact at 5.5115 s and transfer of momentum sufficient to move the ball off the tee. The predicted outgoing horizontal speed is approximately 0.358 m/s, evaluated shortly after separation. The model peak normal contact force is approximately 5.26 N, and the time integral of its magnitude is approximately 0.0279 N\,s. These quantities support a simulated strike; they do not measure the force available from the real gripper. A short contact-window check with the time step halved to 0.25 ms preserved the first-contact time and changed the predicted peak force by about 0.6\%; this checks numerical sensitivity, not physical calibration.
 
@@ -438,7 +445,7 @@ The native controller Sim contains isolated raw target-speed peaks around 0.6865
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{Images/05-simulation-real-phase-comparison.pdf}
-\caption{Active TCP speed in the mathematical reference, raw native controller Sim and estimates from actual joint readbacks, aligned by geometric phase. Green shading extends to the new central-strike event. Sim and physical data use the same command sequence.}
+\caption{Active TCP speed in the mathematical reference, raw native controller Sim and estimates from actual joint readbacks, aligned by geometric phase. Green shading extends to the simulated central-strike event. Sim and physical data use the same command sequence.}
 \label{fig:t2-comparison}
 \end{figure}
 
@@ -471,7 +478,7 @@ positive acceleration at every joint.
 The developed trajectory reproduces the intended swing phases
 and satisfies the joint-range and velocity conditions in
 the reference evaluations.
-The updated scene includes intentional finger--ball contact and maintains separation from the tee and other arm parts in the evaluated configurations.
+The scene includes intentional finger--ball contact and maintains separation from the tee and other arm parts in the evaluated configurations.
 
 Physical execution confirms that the robot can perform the
 gesture, although speed variations and deceleration remain

@@ -99,7 +99,7 @@ def main():
     axes[2].set(xlabel="Analytical reference time (s)", ylabel="Angular speed (rad/s)")
     for ax in axes:
         ax.axvspan(top, passage, color="green", alpha=.1); ax.grid(alpha=.25)
-    fig.suptitle("Position and orientation functions: V3 analytical reference")
+    fig.suptitle("Selected swing: position and orientation functions")
     save(fig, "02-pose-versus-time")
 
     fig, axes = plt.subplots(3, 1, figsize=(12, 10), sharex=True, layout="constrained")

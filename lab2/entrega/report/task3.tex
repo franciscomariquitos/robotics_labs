@@ -11,13 +11,13 @@ The chosen backend is native position mode, referred to as mode 0, with joint bl
 
 The controller follows its own interpolated time law. The implementation aims to reproduce the selected geometric swing with continuous transitions, rather than assuming that each mathematical sample is reached at its original timestamp. Consequently, the 8.347 s mathematical reference, the 20 s planning argument and the measured physical swing duration describe different quantities.
 
-The physical trials contained no ball or tee. The central-strike scene introduced in Task 2 is an offline model extension using the same joint motion. Its predicted ball impact must be distinguished from the robot motion actually executed in the laboratory.
+The physical trials contained no ball or tee. The central-strike simulation in Task 2 evaluates the selected swing with a model ball and tee. Its predicted ball impact must be distinguished from the robot motion actually executed in the laboratory.
 
 \subsection{Software organisation and command representation}
 
 The implementation is divided into a small number of operational components:
 \begin{itemize}
-    \item \texttt{executar.ps1} selects the baseline or candidate configuration and dispatches either native Sim acquisition or physical execution.
+    \item \texttt{executar.ps1} loads the configuration for the selected trajectory and dispatches either native Sim acquisition or physical execution.
     \item \texttt{scripts/buffered\_golf\_session.py} provides the Python command-line interface for planning, native Sim recording and real execution.
     \item \texttt{lite6lab/robot/continuous\_swing.py} builds the approach, checks the matching native review, sends the queue and monitors the complete motion.
     \item \texttt{lite6lab/robot/queue\_admission.py} implements the stationary preload and single-resume protocol.
@@ -27,7 +27,7 @@ Each swing command is represented by
 \begin{equation}
 C_k=\left(\mathbf{q}_k,v_k,a_k,r_k\right),\qquad k=1,\ldots,N,
 \end{equation}
-where $\mathbf{q}_k$ contains six absolute joint targets, $v_k$ and $a_k$ are command-level joint speed and acceleration parameters, and $r_k$ is the blending radius. Candidate V3 contains $N=60$ commands.
+where $\mathbf{q}_k$ contains six absolute joint targets, $v_k$ and $a_k$ are command-level joint speed and acceleration parameters, and $r_k$ is the blending radius. The selected trajectory is executed with $N=60$ commands.
 
 The SDK calls use \texttt{is\_radian=True}; angles, joint speeds and joint accelerations are therefore expressed in rad, rad/s and rad/s$^2$. The blending radius remains expressed in millimetres. For this queue, the maximum command speed is 1.7753 rad/s and the maximum acceleration parameter is 11.6762 rad/s$^2$. These command parameters are not measured peak joint velocities or accelerations.
 
@@ -64,13 +64,13 @@ Before any approach motion, the script checks the selected robot identity, firmw
 
 The initial approach is rebuilt from the actual starting configuration to the swing address. It is checked separately from the swing, sent as a non-blended joint move, and observed until the address is reached and the queue is empty. Starting the swing from an assumed or previous terminal pose would not provide the same verification.
 
-Native Sim acquisition is performed with the laboratory controller already set to simulation. The script then records that controller's interpolated target motion. The saved Sim trace and physical plan are matched using a SHA-256 command identifier covering the command sequence and associated planning metadata. The V3 Sim and both physical attempts share the prefix \texttt{7e0aa16840f89227}.
+Native Sim acquisition is performed with the laboratory controller already set to simulation. The script then records that controller's interpolated target motion. The saved Sim trace and physical plan are matched using a SHA-256 command identifier covering the command sequence and associated planning metadata. The Sim trace and both physical attempts for the selected trajectory share the prefix \texttt{7e0aa16840f89227}.
 
 This check establishes that the reviewed native queue corresponds to the queue being transmitted. It does not make simulated target joints equivalent to physical joint measurements, or qualify the later simulated ball impact as a physical experiment.
 
 \subsection{Stationary queue admission and execution}
 
-Sending a command and waiting for its completion before sending the next would impose separate settling conditions. Instead, the complete V3 queue is admitted before the swing starts, using \texttt{wait=False} and intermediate blending.
+Sending a command and waiting for its completion before sending the next would impose separate settling conditions. Instead, the complete swing queue is admitted before the swing starts, using \texttt{wait=False} and intermediate blending.
 
 The protocol is:
 \begin{enumerate}
@@ -186,7 +186,7 @@ Interior low-motion intervals with $\nu_k<0.005$ rad/s are accumulated. The firs
 
 \begin{table}[H]
 \centering
-\caption{Two physical V3 attempts, both performed without a ball.}
+\caption{Two physical attempts of the selected trajectory, both performed without a ball.}
 \label{tab:t3-results}
 \begin{tabular}{lrr}
 \toprule
@@ -218,15 +218,15 @@ TCP speeds in Table~\ref{tab:t3-results} were estimated from actual joint differ
 
 \subsection{Reproduction and evidence}
 
-The physical V3 workflow is selected with
+Physical execution of the selected trajectory is launched with
 \begingroup\small
 \begin{verbatim}
 powershell -NoProfile -ExecutionPolicy Bypass -File `
   .\executar.ps1 -Perfil candidato -Acao real
 \end{verbatim}
 \endgroup
-The corresponding Python entry point is \texttt{scripts/buffered\_golf\_session.py run}, using the V3 candidate, measured local bench configuration and its matching native review. The wrapper supplies explicit connection/execution arguments and creates a timestamped output path.
+The profile identifier \texttt{candidato} selects the trajectory reported in Tasks 2 and 3. The corresponding Python entry point is \texttt{scripts/buffered\_golf\_session.py run}, using that trajectory, measured local bench configuration and its matching native review. The wrapper supplies explicit connection/execution arguments and creates a timestamped output path.
 
 Each attempt has a JSONL journal; successful execution additionally produces a final JSON result. The original journals, accepted result and native Sim records are preserved in \texttt{report/evidence/selected-controller-records.zip}, with SHA-256 hashes. Derived Task 3 metrics are in \texttt{report/task3\_metrics.json}; the figures can be reproduced offline using \texttt{research/tools/build\_task3\_figures.py}.
 
-The available evidence demonstrates native SDK command execution and measured joint motion for the selected swing. It does not demonstrate a physical ball strike, identify impact forces or establish absolute Cartesian accuracy. The ball-strike prediction in Task 2 remains a separate model experiment using the unchanged joint path and recorded physical motion.
+The available evidence demonstrates native SDK command execution and measured joint motion for the selected swing. It does not demonstrate a physical ball strike, identify impact forces or establish absolute Cartesian accuracy. The ball-strike prediction in Task 2 is a model experiment using the selected joint trajectory and recorded physical motion.
