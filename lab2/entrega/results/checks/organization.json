@@ -1,0 +1,24 @@
+{
+  "profiles": [
+    {
+      "profile": "baseline",
+      "package": "trajectories/baseline",
+      "config": "config/baseline.local.json",
+      "review_present": true
+    },
+    {
+      "profile": "candidato",
+      "package": "trajectories/candidato",
+      "config": "config/candidato.local.json",
+      "review_present": false
+    }
+  ],
+  "operational_scripts": 5,
+  "active_trajectories": 2,
+  "discovered_tests": 362,
+  "discovery_import_errors": 0,
+  "offline_baseline_plan_passed": true,
+  "physical_motion_sent": false,
+  "targeted_tests_passed": 75,
+  "full_suite_executed": false
+}

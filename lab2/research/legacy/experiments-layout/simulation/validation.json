@@ -1,0 +1,107 @@
+{
+  "original_suite": {
+    "tests": 167,
+    "elapsed_s": 140.154,
+    "passed": true,
+    "log_sha256": "dfa963cf9475835464386171aa43f34f2bdc3d3b2e288a839563c20ab172084c"
+  },
+  "academic_suite": {
+    "tests": 176,
+    "elapsed_s": 272.959,
+    "passed": true,
+    "log_sha256": "cbf747824350e9be20ac76e5ce6dfcbbe5e15476b47adfbade26044895aaeeb9"
+  },
+  "commands": {
+    "passed": true,
+    "platform": "Windows PowerShell / CPython 3.12.10",
+    "commands": [
+      {
+        "command": "help",
+        "exit_code": 0,
+        "reused_previously_successful_check": true
+      },
+      {
+        "command": "fk",
+        "exit_code": 0,
+        "reused_previously_successful_check": true
+      },
+      {
+        "command": "simulate",
+        "exit_code": 0,
+        "reused_previously_successful_check": true
+      },
+      {
+        "command": "verify-only",
+        "exit_code": 0,
+        "reused_previously_successful_check": true
+      },
+      {
+        "command": "ik",
+        "exit_code": 0,
+        "reused_previously_successful_check": true
+      },
+      {
+        "command": "robot",
+        "exit_code": 0,
+        "reused_previously_successful_check": true
+      },
+      {
+        "command": "plan",
+        "exit_code": 0,
+        "reused_previously_successful_check": true
+      },
+      {
+        "command": "run-help",
+        "exit_code": 0,
+        "reused_previously_successful_check": true
+      },
+      {
+        "command": "studio-help",
+        "exit_code": 0,
+        "reused_previously_successful_check": true
+      },
+      {
+        "command": "ik-help",
+        "exit_code": 0,
+        "reused_previously_successful_check": true
+      },
+      {
+        "command": "analysis-help",
+        "exit_code": 0,
+        "reused_previously_successful_check": true
+      },
+      {
+        "command": "artifacts",
+        "exit_code": 0
+      },
+      {
+        "command": "launcher-check",
+        "exit_code": 0
+      }
+    ],
+    "report_six_symbolic_matrices": {
+      "configurations": 64,
+      "max_absolute_difference": 4.996003610813204e-16,
+      "tolerance": 1e-15
+    },
+    "GUI_preview": "Unchanged GIF and MP4 hashes; interactive viewer not opened during validation",
+    "physical_commands": "Only help/argument validation and existing mocked tests; no connection attempted",
+    "latex_compiled": false
+  },
+  "readiness_passed": true,
+  "offscreen_render_passed": true,
+  "equivalence_passed": true,
+  "original_inventoried_files_unchanged": true,
+  "original_git_index_unchanged": true,
+  "no_lab1_changes_by_this_task": true,
+  "physical_robot_connections": 0,
+  "physical_motion": 0,
+  "github_pushes": 0,
+  "pending": [
+    "Current selected-swing manufacturer IK",
+    "Matching native-controller/Studio queue review",
+    "Definitive supervised physical swing with feedback and video",
+    "Independent physical accuracy/clearance measurement"
+  ],
+  "limitation": "LaTeX compiler unavailable; source checked, portable PDF generated separately"
+}

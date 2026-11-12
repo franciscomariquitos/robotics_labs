@@ -1,0 +1,890 @@
+[
+  {
+    "from": "entrega/experiments/docker_virtual/20261111",
+    "to": "research/trajectories/20261111"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261111-accelerating-configured",
+    "to": "research/trajectories/20261111-accelerating-configured"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261111-accelerating-configured-final",
+    "to": "research/trajectories/20261111-accelerating-configured-final"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261111-accelerating-configured-v3",
+    "to": "research/trajectories/20261111-accelerating-configured-v3"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261111-accelerating-docker",
+    "to": "research/trajectories/20261111-accelerating-docker"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261111-accelerating-nominal",
+    "to": "research/trajectories/20261111-accelerating-nominal"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261111-accelerating-nominal-impact47",
+    "to": "research/trajectories/20261111-accelerating-nominal-impact47"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261111-accelerating-nominal-v3",
+    "to": "research/trajectories/20261111-accelerating-nominal-v3"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261111-continuous-timing",
+    "to": "research/trajectories/20261111-continuous-timing"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261111-fast",
+    "to": "research/trajectories/20261111-fast"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261111-golf-downswing",
+    "to": "research/trajectories/20261111-golf-downswing"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261111-golf-downswing-v2",
+    "to": "research/trajectories/20261111-golf-downswing-v2"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261111-positive-acceleration",
+    "to": "research/trajectories/20261111-positive-acceleration"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261111-positive-acceleration-nominal",
+    "to": "research/trajectories/20261111-positive-acceleration-nominal"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261111-queue-qualification",
+    "to": "research/trajectories/20261111-queue-qualification"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261111-smooth",
+    "to": "research/trajectories/20261111-smooth"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261111-speed-priority",
+    "to": "research/trajectories/20261111-speed-priority"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261111-speed-priority-configured",
+    "to": "research/trajectories/20261111-speed-priority-configured"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261111-speed-priority-nominal",
+    "to": "research/trajectories/20261111-speed-priority-nominal"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261111-tcp-limit-correction",
+    "to": "research/trajectories/20261111-tcp-limit-correction"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261112-downswing-active-v6",
+    "to": "research/trajectories/20261112-downswing-active-v6"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261112-downswing-coarse-v5",
+    "to": "research/trajectories/20261112-downswing-coarse-v5"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261112-downswing-resampled-v4",
+    "to": "research/trajectories/20261112-downswing-resampled-v4"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261112-downswing-tuned-v1",
+    "to": "research/trajectories/20261112-downswing-tuned-v1"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261112-downswing-tuned-v2",
+    "to": "research/trajectories/20261112-downswing-tuned-v2"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261112-downswing-tuned-v3",
+    "to": "entrega/trajectories/candidato"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261112-fast-active-zero",
+    "to": "research/trajectories/20261112-fast-active-zero"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261112-fast-active-zero-v2",
+    "to": "entrega/trajectories/baseline"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261112-golfer-active-zero",
+    "to": "research/trajectories/20261112-golfer-active-zero"
+  },
+  {
+    "from": "entrega/experiments/docker_virtual/20261112-tcp100-reduced25",
+    "to": "research/trajectories/20261112-tcp100-reduced25"
+  },
+  {
+    "from": "entrega/experiments",
+    "to": "research/legacy/experiments-layout"
+  },
+  {
+    "from": "entrega/scripts/archive_successful_real_20261112.py",
+    "to": "research/tools/archive_successful_real_20261112.py"
+  },
+  {
+    "from": "entrega/scripts/audit_accelerating_docker.py",
+    "to": "research/tools/audit_accelerating_docker.py"
+  },
+  {
+    "from": "entrega/scripts/audit_faster_golf_docker.py",
+    "to": "research/tools/audit_faster_golf_docker.py"
+  },
+  {
+    "from": "entrega/scripts/audit_qualified_queue.py",
+    "to": "research/tools/audit_qualified_queue.py"
+  },
+  {
+    "from": "entrega/scripts/audit_studio_trial.py",
+    "to": "research/tools/audit_studio_trial.py"
+  },
+  {
+    "from": "entrega/scripts/check_lab_ready.cmd",
+    "to": "research/tools/check_lab_ready.cmd"
+  },
+  {
+    "from": "entrega/scripts/compare_speed_uniformity.py",
+    "to": "research/tools/compare_speed_uniformity.py"
+  },
+  {
+    "from": "entrega/scripts/docker_accelerating_worker.py",
+    "to": "research/tools/docker_accelerating_worker.py"
+  },
+  {
+    "from": "entrega/scripts/docker_continuous_servo.py",
+    "to": "research/tools/docker_continuous_servo.py"
+  },
+  {
+    "from": "entrega/scripts/docker_qualified_queue.py",
+    "to": "research/tools/docker_qualified_queue.py"
+  },
+  {
+    "from": "entrega/scripts/docker_servo_worker.py",
+    "to": "research/tools/docker_servo_worker.py"
+  },
+  {
+    "from": "entrega/scripts/docker_studio.py",
+    "to": "research/tools/docker_studio.py"
+  },
+  {
+    "from": "entrega/scripts/export_equivalence.py",
+    "to": "research/tools/export_equivalence.py"
+  },
+  {
+    "from": "entrega/scripts/lab_day.ps1",
+    "to": "research/tools/lab_day.ps1"
+  },
+  {
+    "from": "entrega/scripts/lab_session_probe.py",
+    "to": "research/tools/lab_session_probe.py"
+  },
+  {
+    "from": "entrega/scripts/linux_golf_session.py",
+    "to": "research/tools/linux_golf_session.py"
+  },
+  {
+    "from": "entrega/scripts/physical_j1_test.py",
+    "to": "research/tools/physical_j1_test.py"
+  },
+  {
+    "from": "entrega/scripts/physical_slow_swing.py",
+    "to": "research/tools/physical_slow_swing.py"
+  },
+  {
+    "from": "entrega/scripts/plot_variant_sim_review.py",
+    "to": "research/tools/plot_variant_sim_review.py"
+  },
+  {
+    "from": "entrega/scripts/prepare_lab_day.py",
+    "to": "research/tools/prepare_lab_day.py"
+  },
+  {
+    "from": "entrega/scripts/preserve_live_evidence.py",
+    "to": "research/tools/preserve_live_evidence.py"
+  },
+  {
+    "from": "entrega/scripts/qualify_servo_timing.py",
+    "to": "research/tools/qualify_servo_timing.py"
+  },
+  {
+    "from": "entrega/scripts/quantify_tcp_sampling.py",
+    "to": "research/tools/quantify_tcp_sampling.py"
+  },
+  {
+    "from": "entrega/scripts/render_docker_capture.py",
+    "to": "research/tools/render_docker_capture.py"
+  },
+  {
+    "from": "entrega/scripts/render_docker_replay.py",
+    "to": "research/tools/render_docker_replay.py"
+  },
+  {
+    "from": "entrega/scripts/resample_downswing_20261112.py",
+    "to": "research/tools/resample_downswing_20261112.py"
+  },
+  {
+    "from": "entrega/scripts/review_virtual_speed_transients.py",
+    "to": "research/tools/review_virtual_speed_transients.py"
+  },
+  {
+    "from": "entrega/scripts/studio_trial.py",
+    "to": "research/tools/studio_trial.py"
+  },
+  {
+    "from": "entrega/scripts/summarize_downswing_trials.py",
+    "to": "research/tools/summarize_downswing_trials.py"
+  },
+  {
+    "from": "entrega/scripts/testar_variantes_20261112.ps1",
+    "to": "research/tools/testar_variantes_20261112.ps1"
+  },
+  {
+    "from": "entrega/scripts/tune_downswing_20261112.py",
+    "to": "research/tools/tune_downswing_20261112.py"
+  },
+  {
+    "from": "entrega/config/bench_20261112.local.json",
+    "to": "research/config/bench_20261112.local.json"
+  },
+  {
+    "from": "entrega/config/bench_20261112_104725.local.json",
+    "to": "research/config/bench_20261112_104725.local.json"
+  },
+  {
+    "from": "entrega/config/fast_session_config.local.json",
+    "to": "research/config/fast_session_config.local.json"
+  },
+  {
+    "from": "entrega/config/physical_j1_test.local.json",
+    "to": "research/config/physical_j1_test.local.json"
+  },
+  {
+    "from": "entrega/config/README.md",
+    "to": "research/config/README.md"
+  },
+  {
+    "from": "entrega/config/session_config.local.json",
+    "to": "research/config/session_config.local.json"
+  },
+  {
+    "from": "entrega/config/studio_conservative_config.local.json",
+    "to": "research/config/studio_conservative_config.local.json"
+  },
+  {
+    "from": "entrega/config/studio_diagnostic_config.local.json",
+    "to": "research/config/studio_diagnostic_config.local.json"
+  },
+  {
+    "from": "entrega/docs",
+    "to": "research/docs"
+  },
+  {
+    "from": "entrega/archive",
+    "to": "research/archive"
+  },
+  {
+    "from": "entrega/START_HERE.md",
+    "to": "research/docs/START_HERE.md"
+  },
+  {
+    "from": "entrega/EXECUTAR_REAL_20261112.md",
+    "to": "research/docs/EXECUTAR_REAL_20261112.md"
+  },
+  {
+    "from": "entrega/AFINACAO_DOWNSWING.md",
+    "to": "research/docs/AFINACAO_DOWNSWING.md"
+  },
+  {
+    "from": "entrega/REFERENCE_ANALYSIS.md",
+    "to": "research/docs/REFERENCE_ANALYSIS.md"
+  },
+  {
+    "from": ".preservation/.gitignore",
+    "to": "research/archives/.gitignore"
+  },
+  {
+    "from": ".preservation/academic-comparison",
+    "to": "research/archives/academic-comparison"
+  },
+  {
+    "from": ".preservation/academic-final-tests.log",
+    "to": "research/archives/academic-final-tests.log"
+  },
+  {
+    "from": ".preservation/academic-tests.log",
+    "to": "research/archives/academic-tests.log"
+  },
+  {
+    "from": ".preservation/baseline",
+    "to": "research/archives/baseline"
+  },
+  {
+    "from": ".preservation/branches.json",
+    "to": "research/archives/branches.json"
+  },
+  {
+    "from": ".preservation/checksums.json",
+    "to": "research/archives/checksums.json"
+  },
+  {
+    "from": ".preservation/check_commands.py",
+    "to": "research/archives/check_commands.py"
+  },
+  {
+    "from": ".preservation/cleanup-tools-20261112.local.manifest.json",
+    "to": "research/archives/cleanup-tools-20261112.local.manifest.json"
+  },
+  {
+    "from": ".preservation/cleanup-tools-20261112.local.zip",
+    "to": "research/archives/cleanup-tools-20261112.local.zip"
+  },
+  {
+    "from": ".preservation/command-checks",
+    "to": "research/archives/command-checks"
+  },
+  {
+    "from": ".preservation/compact_history.py",
+    "to": "research/archives/compact_history.py"
+  },
+  {
+    "from": ".preservation/compare_versions.py",
+    "to": "research/archives/compare_versions.py"
+  },
+  {
+    "from": ".preservation/create_branches.py",
+    "to": "research/archives/create_branches.py"
+  },
+  {
+    "from": ".preservation/delivery",
+    "to": "research/archives/delivery"
+  },
+  {
+    "from": ".preservation/development-source.zip",
+    "to": "research/archives/development-source.zip"
+  },
+  {
+    "from": ".preservation/document_code.py",
+    "to": "research/archives/document_code.py"
+  },
+  {
+    "from": ".preservation/entrega-archive-workflow-before-20261112-20261112.local.manifest.json",
+    "to": "research/archives/entrega-archive-workflow-before-20261112-20261112.local.manifest.json"
+  },
+  {
+    "from": ".preservation/entrega-archive-workflow-before-20261112-20261112.local.zip",
+    "to": "research/archives/entrega-archive-workflow-before-20261112-20261112.local.zip"
+  },
+  {
+    "from": ".preservation/excluded-academic",
+    "to": "research/archives/excluded-academic"
+  },
+  {
+    "from": ".preservation/final-preservation-manifest.json",
+    "to": "research/archives/final-preservation-manifest.json"
+  },
+  {
+    "from": ".preservation/finalize_equivalence.py",
+    "to": "research/archives/finalize_equivalence.py"
+  },
+  {
+    "from": ".preservation/finalize_validation.py",
+    "to": "research/archives/finalize_validation.py"
+  },
+  {
+    "from": ".preservation/finish_organization.py",
+    "to": "research/archives/finish_organization.py"
+  },
+  {
+    "from": ".preservation/fix_environment_docs.py",
+    "to": "research/archives/fix_environment_docs.py"
+  },
+  {
+    "from": ".preservation/inventory.json",
+    "to": "research/archives/inventory.json"
+  },
+  {
+    "from": ".preservation/organization",
+    "to": "research/archives/organization"
+  },
+  {
+    "from": ".preservation/ORGANIZATION.md",
+    "to": "research/archives/ORGANIZATION.md"
+  },
+  {
+    "from": ".preservation/organize_versions.py",
+    "to": "research/archives/organize_versions.py"
+  },
+  {
+    "from": ".preservation/original-request.txt",
+    "to": "research/archives/original-request.txt"
+  },
+  {
+    "from": ".preservation/original-tests.log",
+    "to": "research/archives/original-tests.log"
+  },
+  {
+    "from": ".preservation/package-smoke-0.txt",
+    "to": "research/archives/package-smoke-0.txt"
+  },
+  {
+    "from": ".preservation/package-smoke-1.txt",
+    "to": "research/archives/package-smoke-1.txt"
+  },
+  {
+    "from": ".preservation/package-smoke-2.txt",
+    "to": "research/archives/package-smoke-2.txt"
+  },
+  {
+    "from": ".preservation/package-smoke-2fb5f284ead6",
+    "to": "research/archives/package-smoke-2fb5f284ead6"
+  },
+  {
+    "from": ".preservation/package-smoke-3.txt",
+    "to": "research/archives/package-smoke-3.txt"
+  },
+  {
+    "from": ".preservation/package-smoke-4.txt",
+    "to": "research/archives/package-smoke-4.txt"
+  },
+  {
+    "from": ".preservation/package_delivery.py",
+    "to": "research/archives/package_delivery.py"
+  },
+  {
+    "from": ".preservation/prepare_true_refactor_audit.py",
+    "to": "research/archives/prepare_true_refactor_audit.py"
+  },
+  {
+    "from": ".preservation/preserve.py",
+    "to": "research/archives/preserve.py"
+  },
+  {
+    "from": ".preservation/private-local-evidence.zip",
+    "to": "research/archives/private-local-evidence.zip"
+  },
+  {
+    "from": ".preservation/RECOVERY.md",
+    "to": "research/archives/RECOVERY.md"
+  },
+  {
+    "from": ".preservation/report-first-page.png",
+    "to": "research/archives/report-first-page.png"
+  },
+  {
+    "from": ".preservation/report-last-page.png",
+    "to": "research/archives/report-last-page.png"
+  },
+  {
+    "from": ".preservation/research-20261112.local.manifest.json",
+    "to": "research/archives/research-20261112.local.manifest.json"
+  },
+  {
+    "from": ".preservation/research-20261112.local.zip",
+    "to": "research/archives/research-20261112.local.zip"
+  },
+  {
+    "from": ".preservation/research.index",
+    "to": "research/archives/research.index"
+  },
+  {
+    "from": ".preservation/restructure_code.py",
+    "to": "research/archives/restructure_code.py"
+  },
+  {
+    "from": ".preservation/review_comments.py",
+    "to": "research/archives/review_comments.py"
+  },
+  {
+    "from": ".preservation/seal.py",
+    "to": "research/archives/seal.py"
+  },
+  {
+    "from": ".preservation/true-refactor-audit-20261108",
+    "to": "research/archives/true-refactor-audit-20261108"
+  },
+  {
+    "from": ".preservation/validate_organization.py",
+    "to": "research/archives/validate_organization.py"
+  },
+  {
+    "from": ".preservation/write_audit.py",
+    "to": "research/archives/write_audit.py"
+  },
+  {
+    "from": ".preservation/__pycache__",
+    "to": "research/archives/__pycache__"
+  },
+  {
+    "from": "entrega/results/lab_day",
+    "to": "research/results/lab_day"
+  },
+  {
+    "from": "entrega/results/videos",
+    "to": "research/results/videos"
+  },
+  {
+    "from": "entrega/results/analysis/20261111-downswing",
+    "to": "research/results/analysis/20261111-downswing"
+  },
+  {
+    "from": "entrega/results/analysis/20261111-positive-acceleration",
+    "to": "research/results/analysis/20261111-positive-acceleration"
+  },
+  {
+    "from": "entrega/results/analysis/20261111-positive-acceleration-active-tcp-audit.json",
+    "to": "research/results/analysis/20261111-positive-acceleration-active-tcp-audit.json"
+  },
+  {
+    "from": "entrega/results/analysis/20261111-positive-acceleration-final-readiness.json",
+    "to": "research/results/analysis/20261111-positive-acceleration-final-readiness.json"
+  },
+  {
+    "from": "entrega/results/analysis/20261111-positive-acceleration-final-tests.json",
+    "to": "research/results/analysis/20261111-positive-acceleration-final-tests.json"
+  },
+  {
+    "from": "entrega/results/analysis/20261111-positive-acceleration-offline-ready.json",
+    "to": "research/results/analysis/20261111-positive-acceleration-offline-ready.json"
+  },
+  {
+    "from": "entrega/results/analysis/20261111-positive-acceleration-tests.json",
+    "to": "research/results/analysis/20261111-positive-acceleration-tests.json"
+  },
+  {
+    "from": "entrega/results/analysis/20261111-positive-acceleration-windows-final-plan.json",
+    "to": "research/results/analysis/20261111-positive-acceleration-windows-final-plan.json"
+  },
+  {
+    "from": "entrega/results/analysis/20261111-positive-acceleration-windows-plan.json",
+    "to": "research/results/analysis/20261111-positive-acceleration-windows-plan.json"
+  },
+  {
+    "from": "entrega/results/analysis/20261111-queue-qualification",
+    "to": "research/results/analysis/20261111-queue-qualification"
+  },
+  {
+    "from": "entrega/results/analysis/20261111-speed-priority",
+    "to": "research/results/analysis/20261111-speed-priority"
+  },
+  {
+    "from": "entrega/results/analysis/20261112-faster-golf-comparison",
+    "to": "research/results/analysis/20261112-faster-golf-comparison"
+  },
+  {
+    "from": "entrega/results/analysis/20261112-tcp100-reduced25",
+    "to": "research/results/analysis/20261112-tcp100-reduced25"
+  },
+  {
+    "from": "entrega/results/docker/20261111",
+    "to": "research/results/docker/20261111"
+  },
+  {
+    "from": "entrega/results/docker/20261112/downswing-active-v6",
+    "to": "research/results/docker/20261112/downswing-active-v6"
+  },
+  {
+    "from": "entrega/results/docker/20261112/downswing-coarse-v5",
+    "to": "research/results/docker/20261112/downswing-coarse-v5"
+  },
+  {
+    "from": "entrega/results/docker/20261112/downswing-resampled-v4",
+    "to": "research/results/docker/20261112/downswing-resampled-v4"
+  },
+  {
+    "from": "entrega/results/docker/20261112/downswing-tuned-v1",
+    "to": "research/results/docker/20261112/downswing-tuned-v1"
+  },
+  {
+    "from": "entrega/results/docker/20261112/downswing-tuned-v2",
+    "to": "research/results/docker/20261112/downswing-tuned-v2"
+  },
+  {
+    "from": "entrega/results/docker/20261112/downswing-tuned-v3",
+    "to": "research/results/docker/20261112/downswing-tuned-v3"
+  },
+  {
+    "from": "entrega/results/docker/20261112/downswing-tuned-v3-restarted",
+    "to": "research/results/docker/20261112/downswing-tuned-v3-restarted"
+  },
+  {
+    "from": "entrega/results/docker/20261112/downswing-tuned-v3-retry",
+    "to": "research/results/docker/20261112/downswing-tuned-v3-retry"
+  },
+  {
+    "from": "entrega/results/docker/20261112/golfer-active-zero",
+    "to": "research/results/docker/20261112/golfer-active-zero"
+  },
+  {
+    "from": "entrega/results/docker/20261112/tcp100-reduced25-continuous-01",
+    "to": "research/results/docker/20261112/tcp100-reduced25-continuous-01"
+  },
+  {
+    "from": "entrega/results/docker/20261112/tcp100-reduced25-continuous-02",
+    "to": "research/results/docker/20261112/tcp100-reduced25-continuous-02"
+  },
+  {
+    "from": "entrega/results/docker/20261112/tcp100-reduced25-stopped-01",
+    "to": "research/results/docker/20261112/tcp100-reduced25-stopped-01"
+  },
+  {
+    "from": "entrega/results/physical/20261110-150512-356",
+    "to": "research/results/physical/20261110-150512-356"
+  },
+  {
+    "from": "entrega/results/physical/20261110-163131-366",
+    "to": "research/results/physical/20261110-163131-366"
+  },
+  {
+    "from": "entrega/results/physical/20261110-163312-582",
+    "to": "research/results/physical/20261110-163312-582"
+  },
+  {
+    "from": "entrega/results/physical/20261110-163414-414",
+    "to": "research/results/physical/20261110-163414-414"
+  },
+  {
+    "from": "entrega/results/physical/20261110-164241-316",
+    "to": "research/results/physical/20261110-164241-316"
+  },
+  {
+    "from": "entrega/results/physical/20261110-164507-342",
+    "to": "research/results/physical/20261110-164507-342"
+  },
+  {
+    "from": "entrega/results/physical/20261110-164533-171",
+    "to": "research/results/physical/20261110-164533-171"
+  },
+  {
+    "from": "entrega/results/physical/20261110-172503-282",
+    "to": "research/results/physical/20261110-172503-282"
+  },
+  {
+    "from": "entrega/results/physical/20261110-172933-554",
+    "to": "research/results/physical/20261110-172933-554"
+  },
+  {
+    "from": "entrega/results/physical/20261110-173130-371",
+    "to": "research/results/physical/20261110-173130-371"
+  },
+  {
+    "from": "entrega/results/physical/20261110-173734-225",
+    "to": "research/results/physical/20261110-173734-225"
+  },
+  {
+    "from": "entrega/results/physical/20261110-174202-226",
+    "to": "research/results/physical/20261110-174202-226"
+  },
+  {
+    "from": "entrega/results/physical/20261110-174629-252",
+    "to": "research/results/physical/20261110-174629-252"
+  },
+  {
+    "from": "entrega/results/physical/20261110-175550-946",
+    "to": "research/results/physical/20261110-175550-946"
+  },
+  {
+    "from": "entrega/results/physical/20261110-180504-492",
+    "to": "research/results/physical/20261110-180504-492"
+  },
+  {
+    "from": "entrega/results/physical/20261110-182336-477605",
+    "to": "research/results/physical/20261110-182336-477605"
+  },
+  {
+    "from": "entrega/results/physical/20261110-183204-045389",
+    "to": "research/results/physical/20261110-183204-045389"
+  },
+  {
+    "from": "entrega/results/physical/20261110-183840-615745",
+    "to": "research/results/physical/20261110-183840-615745"
+  },
+  {
+    "from": "entrega/results/physical/20261110-184022-082395",
+    "to": "research/results/physical/20261110-184022-082395"
+  },
+  {
+    "from": "entrega/results/physical/20261110-184352-579215",
+    "to": "research/results/physical/20261110-184352-579215"
+  },
+  {
+    "from": "entrega/results/physical/20261110-184418-348374",
+    "to": "research/results/physical/20261110-184418-348374"
+  },
+  {
+    "from": "entrega/results/physical/20261110-185106-635390",
+    "to": "research/results/physical/20261110-185106-635390"
+  },
+  {
+    "from": "entrega/results/physical/20261110-185228-473270",
+    "to": "research/results/physical/20261110-185228-473270"
+  },
+  {
+    "from": "entrega/results/physical/20261110-185237-059601",
+    "to": "research/results/physical/20261110-185237-059601"
+  },
+  {
+    "from": "entrega/results/physical/20261112-real-success-baseline",
+    "to": "research/results/physical/20261112-real-success-baseline"
+  },
+  {
+    "from": "entrega/results/physical/bench-20261112-094055",
+    "to": "research/results/physical/bench-20261112-094055"
+  },
+  {
+    "from": "entrega/results/physical/bench-20261112-104725",
+    "to": "research/results/physical/bench-20261112-104725"
+  },
+  {
+    "from": "entrega/results/physical/real-20261112-112756-320.jsonl",
+    "to": "research/results/physical/real-20261112-112756-320.jsonl"
+  },
+  {
+    "from": "entrega/results/physical/real-20261112-113330-352-diagnostico",
+    "to": "research/results/physical/real-20261112-113330-352-diagnostico"
+  },
+  {
+    "from": "entrega/results/physical/real-20261112-113330-352.jsonl",
+    "to": "research/results/physical/real-20261112-113330-352.jsonl"
+  },
+  {
+    "from": "entrega/results/physical/real-20261112-114216-761-diagnostico",
+    "to": "research/results/physical/real-20261112-114216-761-diagnostico"
+  },
+  {
+    "from": "entrega/results/physical/real-20261112-114216-761.jsonl",
+    "to": "research/results/physical/real-20261112-114216-761.jsonl"
+  },
+  {
+    "from": "entrega/results/physical/real-20261112-114937-327.jsonl",
+    "to": "research/results/physical/real-20261112-114937-327.jsonl"
+  },
+  {
+    "from": "entrega/results/physical/real-20261112-115059-073.jsonl",
+    "to": "research/results/physical/real-20261112-115059-073.jsonl"
+  },
+  {
+    "from": "entrega/results/physical/real-20261112-120500-121-diagnostico",
+    "to": "research/results/physical/real-20261112-120500-121-diagnostico"
+  },
+  {
+    "from": "entrega/results/physical/real-20261112-120500-121.jsonl",
+    "to": "research/results/physical/real-20261112-120500-121.jsonl"
+  },
+  {
+    "from": "entrega/results/physical/real-20261112-121014-766.json",
+    "to": "research/results/physical/real-20261112-121014-766.json"
+  },
+  {
+    "from": "entrega/results/physical/real-20261112-121014-766.jsonl",
+    "to": "research/results/physical/real-20261112-121014-766.jsonl"
+  },
+  {
+    "from": "entrega/results/physical/real-20261112-125849-618.jsonl",
+    "to": "research/results/physical/real-20261112-125849-618.jsonl"
+  },
+  {
+    "from": "entrega/results/physical/fast-trials-20261112/golfe-real-20261112-131322-170.json",
+    "to": "research/results/physical/fast-trials-20261112/golfe-real-20261112-131322-170.json"
+  },
+  {
+    "from": "entrega/results/physical/fast-trials-20261112/golfe-real-20261112-131322-170.jsonl",
+    "to": "research/results/physical/fast-trials-20261112/golfe-real-20261112-131322-170.jsonl"
+  },
+  {
+    "from": "entrega/results/physical/fast-trials-20261112/golfe-review-path.txt",
+    "to": "research/results/physical/fast-trials-20261112/golfe-review-path.txt"
+  },
+  {
+    "from": "entrega/results/physical/fast-trials-20261112/golfer-sim-review-tcp-juntas.pdf",
+    "to": "research/results/physical/fast-trials-20261112/golfer-sim-review-tcp-juntas.pdf"
+  },
+  {
+    "from": "entrega/results/physical/fast-trials-20261112/golfer-sim-review-tcp-juntas.png",
+    "to": "research/results/physical/fast-trials-20261112/golfer-sim-review-tcp-juntas.png"
+  },
+  {
+    "from": "entrega/results/physical/fast-trials-20261112/golfer-sim-review.json",
+    "to": "research/results/physical/fast-trials-20261112/golfer-sim-review.json"
+  },
+  {
+    "from": "entrega/results/physical/fast-trials-20261112/golfer-sim-review.jsonl",
+    "to": "research/results/physical/fast-trials-20261112/golfer-sim-review.jsonl"
+  },
+  {
+    "from": "entrega/results/physical/fast-trials-20261112/golfer-sim-review.plan.json",
+    "to": "research/results/physical/fast-trials-20261112/golfer-sim-review.plan.json"
+  },
+  {
+    "from": "entrega/results/physical/fast-trials-20261112/rapida-review-path.txt",
+    "to": "research/results/physical/fast-trials-20261112/rapida-review-path.txt"
+  },
+  {
+    "from": "entrega/results/physical/fast-trials-20261112/same-geometry-accepted-review.json",
+    "to": "research/results/physical/fast-trials-20261112/same-geometry-accepted-review.json"
+  },
+  {
+    "from": "entrega/results/physical/fast-trials-20261112/same-geometry-sim-review-v2.partial.json",
+    "to": "research/results/physical/fast-trials-20261112/same-geometry-sim-review-v2.partial.json"
+  },
+  {
+    "from": "entrega/results/physical/fast-trials-20261112/same-geometry-sim-review.jsonl",
+    "to": "research/results/physical/fast-trials-20261112/same-geometry-sim-review.jsonl"
+  },
+  {
+    "from": "entrega/results/physical/fast-trials-20261112/trial-status.json",
+    "to": "research/results/physical/fast-trials-20261112/trial-status.json"
+  },
+  {
+    "from": "entrega/results/physical/workflow/baseline-real-20261112-132725-744.jsonl",
+    "to": "research/results/physical/workflow/baseline-real-20261112-132725-744.jsonl"
+  },
+  {
+    "from": "entrega/results/physical/workflow/candidate-v3-sim-20261112.jsonl",
+    "to": "research/results/physical/workflow/candidate-v3-sim-20261112.jsonl"
+  },
+  {
+    "from": "entrega/config/bench_20261112_fast.local.json",
+    "to": "entrega/config/baseline.local.json"
+  },
+  {
+    "from": "entrega/config/bench_20261112_candidate.local.json",
+    "to": "entrega/config/candidato.local.json"
+  },
+  {
+    "from": "entrega/trajectories/candidato",
+    "to": "entrega/trajectories/selected"
+  },
+  {
+    "from": "entrega/trajectories/baseline",
+    "to": "research/archive/previous-operational-profile/trajectory"
+  },
+  {
+    "from": "entrega/config/candidato.template.json",
+    "to": "entrega/config/selected.template.json"
+  },
+  {
+    "from": "entrega/config/baseline.template.json",
+    "to": "research/archive/previous-operational-profile/config.template.json"
+  },
+  {
+    "from": "entrega/results/analysis/20261112-downswing-comparison",
+    "to": "research/results/retired-operational-analysis/20261112-downswing-comparison"
+  },
+  {
+    "from": "entrega/results/analysis/20261112-downswing-videos",
+    "to": "research/results/retired-operational-analysis/20261112-downswing-videos"
+  },
+  {
+    "from": "entrega/results/analysis/20261112-tee-contact",
+    "to": "research/results/retired-operational-analysis/20261112-tee-contact"
+  },
+  {
+    "from": "entrega/approved",
+    "to": "research/archive/geometric-construction"
+  }
+]

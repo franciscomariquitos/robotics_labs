@@ -1,4 +1,7 @@
+# Infraestrutura local partilhada pelas duas versões.
 .venv/
+.preservation/
+entrega.rar
 __pycache__/
 *.pyc
 *.log

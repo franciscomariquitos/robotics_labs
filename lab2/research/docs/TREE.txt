@@ -1,0 +1,47 @@
+lab2/                                    workspace: entrega + research ao mesmo nivel
+|-- README.md                            escolher a versao
+|-- .venv/                               ambiente comum, nao duplicado
+|-- research/                            desenvolvimento completo
+`-- entrega/                             esta versao academica (arvore abaixo)
+
+entrega/
+|-- README.md
+|-- LAB_DAY_QUICKSTART.md
+|-- START_HERE.md                         retained original detailed procedure
+|-- lab_2_2026.pdf
+|-- golf.py                              fk / simulate / ik / robot
+|-- lab.cmd
+|-- setup_lab.ps1
+|-- requirements.txt / requirements-lock.txt / pyproject.toml
+|-- config/                              templates, parametros e manifests do modelo
+|-- lite6lab/
+|   |-- io.py                            escrita exclusiva de JSON
+|   |-- paths.py
+|   |-- core/                            verified DH, trajectories, validation
+|   |-- swing/                           exact selected curve composition
+|   |-- simulation/                      pinned MuJoCo and previews
+|   |-- robot/                           guarded SDK and native queue
+|   |-- analysis/                        IK, historical inputs, execution comparison
+|   `-- cli/                             interface e comandos compativeis
+|       `-- tasks.py                     quatro tarefas academicas
+|-- approved/                            parametros, arrays e midia preservados
+|-- experiments/
+|   |-- historical.zip / historical.zip.sha256
+|   |-- simulation/                      FK, current IK requests, offline plan, equivalence
+|   |-- physical_preliminary/            labelled older high_open summary and figure
+|   `-- physical_final/                  PENDING; no invented results
+|-- report/
+|   |-- main.tex / academic.pdf / README.md
+|   `-- figures/                         five current scientific figures
+|-- docs/
+|   |-- physical_lab/                    detailed guide, calibration, session record
+|   |-- CODIGO.md / VERIFICATION.md / PROVENANCE.md / DELIVERY.md
+|   |-- SDK_EXECUTION.md / CONTINUOUS_EXECUTION.md
+|   `-- *_audit.json / dependency-map.json
+|-- tests/                               original suite plus current-task regressions
+|-- scripts/                             setup support, verification, report, equivalence
+`-- vendor/mujoco_menagerie/ufactory_lite6/
+    `-- 31 pinned files including upstream licence (included in final ZIP)
+
+Excluded from the ZIP: .venv, __pycache__, .git, verification, private configs,
+raw physical logs, private preservation archives and superseded research outputs.

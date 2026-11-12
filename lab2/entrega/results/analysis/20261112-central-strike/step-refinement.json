@@ -1,0 +1,10 @@
+{
+  "coarse_step_s": 0.0005,
+  "refined_step_s": 0.00025,
+  "window_reference_origin_s": 5.3614999999999995,
+  "refined_contact_reference_s": 5.5115,
+  "coarse_peak_model_force_N": 5.258090501081184,
+  "refined_peak_model_force_N": 5.2897056870197305,
+  "peak_force_relative_difference": 0.006012674360025949,
+  "scope": "Short contact-window numerical step check; not contact-parameter calibration or physical validation."
+}

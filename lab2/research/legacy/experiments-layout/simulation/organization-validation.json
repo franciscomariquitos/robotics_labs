@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "passed": true,
+  "layout": [
+    "lab2/entrega",
+    "lab2/research"
+  ],
+  "shared_environment": "lab2/.venv",
+  "selected_reference": {
+    "source": "APPROVED_SIMULATION_REFERENCE",
+    "reference_name": "outward_bent_20261106",
+    "reference_sha256": "6588ae8a252b71aa80da0b95862c31ac9975e1b2f16f583057bcd7aeaaeb3714",
+    "reference_duration_s": 11.85,
+    "reference_manifest_sha256": "45b3d28791328ef28d14e948f58c213dbc76365eb57ed74aa4d56c36f9c764bc",
+    "reference_hardware_qualified": false
+  },
+  "tests": {
+    "research": {
+      "tests": 167,
+      "passed": true,
+      "log_sha256": "7a79f14404b52ee0c1cb0f8705c65a7668e99e85bb99bdd0128c7fec3fc48085"
+    },
+    "entrega": {
+      "tests": 176,
+      "passed": true,
+      "log_sha256": "189fb0a1d8feaae606c003a22beff7f3b6f1235e52bb3d21892469ee8ac9d109"
+    }
+  },
+  "readiness": {
+    "research": {
+      "passed": true,
+      "pinned_model_files": 31,
+      "offscreen_render": true,
+      "pip_check": true
+    },
+    "entrega": {
+      "passed": true,
+      "pinned_model_files": 31,
+      "offscreen_render": true,
+      "pip_check": true
+    }
+  },
+  "documentation": {
+    "research": {
+      "files": 65,
+      "documented_functions_and_classes": 486,
+      "all_own_python_modules_documented": true
+    },
+    "entrega": {
+      "files": 73,
+      "documented_functions_and_classes": 513,
+      "all_own_python_modules_documented": true
+    }
+  },
+  "executable_ast_audit": {
+    "research": {
+      "unchanged_except_config_paths": 65,
+      "deliberate_interface_and_import_changes": []
+    },
+    "entrega": {
+      "unchanged_except_config_paths": 65,
+      "deliberate_interface_and_import_changes": [
+        "golf.py",
+        "scripts/build_academic_outputs.py",
+        "tests/test_academic.py",
+        "lite6lab/cli/robot.py",
+        "lite6lab/cli/__init__.py"
+      ]
+    }
+  },
+  "moved_academic_function_bodies_unchanged": 10,
+  "maximum_absolute_differences_from_original": {
+    "t": 0.0,
+    "q": 0.0,
+    "qd": 0.0,
+    "qdd": 0.0,
+    "fk_nominal": 0.0,
+    "frames_nominal": 0.0,
+    "cartesian_nominal": 0.0,
+    "twist_nominal": 0.0,
+    "fk_mjcf": 0.0,
+    "frames_mjcf": 0.0,
+    "cartesian_mjcf": 0.0,
+    "twist_mjcf": 0.0,
+    "simulation_t": 0.0,
+    "simulation_q": 0.0,
+    "simulation_qd": 0.0,
+    "simulation_q_ref": 0.0,
+    "simulation_qd_ref": 0.0,
+    "simulation_clearance": 0.0,
+    "simulation_tcp_error": 0.0,
+    "preliminary_fk_errors": 0.0
+  },
+  "full_cross_version_result_dictionaries_equal": true,
+  "original_result_dictionary_equal_except_documented_manifest_hash": true,
+  "selected_numeric_model_and_media_bytes_unchanged": true,
+  "documentation_changes": "Source checksums refreshed; config/model_checksums.json relocated; no integrity check disabled",
+  "refreshed_offline_outputs": [
+    {
+      "file": "fk.json",
+      "only_reference_manifest_metadata_changed": true
+    },
+    {
+      "file": "ik_requests.json",
+      "only_reference_manifest_metadata_changed": true
+    },
+    {
+      "file": "offline-plan.json",
+      "only_reference_manifest_metadata_changed": true
+    },
+    {
+      "file": "status.json",
+      "only_reference_manifest_metadata_changed": true
+    }
+  ],
+  "git_index_unchanged": true,
+  "original_private_backups_unchanged": true,
+  "robot_connections": 0,
+  "github_pushes": 0,
+  "physical_final": "PENDING",
+  "current_controller_ik": "PENDING",
+  "native_review": "PENDING"
+}
