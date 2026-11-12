@@ -454,7 +454,7 @@ def load_review(path, plan, config):
         from ..swing.approved_swing import load_approved
         (_, selected), identity = load_approved()
         if plan.get('experimental_candidate_folder'):
-            from .experimental_golf import selected_geometry
+            from .prepared_swing import selected_geometry
             selected, identity = selected_geometry(plan['experimental_candidate_folder'])
             if identity['golf_candidate_manifest_sha256'] != plan.get('golf_candidate_manifest_sha256'):
                 raise ValueError('Experimental geometry package does not match reviewed plan')
@@ -475,7 +475,7 @@ def load_review(path, plan, config):
             raise ValueError('Fast native interpolation leaves the original selected-curve tube')
     golf_review=None
     if plan.get('realism_required'):
-        from .golf_candidate import native_realism
+        from .selected_swing import native_realism
         braking_policy=config.get('experimental_downswing_braking_policy','enforce')
         if braking_policy not in ('enforce','diagnostic_only'):
             raise ValueError('Unknown experimental downswing braking policy')
@@ -568,7 +568,7 @@ def authorize_motion(serial, journal, input_fn=input, confirm_motion=True):
 def execute(arm, config, journal, duration=25., total_budget=45., enable=False,
             input_fn=input, clock=time.perf_counter, sleep=time.sleep,
             reference=None, reference_metadata=None, review_path=None,
-            command_profile='reference', blend_mm=.5, sampling_nodes=257,golf_candidate=None,
+            command_profile='reference', blend_mm=.5, sampling_nodes=257,trajectory_folder=None,
             confirm_motion=True):
     r"""
     Approach, pause while stationary, preload, verify the full queue, resume once.
@@ -598,13 +598,13 @@ def execute(arm, config, journal, duration=25., total_budget=45., enable=False,
         initial = physical_fast_feedback(arm, config, initial)
     profile_options = (dict(command_profile=command_profile, blend_mm=blend_mm, sampling_nodes=sampling_nodes)
                        if command_profile != 'reference' or blend_mm != .5 or sampling_nodes != 257 else {})
-    if golf_candidate is not None:
-        from .golf_candidate import native_plan
+    if trajectory_folder is not None:
+        from .selected_swing import native_plan
         from .active_tcp import planning_tcp_cap
         from .session_limits import command_joint_speed
         plan=native_plan(initial['q_measured_rad'],duration,total_budget,
             command_joint_speed(config),config['joint_acc_limit_rad_s2'],
-            planning_tcp_cap(config),folder=golf_candidate,
+            planning_tcp_cap(config),folder=trajectory_folder,
             minimum_clearance_m=config.get('minimum_clearance_m', .008))
     else:
         from .active_tcp import planning_tcp_cap

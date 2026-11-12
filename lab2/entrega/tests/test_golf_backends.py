@@ -6,7 +6,7 @@ from unittest.mock import patch
 import numpy as np
 
 from lite6lab.robot.continuous_swing import command_digest
-from lite6lab.robot.golf_candidate import native_realism
+from lite6lab.robot.selected_swing import native_realism
 from lite6lab.robot.linux_golf_servo import stream
 from scripts.linux_golf_session import qualify,summarize_review
 

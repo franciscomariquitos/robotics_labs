@@ -10,7 +10,7 @@ import sys
 
 LAB=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(LAB))
-from lite6lab.robot.golf_candidate import load,native_plan,DEFAULT,require_candidate_limits
+from lite6lab.robot.selected_swing import load,native_plan,DEFAULT,DEFAULT_CONFIG,require_limits
 from lite6lab.robot import diagnostics as diag,continuous_swing,native_capture
 from lite6lab.robot.fast_swing import validate_fast_config
 from lite6lab.robot.hardware import preflight
@@ -19,11 +19,12 @@ from lite6lab.io import write_new
 from scripts.studio_standby import prepare,return_to_address
 
 
-def main():
+def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__,epilog='run --connect --execute authorizes physical motion after preflight; no interactive MOVE prompt.')
     p.add_argument('action',choices=('plan','record-sim','run'))
-    p.add_argument('--candidate',type=Path,default=DEFAULT)
-    p.add_argument('--config',type=Path,default=LAB/'config/baseline.local.json')
+    p.add_argument('--trajectory','--candidate',dest='trajectory',type=Path,default=DEFAULT,
+                   help='Verified trajectory package; defaults to the selected swing')
+    p.add_argument('--config',type=Path,default=DEFAULT_CONFIG)
     p.add_argument('--ip')
     p.add_argument('--connect',action='store_true')
     p.add_argument('--execute',action='store_true')
@@ -32,7 +33,7 @@ def main():
     p.add_argument('--duration',type=float,default=20.)
     p.add_argument('--max-total-s',type=float,default=45.)
     p.add_argument('--output',type=Path,required=True)
-    args=p.parse_args()
+    args=p.parse_args(argv)
     if args.output.exists():raise FileExistsError(args.output)
     if args.execute and args.action=='plan':p.error('plan never sends motion')
     if args.action in ('record-sim','run') and not (args.connect and args.execute):
@@ -42,14 +43,14 @@ def main():
     config=json.loads(args.config.read_text(encoding='utf-8-sig')) if args.config.is_file() else None
     if args.connect and (not config or config['robot_ip']!=args.ip):p.error('Confirmed IP and measured configuration must agree')
     if args.action in ('record-sim','run'):validate_fast_config(config)
-    swing,curve,identity=load(args.candidate)
-    if config:require_candidate_limits(args.candidate,config)
+    swing,curve,identity=load(args.trajectory)
+    if config:require_limits(args.trajectory,config)
     from lite6lab.robot.active_tcp import planning_tcp_cap
     from lite6lab.robot.session_limits import command_joint_speed
     limits=([command_joint_speed(config),config['joint_acc_limit_rad_s2'],planning_tcp_cap(config)]
-            if config else [.64,1.,.5])
+            if config else [3.141592653589793,12.,.5])
     def build(start):
-        return native_plan(start,args.duration,args.max_total_s,*limits,folder=args.candidate,
+        return native_plan(start,args.duration,args.max_total_s,*limits,folder=args.trajectory,
             minimum_clearance_m=config.get('minimum_clearance_m', .008) if config else .008)
     if not args.connect:
         import numpy as np
@@ -70,7 +71,7 @@ def main():
         arm=diag.connect_readonly(args.ip);preflight(arm,config)
         if args.action=='run':
             result=continuous_swing.execute(arm,config,journal,args.duration,args.max_total_s,
-                review_path=args.review,command_profile='continuous_fast_adaptive',blend_mm=50.,golf_candidate=args.candidate,
+                review_path=args.review,command_profile='continuous_fast_adaptive',blend_mm=50.,trajectory_folder=args.trajectory,
                 confirm_motion=False)
             write_new(args.output,result)
             print(json.dumps(dict(output=str(args.output),journal=str(log_path)),indent=2))

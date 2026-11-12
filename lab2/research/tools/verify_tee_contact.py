@@ -19,7 +19,7 @@ from scipy.optimize import brentq
 
 LAB = Path(__file__).resolve().parents[2] / "entrega"
 sys.path.insert(0, str(LAB))
-from lite6lab.robot.experimental_golf import load
+from lite6lab.robot.prepared_swing import load
 from lite6lab.core.kinematics import Kinematics
 from lite6lab.simulation.simulation import make_model, set_configuration
 
@@ -31,7 +31,7 @@ def digest(path):
 def main():
     output = LAB / "results/analysis/20261112-tee-contact"
     output.mkdir(parents=True, exist_ok=False)
-    package = LAB / "trajectories/candidato"
+    package = LAB / "trajectories/selected"
     package_hash = digest(package / "manifest.json")
     swing, curve, _ = load(package)
     passage = float(curve.clock(curve.path.times[curve.path.phase_indices["passage"]]) - curve.origin)

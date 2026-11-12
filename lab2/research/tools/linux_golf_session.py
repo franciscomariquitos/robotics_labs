@@ -16,7 +16,7 @@ from scipy.spatial import cKDTree
 
 LAB=(Path(__file__).resolve().parents[2] / 'entrega')
 sys.path.insert(0,str(LAB))
-from lite6lab.robot.golf_candidate import load,DEFAULT,require_candidate_limits
+from lite6lab.robot.selected_swing import load,DEFAULT,require_limits
 from lite6lab.robot import diagnostics as diag
 from lite6lab.robot.continuous_swing import physical_fast_feedback
 from lite6lab.robot.fast_swing import validate_fast_config,live_preflight,build_plan
@@ -125,7 +125,7 @@ def main():
     config=json.loads(args.config.read_text(encoding='utf-8-sig'));validate_fast_config(config,nominal_joint_limits=True)
     if config['robot_ip']!=args.ip:raise ValueError('Confirmed IP differs from measured configuration')
     swing,curve,identity=load(args.candidate)
-    target_raw=(args.candidate/'servo-targets.json').read_bytes();table=require_candidate_limits(args.candidate,config)
+    target_raw=(args.candidate/'servo-targets.json').read_bytes();table=require_limits(args.candidate,config)
     digest=hashlib.sha256(target_raw).hexdigest()
     config_digest=hashlib.sha256(args.config.read_bytes()).hexdigest()
     if args.action=='run':

@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from ..io import write_new
-from ..swing.approved_swing import load_approved
+from ..robot.selected_swing import selected_reference
 
 
 def selected_requests(count=201, active_tcp=None):
@@ -23,7 +23,7 @@ def selected_requests(count=201, active_tcp=None):
     ferramenta virtual; com TCP ativo zero, os pedidos correspondem à flange.
     """
     from ..core.kinematics import Kinematics, transform, validate_transform
-    reference, identity = load_approved()
+    reference, identity = selected_reference()
     _, curve = reference
     if not isinstance(count, int) or not 101 <= count <= 10001:
         raise ValueError("Use 101..10001 uniformly distributed IK samples")
@@ -51,9 +51,10 @@ def verify_selected_record(record):
     """
     from ..analysis.task4 import validate_requests
     from ..core.kinematics import Kinematics, validate_transform
-    (swing, curve), identity = load_approved()
+    (swing, curve), identity = selected_reference()
     requests = record["requests"]
-    if requests.get("reference", {}).get("reference_sha256") != identity["reference_sha256"]:
+    if any(requests.get("reference", {}).get(key) != identity[key]
+           for key in ("reference_sha256", "trajectory_manifest_sha256")):
         raise ValueError("IK record does not identify the CURRENT selected trajectory")
     samples = validate_requests(requests)
     t = np.array([s["t_s"] for s in samples])

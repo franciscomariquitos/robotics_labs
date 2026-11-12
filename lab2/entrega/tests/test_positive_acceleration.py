@@ -7,8 +7,8 @@ from unittest.mock import patch
 import numpy as np
 from lite6lab.analysis.positive_acceleration import assess_positive_acceleration,tangential_acceleration
 from lite6lab.robot.accelerating_retiming import stable_grid
-from lite6lab.robot.golf_candidate import native_realism,require_candidate_limits
-from lite6lab.robot.golf_candidate import native_plan
+from lite6lab.robot.selected_swing import native_realism,require_limits
+from lite6lab.robot.selected_swing import native_plan
 
 class IdentityKin:
     def jacobian(self,q):return np.column_stack([np.eye(3),np.zeros((3,3))])
@@ -22,7 +22,7 @@ class PositiveAccelerationTests(unittest.TestCase):
             dict(target_rad=[.3,0,0,0,0,0],source_time_s=20.,speed_rad_s=.64)])
         with tempfile.TemporaryDirectory() as d:
             folder=Path(d);(folder/'servo-targets.json').write_text(json.dumps(dict(minimum_downswing_acceleration_m_s2=.02)))
-            with patch('lite6lab.robot.golf_candidate.load',return_value=(None,curve,{})),patch('lite6lab.robot.continuous_swing.build_plan',return_value=plan):
+            with patch('lite6lab.robot.selected_swing.load',return_value=(None,curve,{})),patch('lite6lab.robot.continuous_swing.build_plan',return_value=plan):
                 actual=native_plan([0.]*6,duration=20.,folder=folder)
         self.assertAlmostEqual(actual['commands'][0]['speed_rad_s'],.02)
         self.assertAlmostEqual(actual['commands'][1]['speed_rad_s'],.04)
@@ -41,7 +41,7 @@ class PositiveAccelerationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d);(p/'servo-targets.json').write_text(json.dumps(dict(limits=dict(joint_speed=np.pi,acceleration=4.,tcp_speed=.5))))
             config=dict(joint_speed_limit_rad_s=.64,joint_acc_limit_rad_s2=1.,tcp_speed_limit_m_s=.5)
-            with self.assertRaisesRegex(ValueError,'No controller limits are changed'):require_candidate_limits(p,config)
+            with self.assertRaisesRegex(ValueError,'No controller limits are changed'):require_limits(p,config)
 
     def test_native_review_does_not_approve_constant_speed_as_acceleration(self):
         from tests.test_golf_backends import GolfBackendTests

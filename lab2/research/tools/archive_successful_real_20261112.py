@@ -54,7 +54,7 @@ def main():
     for ax in axes:ax.axvspan(top,passage,color='green',alpha=.1,label='Downswing');ax.grid(alpha=.25);ax.legend(fontsize=8)
     fig.suptitle(f'Execução real concluída — 12/11/2026 — {plan["measured_swing_duration_s"]:.2f} s\nVelocidade estimada de leituras assíncronas; não é captura nativa a 250 Hz')
     fig.savefig(out/'real-baseline.png',dpi=150);fig.savefig(out/'real-baseline.pdf');plt.close(fig)
-    code=['lite6lab/robot/continuous_swing.py','lite6lab/robot/golf_candidate.py','lite6lab/robot/fast_swing.py','lite6lab/robot/queue_admission.py','lite6lab/robot/session_limits.py','scripts/buffered_golf_session.py']
+    code=['lite6lab/robot/continuous_swing.py','lite6lab/robot/selected_swing.py','lite6lab/robot/fast_swing.py','lite6lab/robot/queue_admission.py','lite6lab/robot/session_limits.py','scripts/buffered_golf_session.py']
     for name in code:
         destination=out/'code-at-archive'/name;destination.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(LAB/name,destination)
     cfg=args.config.resolve()

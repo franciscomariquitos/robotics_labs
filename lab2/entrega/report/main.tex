@@ -40,7 +40,7 @@ The implementation also parses the pinned MJCF chain independently, without usin
 MuJoCo pose/Jacobian routines. Tests validate the DH factorization, known zero
 pose, finite-difference Jacobians and XML/MuJoCo agreement. Nominal DH and the
 slightly different XML geometry are not conflated. Numerical matrices at the
-selected address are in \texttt{experiments/simulation/fk.json}.
+selected address are in the JSON output of \texttt{golf.py fk}.
 \begin{figure}[ht]\centering
 \includegraphics[width=.70\linewidth]{figures/frames.png}
 \caption{Nominal DH frame assignment at the selected address.}
@@ -75,12 +75,14 @@ the genuine statistics and discuss failures before drawing an accuracy conclusio
 
 \section{Reproduction and equivalence}
 Use Python~3.12 and \texttt{golf.py fk}, \texttt{simulate}, \texttt{ik} and
-\texttt{robot}. Defaults remain offline. The selected profile, model files,
-motion arrays, Cartesian trajectory, derivatives, fresh dynamics, collision
-metrics and SDK command plans are compared against the preserved research
-snapshot. Exact differences and tolerances are recorded in
-\texttt{experiments/simulation/equivalence.json}; the test results and delivery
-audit are in \texttt{docs/VERIFICATION.md} and \texttt{docs/DELIVERY.md}.
+\texttt{robot}. The public task commands use the single package
+\texttt{trajectories/selected}; defaults remain offline. Its joint path,
+time law, native commands and saved model evidence are integrity-checked.
+The \texttt{simulate} command verifies saved reference arrays and identifies
+the ball-model evidence without repeating dynamics. Physical execution uses
+\texttt{executar.ps1 -Acao real} with the measured local bench configuration
+and matching native Sim capture. Original controller journals retain their
+recorded filenames and hashes in \texttt{report/evidence/selected-controller-records.zip}.
 
 Primary references: \href{https://docs.ufactory.cc/user_manual/ufactoryStudio/4.live_control.html}{UFACTORY Studio live control};
 \href{https://docs.ufactory.cc/user_manual/ufactoryStudio/10.motion_mode_and_state.html}{motion modes and states};

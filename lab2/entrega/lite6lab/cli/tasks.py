@@ -14,7 +14,7 @@ import numpy as np
 
 from ..paths import LAB
 from ..io import write_new, destination
-from ..swing.approved_swing import load_approved
+from ..robot.selected_swing import selected_reference, DEFAULT
 from ..analysis.current_swing import selected_requests, export_current_analysis
 
 
@@ -29,7 +29,7 @@ def task_fk(argv):
     p.add_argument("--joints-deg", nargs=6, type=float)
     p.add_argument("--output", type=Path)
     a = p.parse_args(argv)
-    (swing, curve), identity = load_approved()
+    (swing, curve), identity = selected_reference()
     q = joint_vector(np.deg2rad(a.joints_deg)) if a.joints_deg is not None else curve.at(0)
     matrices = [dh_matrix(q[i] + offset, d, length, alpha).tolist()
                 for i, (offset, d, length, alpha) in enumerate(DH)]
@@ -45,32 +45,27 @@ def task_fk(argv):
 
 
 def task_simulate(argv):
-    r"""
-    Notas de leitura (PT)
-    Task 2: verifica arrays congelados ou repete a dinâmica original. Na repetição exige
-    igualdade bit a bit com motion.npz; nenhuma saída de simulação é enviada ao controlador.
+    """Verify saved arrays and ball-scene evidence for the selected trajectory.
+
+    This command is offline and does not rerun dynamics. Fresh ball dynamics
+    are reproduced with research/tools/simulate_central_strike.py.
     """
-    from ..simulation.fluidity_preview import PreviewLimits, simulate, audit_reference
-    p = argparse.ArgumentParser(description="Task 2: repeat approved 500 Hz MuJoCo simulation")
-    p.add_argument("--verify-only", action="store_true", help="Check saved evidence without integrating dynamics")
+    p = argparse.ArgumentParser(description="Task 2: verify the selected swing and saved model evidence")
+    p.add_argument("--verify-only", action="store_true", help="Offline verification (also the default)")
     p.add_argument("--output", type=Path)
     a = p.parse_args(argv)
-    (swing, curve), identity = load_approved()
-    metrics = json.loads((LAB / "approved/simulation_metrics.json").read_text())
-    with np.load(LAB / "approved/motion.npz") as saved:
-        np.testing.assert_allclose(curve.at(saved["t"]), saved["q_ref"], atol=1e-12, rtol=0)
-        if a.verify_only:
-            result = dict(task=2, mode="SAVED_SIMULATION_EVIDENCE", reference=identity,
-                          samples=len(saved["t"]), passed=True, simulation=metrics["simulation"])
-        else:
-            limits = PreviewLimits(**metrics["limits"])
-            audit = audit_reference(curve, swing.ball, limits=limits)
-            fresh, arrays = simulate(curve, swing.ball, limits=limits)
-            for key in saved.files:
-                np.testing.assert_array_equal(arrays[key], saved[key], err_msg=key)
-            result = dict(task=2, mode="FRESH_MUJOCO_SIMULATION", reference=identity,
-                          reference_audit=audit, simulation=fresh,
-                          all_saved_arrays_bitwise_equal=True, passed=bool(audit["passed"] and fresh["passed"]))
+    (_, curve), identity = selected_reference()
+    with np.load(DEFAULT / "trajectory.npz") as saved:
+        for key, order in [("q", 0), ("qd", 1), ("qdd", 2)]:
+            np.testing.assert_allclose(curve.at(saved["t"], order), saved[key], atol=1e-12, rtol=0)
+        samples = len(saved["t"])
+    metrics = json.loads((DEFAULT / "simulation-metrics.json").read_bytes())
+    scene = LAB / "results/analysis/20261112-central-strike/summary.json"
+    ball_model = json.loads(scene.read_bytes())
+    result = dict(task=2, mode="VERIFIED_SELECTED_TRAJECTORY_EVIDENCE", reference=identity,
+                  samples=samples, passed=bool(metrics["passed"]), simulation=metrics,
+                  ball_scene=str(scene.relative_to(LAB)), ball_model=ball_model,
+                  dynamics_repeated=False, physical_ball_strike_measured=False)
     output = a.output or destination("simulation")
     write_new(output, result)
     print(json.dumps(dict(task=2, passed=result["passed"], output=str(output), mode=result["mode"]), indent=2))
@@ -127,14 +122,13 @@ def task_ik(argv):
 def task_robot(argv):
     r"""
     Notas de leitura (PT)
-    Task 3: encaminha diagnóstico/plano/captura/execução para os adaptadores protegidos. Sem
-    ação usa diagnóstico seco; análise e CSV são offline, e run continua a exigir os opt-ins e
-    confirmações originais.
+    Task 3: plano, captura e execução usam a única trajetória selecionada. Sem ação usa
+    diagnóstico seco; análise e CSV são offline, e run exige autorização explícita.
     """
     from .main import main as laboratory
     # These aliases retain the exact same reviewed execution implementation.
     commands = {"diagnose": "diagnose", "preflight": "plan", "plan": "plan",
-                "record-studio": "record-studio", "run": "run"}
+                "record-studio": "record-sim", "record-sim": "record-sim", "run": "run"}
     if argv and argv[0] in ("analyze", "export-log"):
         p = argparse.ArgumentParser(description="Offline controller-log analysis")
         p.add_argument("--record", type=Path, required=True)
@@ -158,13 +152,16 @@ def task_robot(argv):
         p = argparse.ArgumentParser(description="Task 3: guarded SDK workflow (default: offline diagnostics)")
         p.add_argument("action", choices=[*commands, "jog", "analyze", "export-log"], nargs="?", default="diagnose")
         p.parse_args(argv)
-    return laboratory([commands[argv[0]], *argv[1:]])
+    if argv[0] == "diagnose":
+        return laboratory(["diagnose", *argv[1:]])
+    from scripts.buffered_golf_session import main as execute_selected
+    return execute_selected([commands[argv[0]], *argv[1:]])
 
 
 def main(argv=None):
     r"""
     Notas de leitura (PT)
-    Encaminha fk/simulate/ik/robot e conserva os comandos legados. Sem argumentos usa checks
+    Encaminha fk/simulate/ik/robot. Sem argumentos verifica a seleção atual com checks
     offline; ajuda e parsing não autorizam operações físicas.
     """
     args = list(sys.argv[1:] if argv is None else argv)
@@ -172,9 +169,12 @@ def main(argv=None):
         return {"fk": task_fk, "simulate": task_simulate, "ik": task_ik, "robot": task_robot}[args[0]](args[1:])
     if args and args[0] in ("-h", "--help"):
         print("Lite 6 laboratory: python golf.py {fk,simulate,ik,robot}\n"
-              "Default: offline readiness check.\n"
+              "Default: offline verification of trajectories/selected.\n"
               "Use <task> --help for task options.\n"
-              "Existing check/preview/diagnose/plan/record-studio/run commands remain supported.")
+              "Aliases: check, diagnose, plan, record-studio, run. One selected trajectory.")
         return 0
-    from .main import main as laboratory
-    return laboratory(args)
+    if not args or args[0] == "check":
+        return task_simulate(args[1:] if args else [])
+    if args[0] in ("diagnose", "plan", "record-studio", "record-sim", "run"):
+        return task_robot(args)
+    raise SystemExit("Use golf.py {fk,simulate,ik,robot} --help; historical tools are under research/.")

@@ -6,7 +6,7 @@ import numpy as np
 from unittest.mock import patch
 
 from lite6lab.robot.target_acceleration import diagnostic_only
-from lite6lab.robot.golf_candidate import native_realism
+from lite6lab.robot.selected_swing import native_realism
 from tests import test_smooth_braking_backend as braking_fixtures
 from tests.test_golf_backends import IdentityKin
 

@@ -1,5 +1,8 @@
 r"""
-Single entry point for the selected golf swing. Defaults to offline checks.
+Internal historical adapter retained for research regression tests.
+
+The public single-trajectory entry point is lite6lab.cli.tasks, used by
+golf.py. This adapter retains old profile options for historical comparisons.
 
 Notas de leitura (PT)
 Fluxo laboratorial protegido compatível com os comandos anteriores. Sem opções, executa checks

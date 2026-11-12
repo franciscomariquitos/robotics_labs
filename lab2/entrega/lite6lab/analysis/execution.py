@@ -15,7 +15,7 @@ import numpy as np
 
 from ..core.kinematics import Kinematics, pose_error
 from ..robot.continuous_swing import ScaledReference, assess_fluidity, command_digest, project_trace
-from ..swing.approved_swing import load_approved
+from ..robot.selected_swing import selected_reference
 
 
 def analyze_execution(path, output):
@@ -27,16 +27,22 @@ def analyze_execution(path, output):
     """
     raw = Path(path).read_bytes()
     rows = [json.loads(line) for line in raw.decode("utf-8-sig").splitlines() if line]
-    if not rows or any(r.get("test_mode") != "HARDWARE_MOTION" for r in rows):
+    modes = {r.get("test_mode") for r in rows}
+    if not rows or modes not in ({"HARDWARE_MOTION"}, {"ASSIGNED_CONTROLLER"}):
         raise ValueError("Only a hardware-mode execution journal is accepted; simulation fixtures are not physical evidence")
     plans = [r["plan"] for r in rows if r.get("outcome") == "continuous_plan"]
     if len(plans) != 1:
         raise ValueError("Exactly one recorded continuous plan is required")
     plan = plans[0]
-    (swing, curve), identity = load_approved()
-    if plan.get("reference_sha256") != identity["reference_sha256"] or command_digest(plan) != plan["command_sha256"]:
+    (swing, curve), identity = selected_reference()
+    if (plan.get("reference_sha256") != identity["reference_sha256"] or
+            plan.get("golf_candidate_manifest_sha256") != identity["trajectory_manifest_sha256"] or
+            command_digest(plan) != plan["command_sha256"]):
         raise ValueError("Log belongs to another reference or has an inconsistent command plan")
     samples = [r for r in rows if r.get("outcome") == "continuous_feedback"]
+    if modes == {"ASSIGNED_CONTROLLER"} and any(
+            r.get("joint_quantity") != "ACTUAL_JOINT_READ_IS_REAL_TRUE" for r in samples):
+        raise ValueError("Assigned-controller targets alone are not physical evidence")
     if len(samples) < 3:
         raise ValueError("At least three genuine feedback samples are needed")
     t = np.array([r["swing_time_s"] for r in samples])

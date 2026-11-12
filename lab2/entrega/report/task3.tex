@@ -15,9 +15,10 @@ The physical trials contained no ball or tee. The central-strike simulation in T
 
 \subsection{Software organisation and command representation}
 
-The implementation is divided into a small number of operational components:
+The implementation uses the single package in \texttt{trajectories/selected}. Its main operational components are:
 \begin{itemize}
     \item \texttt{executar.ps1} loads the configuration for the selected trajectory and dispatches either native Sim acquisition or physical execution.
+    \item \texttt{lite6lab/robot/selected\_swing.py} loads the selected path and time law and prepares its verified command queue.
     \item \texttt{scripts/buffered\_golf\_session.py} provides the Python command-line interface for planning, native Sim recording and real execution.
     \item \texttt{lite6lab/robot/continuous\_swing.py} builds the approach, checks the matching native review, sends the queue and monitors the complete motion.
     \item \texttt{lite6lab/robot/queue\_admission.py} implements the stationary preload and single-resume protocol.
@@ -222,10 +223,10 @@ Physical execution of the selected trajectory is launched with
 \begingroup\small
 \begin{verbatim}
 powershell -NoProfile -ExecutionPolicy Bypass -File `
-  .\executar.ps1 -Perfil candidato -Acao real
+  .\executar.ps1 -Acao real
 \end{verbatim}
 \endgroup
-The profile identifier \texttt{candidato} selects the trajectory reported in Tasks 2 and 3. The corresponding Python entry point is \texttt{scripts/buffered\_golf\_session.py run}, using that trajectory, measured local bench configuration and its matching native review. The wrapper supplies explicit connection/execution arguments and creates a timestamped output path.
+The workflow loads the single trajectory package in \texttt{trajectories/selected}, used throughout Tasks 2 and 3. The corresponding Python entry point is \texttt{scripts/buffered\_golf\_session.py run}, using that trajectory, measured local bench configuration and its matching native review. The wrapper supplies explicit connection/execution arguments and creates a timestamped output path.
 
 Each attempt has a JSONL journal; successful execution additionally produces a final JSON result. The original journals, accepted result and native Sim records are preserved in \texttt{report/evidence/selected-controller-records.zip}, with SHA-256 hashes. Derived Task 3 metrics are in \texttt{report/task3\_metrics.json}; the figures can be reproduced offline using \texttt{research/tools/build\_task3\_figures.py}.
 

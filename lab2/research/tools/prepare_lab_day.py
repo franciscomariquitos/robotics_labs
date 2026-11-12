@@ -32,7 +32,7 @@ def verify_manifest(path,base,groups):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    from lite6lab.robot.golf_candidate import DEFAULT
+    from lite6lab.robot.selected_swing import DEFAULT
     p.add_argument('--candidate',type=Path,default=DEFAULT)
     p.add_argument('--output',type=Path,required=True)
     args=p.parse_args()

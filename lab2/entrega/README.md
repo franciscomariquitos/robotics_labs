@@ -1,82 +1,64 @@
-# Lite6 — execução e entrega
+# Lite6 — trajetória selecionada
 
-Este é o único guia atual. O comando de entrada é `executar.ps1`.
+O projeto usa uma única trajetória, em `trajectories/selected/`, para o relatório, a simulação e a execução. O caminho articular e a lei temporal definem o mesmo swing. O manifesto verifica o conteúdo do pacote.
 
-| Perfil | Estado |
-| --- | --- |
-| `baseline` | Quatro execuções reais concluídas, 11,22–11,38 s; trajetória escolhida |
-| `candidato` | V3 com captura Sim aceite e dois ensaios reais; um concluído em 10,58 s e um reprovado na fluidez final |
-
-A candidata encurtou o downswing de 3,21 para 2,62 s no Docker. Ainda tem desaceleração visível: o objetivo de eliminar a travagem não está demonstrado. O limite configurado do TCP é **50 cm/s**.
+A referência matemática dura **8,347 s**. A captura nativa Sim dura **9,790 s** e o ensaio físico aceite terminou em **10,582 s**; são medidas de etapas diferentes da mesma trajetória. Há dois ensaios físicos registados: um aceite e outro rejeitado pela verificação final de fluidez. Os ensaios reais foram feitos sem bola. O limite configurado do TCP é **50 cm/s**. Os dados físicos ainda mostram variações de velocidade e desaceleração no downswing.
 
 ## Executar
 
-Abre PowerShell nesta pasta. Para repetir a baseline, com o Studio em **Real**:
+Abre PowerShell nesta pasta. Com o Studio em **Real**, para repetir a trajetória:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\executar.ps1 -Perfil baseline -Acao real
+powershell -NoProfile -ExecutionPolicy Bypass -File .\executar.ps1 -Acao real
 ```
 
-A captura Sim da candidata atual já está guardada em `config/workflow.json`. Para recapturar após alterações à fila, seleciona **Sim** no Studio:
+Para adquirir uma captura nativa com o Studio em **Sim**:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\executar.ps1 -Perfil candidato -Acao sim
+powershell -NoProfile -ExecutionPolicy Bypass -File .\executar.ps1 -Acao sim
 ```
 
-Só depois de a captura terminar com sucesso, seleciona **Real**:
+A captura correspondente já está identificada em `config/workflow.json`. Uma alteração à fila exige uma captura correspondente. O comando `real` envia movimento e usa a configuração local medida, incluindo TCP, payload e identidade. Os registos novos usam o prefixo `selected-` em `results/physical/workflow/`.
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\executar.ps1 -Perfil candidato -Acao real
-```
+## Código e dados
 
-O comando `real` envia movimento. Mantém a área livre e o botão de emergência acessível. O script verifica a configuração medida e a correspondência entre fila e captura. Não recupera falhas automaticamente. O IP guardado é `192.168.1.158`. Os novos ensaios ficam em `results/physical/workflow/`, com resultado JSON e telemetria JSONL.
-
-## Organização
-
-| Caminho | Conteúdo |
+| Caminho | Função |
 | --- | --- |
-| `config/workflow.json` | Associa pacote, configuração e revisão a cada perfil |
-| `trajectories/baseline/`, `trajectories/candidato/` | As únicas duas filas ativas; conteúdo verificado por manifesto |
-| `lite6lab/` | Código partilhado de cinemática, planeamento, execução e análise |
-| `scripts/` | Cinco scripts de preparação, execução e instalação |
-| `approved/` | Referência geométrica congelada; necessária ao carregamento |
-| `tests/` | Regressões offline, sem comandos ao robô |
-| `results/` | Evidência selecionada da baseline e candidata |
-| `report/` | Relatório editável e figuras; incorporar os ensaios finais |
-| `../research/` | Investigação, afinação, trajetórias antigas e histórico |
+| `trajectories/selected/` | Única trajetória operacional e respetiva fila de 60 comandos |
+| `config/workflow.json` | Seleção, configuração e evidência correspondente |
+| `config/selected.local.json` | Configuração da bancada; não publicada |
+| `lite6lab/robot/selected_swing.py` | Carregamento da seleção e interface de planeamento |
+| `lite6lab/robot/prepared_swing.py` | Reconstrução do caminho, da lei temporal e da fila verificada |
+| `lite6lab/robot/continuous_swing.py` | Aproximação, envio e monitorização |
+| `approved/` | Dependências geométricas congeladas verificadas por hash |
+| `report/` | Texto inglês, figuras e dados numéricos para a entrega |
+| `../research/` | Investigação e histórico, fora da seleção operacional |
 
-## Vídeos, gráficos e relatório
+Os identificadores escritos nos manifestos e nos registos originais são preservados para manter a integridade da evidência. O nome de compatibilidade `-Perfil candidato` e o argumento Python `--candidate` apontam para a mesma seleção; não representam uma segunda trajetória ativa.
 
-- [Vídeo da baseline](results/analysis/20261112-downswing-videos/baseline/swing.mp4)
-- [Vídeo da candidata V3](results/analysis/20261112-downswing-videos/candidato-v3/swing.mp4)
-- [Comparação do downswing](results/analysis/20261112-downswing-comparison/downswing-comparison.png)
-- [Velocidade e aceleração V3 no Docker](results/docker/20261112/downswing-tuned-v3-resumed/docker-speed-acceleration.png)
-- [Gráfico da baseline real](results/physical/baseline-20261112-rapida/real-baseline.png)
-- [Resumo numérico e proveniência](results/analysis/20261112-downswing-comparison/summary.json)
-- [Relatório editável](report/main.tex)
+## Relatório, imagens e vídeos
 
-Os vídeos reconstituem os alvos capturados no Docker; não são filmagens do robô real. Os CSV junto da comparação guardam as séries para o relatório. A mediana de 80 ms é apenas diagnóstico visual; os valores brutos estão preservados. Os caminhos dentro das capturas históricas descrevem a organização na data do ensaio; o mapa das mudanças está em `../research/organization-moves.json`.
+- [Task 2](report/task2.tex) e [pacote Overleaf](report/overleaf-task2.zip).
+- [Task 3](report/task3.tex) e [pacote Overleaf](report/overleaf-task3.zip).
+- [Imagens e gráficos](report/Images/), com caminhos `Images/` no LaTeX.
+- [Swing com bola simulada sobre tee](results/analysis/20261112-central-strike/central-strike-reference.mp4).
+- [Reprodução das juntas medidas com bola simulada](results/analysis/20261112-central-strike/central-strike-recorded-motion.mp4).
+- [Resultados do modelo de contacto](results/analysis/20261112-central-strike/summary.json).
+- [Métricas dos ensaios SDK](report/task3_metrics.json).
 
-## Ambiente e testes
+Os vídeos do modelo não são filmagens do ensaio físico. Força de impacto e velocidade da bola são previsões do modelo, não medições reais. `report/academic.pdf` é uma exportação anterior; compila as fontes atuais no Overleaf.
 
-O Python partilhado está em `../.venv`. Para reinstalar, usa `setup_lab.ps1`; as versões estão fixadas em `requirements-lock.txt`. `vendor/` e `verification/` contêm modelos necessários.
+## Ambiente e verificação offline
+
+O Python partilhado está em `../.venv`. Para reinstalar, usa `setup_lab.ps1`. As versões estão fixadas em `requirements-lock.txt`.
 
 ```powershell
+& ..\.venv\Scripts\python.exe .\golf.py fk --output .\results\fk.json
+& ..\.venv\Scripts\python.exe .\golf.py simulate --verify-only --output .\results\selected-check.json
+& ..\.venv\Scripts\python.exe .\golf.py ik --output .\results\ik-requests.json
 & ..\.venv\Scripts\python.exe -m unittest discover -s tests -t .
 ```
 
-As regressões históricas podem importar ferramentas de `../research/tools/`. A execução dos dois perfis usa os scripts locais e `lite6lab`.
+Estes comandos não enviam movimento. `simulate` verifica os arrays guardados da seleção e identifica a simulação da bola; não repete a integração dinâmica. `ik` prepara pedidos da mesma trajetória, sem os apresentar como resultados do controlador. Usa nomes novos para os ficheiros de saída.
 
-## Ensaios reais da candidata — 12/11, 16h
-
-Foram encontrados dois registos reais, com leituras das juntas efetivas. O ensaio iniciado às 16:04:04 terminou com sucesso: swing de **10,5819 s**, verificação de fluidez aceite. O ensaio anterior, iniciado às 16:02:40, chegou ao fim do movimento, mas reprovou a verificação final de fluidez: pausa interior estimada de **0,1946 s**, acima do critério de **0,1500 s**. Conta como tentativa física com dados, não como execução aceite.
-
-[Resumo dos dois ensaios](results/analysis/20261112-candidato-real/summary.json). Na mesma pasta estão os gráficos PNG/PDF e CSV de juntas e estimativas de velocidade/aceleração. As derivadas usam amostras assíncronas no relógio do PC; os picos não certificam velocidades instantâneas no controlador. Os vídeos filmados pelo utilizador ainda não foram localizados no workspace.
-
-A resposta detalhada à **Task 2**, com equações, tabelas, legendas e sugestões de imagens, está em [report/TASK2.md](report/TASK2.md). As novas figuras estão em `report/Images/`.
-
-Para a entrega em Overleaf, descarrega [report/overleaf-task2.zip](report/overleaf-task2.zip): texto inglês e pasta `Images/` atualizados para o impacto central na bola sobre tee. O contacto e a projeção são simulados; as experiências reais foram feitas sem bola.
-
-Num clone novo, repõe os registos de `report/evidence/selected-controller-records.zip` na pasta `entrega`. Copia os perfis `config/baseline.template.json` e `config/candidato.template.json` para os respetivos nomes `.local.json` e verifica a configuração da bancada antes de autorizar movimento. Os templates não transportam a autorização local de operação.
-
-A [Task 3 em inglês](report/task3.tex) explica o SDK, o preload, a monitorização e os dois ensaios reais. [Pacote Overleaf com Tasks 2 e 3](report/overleaf-task2-task3.zip), com figuras em `Images/`.
+Num clone novo, extrai `report/evidence/selected-controller-records.zip` para `entrega/`, repõe os modelos com `setup_lab.ps1` e copia `config/selected.template.json` para `config/selected.local.json`. Confirma a configuração da bancada antes de autorizar movimento; o template não transporta a autorização local. Os nomes históricos dentro do ZIP mantêm-se para conservar os hashes dos ensaios.

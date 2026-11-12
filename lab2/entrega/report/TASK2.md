@@ -12,4 +12,4 @@ The physical trials contained no ball. Replaying the accepted actual joint measu
 - [Contact sequence](Images/07-central-strike.png)
 - [Predicted force and ball speed](Images/08-impact-model.pdf)
 
-The previous non-contact and grazing-contact scenes remain in research/history; their ball positions and clearance numbers must not be mixed with this scene. `academic.pdf` predates these edits and has not been rebuilt locally; compile the updated source in Overleaf.
+The single reported trajectory is `../trajectories/selected/`. `academic.pdf` predates these edits and has not been rebuilt locally; compile the updated source in Overleaf.

@@ -25,7 +25,7 @@ def main():
     if not .2<=a.passage_speed<=.45:raise ValueError('Experimental target outside reserved TCP range')
     if not 1<=a.acceleration<=12 or not .5<=a.quantile<=.95:raise ValueError('Invalid experimental tuning bounds')
     if not 1<=a.radius_scale<=2:raise ValueError('Invalid experimental blending radius scale')
-    from lite6lab.robot.experimental_golf import verified
+    from lite6lab.robot.prepared_swing import verified
     parent,manifest=verified(a.parent);plan=json.loads((parent/'native-plan.json').read_bytes())
     r=json.loads(a.capture.read_bytes())
     if not r.get('capture_complete') or r['command_sha256']!=plan['command_sha256']:

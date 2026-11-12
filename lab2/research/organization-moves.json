@@ -854,5 +854,33 @@
   {
     "from": "entrega/config/bench_20261112_candidate.local.json",
     "to": "entrega/config/candidato.local.json"
+  },
+  {
+    "from": "entrega/trajectories/candidato",
+    "to": "entrega/trajectories/selected"
+  },
+  {
+    "from": "entrega/trajectories/baseline",
+    "to": "research/archive/previous-operational-profile/trajectory"
+  },
+  {
+    "from": "entrega/config/candidato.template.json",
+    "to": "entrega/config/selected.template.json"
+  },
+  {
+    "from": "entrega/config/baseline.template.json",
+    "to": "research/archive/previous-operational-profile/config.template.json"
+  },
+  {
+    "from": "entrega/results/analysis/20261112-downswing-comparison",
+    "to": "research/results/retired-operational-analysis/20261112-downswing-comparison"
+  },
+  {
+    "from": "entrega/results/analysis/20261112-downswing-videos",
+    "to": "research/results/retired-operational-analysis/20261112-downswing-videos"
+  },
+  {
+    "from": "entrega/results/analysis/20261112-tee-contact",
+    "to": "research/results/retired-operational-analysis/20261112-tee-contact"
   }
 ]

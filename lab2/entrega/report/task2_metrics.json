@@ -221,7 +221,7 @@
   "sources": {
     "results\\physical\\workflow\\candidato-sim-20261112-160027-489.json": "b8de3e71a31b6e05304dd22d4f1df15d07363b2705ff2e14b07814360afc801b",
     "results\\physical\\workflow\\candidato-real-20261112-160404-610.jsonl": "a32ae05afe3bfa3d4d7e2a876263c6b365896a64ee4eaac1054291ab166e0920",
-    "trajectories\\candidato\\manifest.json": "736615332be0a7e989d89d4091b53075ff0f49e42be3e45d712b3278a8800632"
+    "trajectories\\selected\\manifest.json": "736615332be0a7e989d89d4091b53075ff0f49e42be3e45d712b3278a8800632"
   },
   "scope": "Central tee-strike scene. Gripper/ball contact is intentional; ball position is interpolated from model dynamics. Other contacts and joint bounds are audited. Real force or physical ball contact was not measured.",
   "ball_reachability_witness": {

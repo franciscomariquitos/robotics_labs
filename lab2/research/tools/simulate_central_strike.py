@@ -12,7 +12,7 @@ from scipy.optimize import brentq
 
 LAB=Path(__file__).resolve().parents[2]/"entrega"
 sys.path.insert(0,str(LAB))
-from lite6lab.robot.experimental_golf import load
+from lite6lab.robot.prepared_swing import load
 from lite6lab.core.kinematics import Kinematics
 from lite6lab.simulation.simulation import make_model,set_configuration,FINGERS
 
@@ -100,7 +100,7 @@ def run(m,path,source,times,qfun,vfun,duration):
 def main():
     OUTPUT.mkdir(parents=True,exist_ok=False)
     m=scene(OUTPUT/"scene.xml")
-    s,c,_=load(LAB/"trajectories/candidato")
+    s,c,_=load(LAB/"trajectories/selected")
     reference=run(m,OUTPUT/"reference-dynamics.npz","PRESCRIBED_ANALYTICAL_REFERENCE",None,c.at,lambda t:c.at(t,1),c.duration)
     journal=LAB/"results/physical/workflow/candidato-real-20261112-160404-610.jsonl"
     rows=[json.loads(x) for x in journal.read_text().splitlines()];f=[x for x in rows if x["outcome"]=="continuous_feedback"]

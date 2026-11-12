@@ -1,17 +1,7 @@
-# Selected outward swing
+# Frozen geometric construction
 
-This folder freezes the motion selected on 6 November 2026. `trajectory.json`
-is the exact selected configuration. `simulation_metrics.json`, `motion.npz`
-and `swing.mp4` are copies of the already verified MuJoCo evidence; they are
-not a new hardware trial. No candidate search or simulation was repeated.
+This directory stores immutable inputs and model evidence used to reconstruct the selected swing's geometry. The operational trajectory, including its time law and native queue, is in [trajectories/selected](../trajectories/selected/).
 
-`manifest.json` records the file hashes, curve-building dependencies and
-pinned model inputs. `golf.py` verifies these before preview/planning. Native
-mode-0 motion now uses a buffered blended queue, with a separate native-trace
-review. It does not impose the 11.85-second simulation time law on the controller.
+The files and constructor dependencies listed in `manifest.json` retain their original hashes. Their historical names and the 11.85 s construction parameter scale are provenance; they do not select a separate operational motion. The selected mathematical trajectory lasts 8.347 s.
 
-Use [START_HERE.md](../START_HERE.md) for the current laboratory entry point.
-
-`swing.gif` is a 20 fps display conversion of the original `swing.mp4` for the
-Lab 2 README. It is derived presentation media; the frozen video and recorded
-states remain the original evidence checked by `manifest.json`.
+The saved motion/video here belong to that geometric construction. Current report figures and ball-scene videos are linked from [the project guide](../README.md). Real trials used no ball.

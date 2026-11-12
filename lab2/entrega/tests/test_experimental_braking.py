@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 import numpy as np
 
-from lite6lab.robot.golf_candidate import native_realism
+from lite6lab.robot.selected_swing import native_realism
 from tests.test_smooth_braking_backend import SmoothBrakingBackendTests
 from tests.test_golf_backends import IdentityKin
 from lite6lab.robot.continuous_swing import curve_distance_upper_bound

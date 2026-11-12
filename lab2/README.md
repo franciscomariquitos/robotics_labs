@@ -2,10 +2,10 @@
 
 [Execution workflow and report](entrega/README.md)
 
-- `entrega/`: operational code, baseline and V3 candidate, selected evidence and report.
-- `research/`: shared research tools, historical documentation and compressed source/telemetry archives.
+- `entrega/`: one selected trajectory, operational code, evidence and report.
+- `research/`: investigation tools, historical profiles and source/telemetry archives.
 - `.venv/`: local shared Python environment.
 
-V3 has an accepted native Sim review and two real attempts: one completed and one failed the final fluidity check. The physical trials contained no ball. The current Task 2 adds a dynamic simulated ball on a tee, with a near-central strike using the same robot trajectory and a replay of measured joints.
+The single operational trajectory is `entrega/trajectories/selected/`. It has a matching native Sim capture and two physical attempts: one accepted and one rejected by the final sampled fluidity check. The physical trials contained no ball. The model evaluates a near-central strike on a tee-supported ball, including replay of measured robot joints.
 
-[Download the English Overleaf Task 2 package](entrega/report/overleaf-task2.zip). All image paths use `Images/`.
+[English Task 2 package](entrega/report/overleaf-task2.zip) and [English Task 3 package](entrega/report/overleaf-task3.zip). Figure paths use `Images/`.

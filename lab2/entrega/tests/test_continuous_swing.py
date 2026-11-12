@@ -455,7 +455,8 @@ class ContinuousSwingTests(unittest.TestCase):
                 Exige rejeição por SystemExit.
         """
         with patch.object(robot_lab, 'main', return_value=self.plan) as run, contextlib.redirect_stdout(io.StringIO()):
-            golf.main(['plan', '--start-deg', *map(str, np.rad2deg(self.path.at(0)))])
+            from lite6lab.cli.main import main as legacy_main
+            legacy_main(['plan', '--start-deg', *map(str, np.rad2deg(self.path.at(0)))])
         self.assertEqual(run.call_args.args[0][0], 'swing-continuous')
         with patch.object(robot_lab.diag, 'connect_readonly') as connect, \
              contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):

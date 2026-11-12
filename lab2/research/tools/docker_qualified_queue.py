@@ -24,7 +24,7 @@ def main():
  if not np.isfinite(args.minimum_clearance_mm) or not 0<=args.minimum_clearance_mm<=8:p.error('Use extra clearance in 0..8 mm')
  if not 0<args.speed<=.64 or not 0<args.acceleration<=1 or not 0<args.tcp<=.5:p.error('Configured caps exceeded')
  args.output.mkdir(parents=True,exist_ok=False)
- from lite6lab.robot.golf_candidate import load
+ from lite6lab.robot.selected_swing import load
  swing,curve,identity=load(LAB/'experiments/docker_virtual/20261111-speed-priority-configured');reference=(swing,curve)
  with connect_docker() as session:
   current=np.asarray(session.verify()['q_measured_rad'])

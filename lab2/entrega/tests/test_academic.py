@@ -20,7 +20,7 @@ import numpy as np
 from lite6lab.cli import main
 from lite6lab.analysis.current_swing import selected_requests, verify_selected_record
 from lite6lab.core.kinematics import Kinematics, transform
-from lite6lab.swing.approved_swing import load_approved
+from lite6lab.robot.selected_swing import selected_reference
 
 
 class AcademicTasksTests(unittest.TestCase):
@@ -38,7 +38,7 @@ class AcademicTasksTests(unittest.TestCase):
         de controlador.
         """
         with patch("socket.socket", side_effect=AssertionError("Offline tests")):
-            cls.reference, cls.identity = load_approved()
+            cls.reference, cls.identity = selected_reference()
             cls.requests = selected_requests()
             cls.zero_tcp = selected_requests(active_tcp=np.eye(4))
 
@@ -100,10 +100,12 @@ class AcademicTasksTests(unittest.TestCase):
 
                 Exige rejeição por ValueError.
         """
-        for mutation in ("identity", "pose", "tool", "coverage", "tcp"):
+        for mutation in ("identity", "clock_identity", "pose", "tool", "coverage", "tcp"):
             record = self.record(self.requests)
             if mutation == "identity":
                 record["requests"]["reference"]["reference_sha256"] = "historical_high_open"
+            elif mutation == "clock_identity":
+                record["requests"]["reference"]["trajectory_manifest_sha256"] = "same_geometry_different_time_law"
             elif mutation == "pose":
                 record["requests"]["samples"][10]["T_world_tcp"][0][3] += .001
             elif mutation == "tool":

@@ -12,7 +12,7 @@ O trabalho atual começa em [entrega/README.md](../entrega/README.md).
 | `archives/` | ZIPs da investigação antiga com manifestos de integridade |
 | `organization-moves.json` | Correspondência entre caminhos anteriores e atuais |
 
-As duas trajetórias ativas estão em `../entrega/trajectories/`. Os vídeos, gráficos e resultados selecionados ficam em `../entrega/results/` para o relatório.
+A única trajetória ativa está em `../entrega/trajectories/selected/`. A configuração operacional anterior está em `archive/previous-operational-profile/`, apenas para consulta histórica. Os vídeos, gráficos e resultados selecionados ficam em `../entrega/results/` para o relatório.
 
 A evidência foi movida sem alterar o conteúdo. Caminhos escritos nas capturas e manifestos descrevem a execução original; não os editar para aparentar uma nova validação.
 

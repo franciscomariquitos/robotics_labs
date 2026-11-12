@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import mujoco
 LAB=(Path(__file__).resolve().parents[2] / 'entrega');sys.path.insert(0,str(LAB))
-from lite6lab.robot.experimental_golf import selected_geometry,verified
+from lite6lab.robot.prepared_swing import selected_geometry,verified
 from lite6lab.robot.fast_swing import _audit_segment
 from lite6lab.robot.continuous_swing import command_digest
 from lite6lab.core.kinematics import Kinematics

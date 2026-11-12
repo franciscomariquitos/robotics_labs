@@ -1,4 +1,8 @@
-"""Integrity-checked golf timing candidate, kept separate from frozen geometry."""
+"""Load and plan the single selected swing used by the report and execution CLI.
+
+The geometric construction and time law together define this trajectory.
+Legacy manifest field names remain intact to preserve the recorded identity.
+"""
 import hashlib
 import json
 from pathlib import Path
@@ -7,14 +11,22 @@ from ..paths import LAB
 from ..swing.approved_swing import load_approved
 from .path_retiming import RetimedPath
 
-DEFAULT=LAB/'trajectories/baseline'
+DEFAULT=LAB/'trajectories/selected'
+DEFAULT_CONFIG=LAB/'config/selected.local.json'
 
 
-def require_candidate_limits(folder,config):
+def selected_reference():
+    """Return the selected curve and its identity for FK, simulation and IK."""
+    swing,curve,identity=load()
+    return (swing,curve),dict(identity,trajectory_manifest_sha256=identity['golf_candidate_manifest_sha256'],
+                            trajectory_duration_s=curve.duration)
+
+
+def require_limits(folder,config):
     """Reject unsupported tables before connecting or preparing any pose."""
-    from . import experimental_golf
-    if (Path(folder)/'manifest.json').is_file() and json.loads((Path(folder)/'manifest.json').read_bytes()).get('source')==experimental_golf.SOURCE:
-        return experimental_golf.require_limits(folder,config)
+    from . import prepared_swing
+    if (Path(folder)/'manifest.json').is_file() and json.loads((Path(folder)/'manifest.json').read_bytes()).get('source')==prepared_swing.SOURCE:
+        return prepared_swing.require_limits(folder,config)
     table=json.loads((Path(folder)/'servo-targets.json').read_bytes())
     required=dict(table['limits'])
     recipe=Path(folder)/'retiming.json'
@@ -29,7 +41,7 @@ def require_candidate_limits(folder,config):
             if name in metrics:required[key]=max(required[key],metrics[name])
     for key,field in [('joint_speed','joint_speed_limit_rad_s'),('acceleration','joint_acc_limit_rad_s2'),('tcp_speed','tcp_speed_limit_m_s')]:
         if required[key]>config[field]+1e-8:
-            raise ValueError('Candidate requires '+field+' >= '+str(required[key])+
+            raise ValueError('Trajectory requires '+field+' >= '+str(required[key])+
                 '; measured configuration has '+str(config[field])+'. No controller limits are changed automatically.')
     return table
 
@@ -37,13 +49,13 @@ def require_candidate_limits(folder,config):
 def load(folder=DEFAULT):
     folder=Path(folder).resolve()
     manifest=json.loads((folder/'manifest.json').read_bytes())
-    from . import experimental_golf
-    if manifest.get('source')==experimental_golf.SOURCE:return experimental_golf.load(folder)
-    if manifest.get('source')!='GOLF_REALISTIC_TIMING_CANDIDATE':raise ValueError('Unsupported golf candidate')
+    from . import prepared_swing
+    if manifest.get('source')==prepared_swing.SOURCE:return prepared_swing.load(folder)
+    if manifest.get('source')!='GOLF_REALISTIC_TIMING_CANDIDATE':raise ValueError('Unsupported trajectory package')
     for name,expected in manifest['files'].items():
         p=(folder/name).resolve()
         if not p.is_relative_to(folder) or hashlib.sha256(p.read_bytes()).hexdigest()!=expected:
-            raise ValueError('Golf candidate file changed: '+name)
+            raise ValueError('Trajectory package file changed: '+name)
     for name,expected in manifest.get('code',{}).items():
         p=(LAB/name).resolve()
         if not p.is_relative_to(LAB.resolve()) or hashlib.sha256(p.read_bytes()).hexdigest()!=expected:
@@ -54,22 +66,23 @@ def load(folder=DEFAULT):
     realism=json.loads((folder/'realism-audit.json').read_bytes())
     simulation=json.loads((folder/'simulation-metrics.json').read_bytes())
     if not realism.get('passed') or not simulation.get('passed'):
-        raise ValueError('Golf candidate must pass realism and saved dynamics')
+        raise ValueError('Trajectory must pass realism and saved dynamics')
     recipe=json.loads((folder/'retiming.json').read_bytes())
     curve=RetimedPath(original,recipe['nodes'],recipe['slowness'])
     if abs(curve.duration-simulation['duration_s'])>1e-8:raise ValueError('Timing duration differs from dynamics evidence')
     return swing,curve,dict(**identity,golf_candidate_manifest_sha256=hashlib.sha256((folder/'manifest.json').read_bytes()).hexdigest())
 
 
-def native_plan(start,duration=25.,total_budget=45.,speed=.64,acceleration=1.,tcp_speed=.5,folder=DEFAULT,*,minimum_clearance_m=.008):
-    """Prepare mode-0 commands from the same path; native timing is unproven.
+def native_plan(start,duration=20.,total_budget=120.,speed=np.pi,acceleration=12.,tcp_speed=.5,folder=DEFAULT,*,minimum_clearance_m=.008):
+    """Prepare the selected mode-0 queue and rebuild its initial approach.
 
     The local mean joint speed carries the golf phase rhythm into the queue.
-    Fillets still alter its timing; the matching native phase audit is mandatory.
+    Fillets determine native timing; the matching saved review is checked
+    separately before physical execution.
     """
-    from . import experimental_golf
-    if (Path(folder)/'manifest.json').is_file() and json.loads((Path(folder)/'manifest.json').read_bytes()).get('source')==experimental_golf.SOURCE:
-        return experimental_golf.native_plan(start,duration,total_budget,speed,acceleration,tcp_speed,folder,minimum_clearance_m)
+    from . import prepared_swing
+    if (Path(folder)/'manifest.json').is_file() and json.loads((Path(folder)/'manifest.json').read_bytes()).get('source')==prepared_swing.SOURCE:
+        return prepared_swing.native_plan(start,duration,total_budget,speed,acceleration,tcp_speed,folder,minimum_clearance_m)
     from .continuous_swing import build_plan,command_digest
     swing,curve,identity=load(folder)
     plan=build_plan(start,duration,total_budget,min(speed,.64),min(acceleration,1.),min(tcp_speed,.5),
