@@ -1,0 +1,99 @@
+{
+  "source": "SAVED_SIMULATION_STATES_ONLY",
+  "physical_ball_strike": false,
+  "camera": {
+    "lookat_m": [
+      0.2804429030434739,
+      0.15529521984762598,
+      0.10345728477593787
+    ],
+    "distance_m": 0.43,
+    "azimuth_deg": 155.0,
+    "elevation_deg": -10.0
+  },
+  "frames": [
+    {
+      "phase": "(a) Approach",
+      "time_s": 5.3500000000000005,
+      "ball_center_m": [
+        0.2804429030434743,
+        0.13029521984762596,
+        0.14845657013290212
+      ],
+      "ball_velocity_m_s": [
+        -3.6303588186394476e-14,
+        2.854973012973524e-15,
+        -8.178683588378611e-13
+      ],
+      "separation_from_model_geometries_m": {
+        "table": 0.1271065701329021,
+        "floor": 0.8271065701329021,
+        "tee_support": 0.06710657013290211,
+        "tee_shaft": 0.002301492754919983,
+        "tee_cup_0": -7.084567991443892e-07,
+        "tee_cup_1": -7.084567990645919e-07,
+        "tee_cup_2": -7.084567990715308e-07,
+        "gripper_lite_body_c": 0.04193941518229644,
+        "gripper_left_finger": 0.053901161489683526,
+        "gripper_right_finger": 0.0538895716701927
+      }
+    },
+    {
+      "phase": "(b) Gripper-ball contact",
+      "time_s": 5.515,
+      "ball_center_m": [
+        0.28040587478046797,
+        0.13046549476197383,
+        0.14848147211323345
+      ],
+      "ball_velocity_m_s": [
+        -0.016654502425584854,
+        0.0830709215933066,
+        0.00915099890047286
+      ],
+      "separation_from_model_geometries_m": {
+        "table": 0.12713147211323345,
+        "floor": 0.8271314721132335,
+        "tee_support": 0.06713147211323345,
+        "tee_shaft": 0.0023263947352513206,
+        "tee_cup_0": 2.9497643210760118e-05,
+        "tee_cup_1": 2.8637949364813085e-06,
+        "tee_cup_2": 4.154718334582188e-05,
+        "gripper_lite_body_c": 0.0020832141951247843,
+        "gripper_left_finger": 0.005050366795435388,
+        "gripper_right_finger": -0.0010198171497052544
+      }
+    },
+    {
+      "phase": "(c) Ball in free flight",
+      "time_s": 5.67,
+      "ball_center_m": [
+        0.27508499088390215,
+        0.18239921223002764,
+        0.06879597528428694
+      ],
+      "ball_velocity_m_s": [
+        -0.035496277311954795,
+        0.3562922508699887,
+        -1.2406440231778215
+      ],
+      "separation_from_model_geometries_m": {
+        "table": 0.047445975284286936,
+        "floor": 0.7474459752842869,
+        "tee_support": 0.00740699957815014,
+        "tee_shaft": 0.02922874802718232,
+        "tee_cup_0": 0.054833450228358484,
+        "tee_cup_1": 0.052752625243408034,
+        "tee_cup_2": 0.056252702331818026,
+        "gripper_lite_body_c": 0.07654683745533061,
+        "gripper_left_finger": 0.08952184239852559,
+        "gripper_right_finger": 0.07531558875549749
+      }
+    }
+  ],
+  "inputs_sha256": {
+    "scene.xml": "5e7a3658b556c62f7ad3ab5417d69e6d11d5b30ab6d9badc620215ece220e790",
+    "reference-dynamics.npz": "a8b30f6d66fb9625d33815b35299f1bcdb94841b1ad245d2bd5fafda738b9a05",
+    "summary.json": "7ce86cc2ba45667dba77fc381a34900ea319055c5b3736ee56fce17bf0082c4b"
+  }
+}
