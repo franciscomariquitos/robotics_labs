@@ -1,17 +1,17 @@
 r"""
-Interactive playback of the integrity-checked selected simulation. Offline only.
+Offline inspection of q_g(s), the selected swing's geometric component.
 
 Notas de leitura (PT)
-Visualização interativa da referência aprovada. A janela controla apenas o tempo de reprodução e
-a câmara; nenhuma tecla se liga ao robô ou emite comandos físicos.
+Inspeção geométrica no parâmetro s, sem aplicar a lei temporal de execução. A janela controla
+apenas a reprodução e a câmara; nenhuma tecla se liga ao robô ou emite comandos físicos.
 """
-from ..swing.approved_swing import load_approved
+from ..swing.path_geometry import load_geometry
 from ..swing.golf_release import HEAD_REFERENCE
 
 
 def preview(config_path):
     r"""
-    Play the saved reference interactively; never connect to a robot.
+    Inspect the geometric path interactively; never connect to a robot.
 
     Notas de leitura (PT)
     Abre a reprodução da seleção verificada e atualiza apenas o simulador. A janela deve ser
@@ -22,7 +22,7 @@ def preview(config_path):
     import mujoco.viewer
     from lite6lab.simulation.simulation import make_model, set_configuration
     from lite6lab.simulation.fluidity_preview import preview_markers
-    (swing, plan), _ = load_approved(config_path)
+    (swing, plan), _ = load_geometry(config_path)
     model = make_model(swing.ball)
     data = mujoco.MjData(model)
     state = dict(t=0., playing=True)
@@ -38,7 +38,7 @@ def preview(config_path):
             state.update(t=0., playing=True)
         elif code == ord('F'):
             state.update(t=plan.anchor, playing=True)
-    print(f'SIMULACAO OFFLINE | {config_path.name} | {plan.duration:.2f}s\n'
+    print(f'GEOMETRIA OFFLINE q_g(s) | {config_path.name} | s em [0, {plan.duration:.2f}]\n'
           'Espaco: pausa/continuar | R: recomecar | F: reproduzir so o final', flush=True)
     with mujoco.viewer.launch_passive(model, data, key_callback=key,
             show_left_ui=False, show_right_ui=False) as viewer:

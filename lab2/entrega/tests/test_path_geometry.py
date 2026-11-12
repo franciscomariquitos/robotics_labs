@@ -2,7 +2,7 @@ r"""
 Selected reference integrity and the complete mode-0 path, without sockets.
 
 Notas de leitura (PT)
-Testes offline de approved swing. As fixtures usam identificadores sintéticos e os testes de
+Testes offline da geometria do swing. As fixtures usam identificadores sintéticos e os testes de
 segurança verificam rejeições antes de qualquer operação real. Cada cenário documenta as
 asserções que tornam uma regressão observável.
 """
@@ -20,7 +20,7 @@ import numpy as np
 
 LAB = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(LAB))
-from lite6lab.swing import approved_swing
+from lite6lab.swing import path_geometry
 from lite6lab.robot import fast_swing
 from .test_fast_swing import fast_config
 from .test_lab_session import MotionArm
@@ -29,10 +29,10 @@ import golf
 from lite6lab.cli import robot as robot_lab
 
 
-class ApprovedSwingTests(unittest.TestCase):
+class PathGeometryTests(unittest.TestCase):
     r"""
     Notas de leitura (PT)
-    Agrupa os ensaios de approved swing. Usa modelos/objetos simulados e ficheiros temporários;
+    Agrupa os ensaios da geometria. Usa modelos/objetos simulados e ficheiros temporários;
     estes resultados não são evidência de um ensaio físico.
     """
     @classmethod
@@ -44,30 +44,30 @@ class ApprovedSwingTests(unittest.TestCase):
         de controlador.
         """
         with patch('socket.socket', side_effect=AssertionError('Offline only')):
-            cls.reference, cls.metadata = approved_swing.load_approved()
+            cls.reference, cls.metadata = path_geometry.load_geometry()
             cls.swing, cls.path = cls.reference
             cls.plan = fast_swing.build_plan(cls.path.at(0), reference=cls.reference, nodes=5)
 
-    def test_approved_curve_matches_the_recorded_dynamic_reference(self):
+    def test_geometry_curve_matches_the_recorded_dynamic_reference(self):
         r"""
         Notas de leitura (PT)
-        Regressão offline: approved curve matches the recorded dynamic reference.
+        Regressão offline: geometric path matches the recorded dynamic reference.
 
                 Contrato assertAlmostEqual: self.path.duration, 11.85.
                 Contrato assertFalse: self.metadata['reference_hardware_qualified'].
                 Compara self.metadata['source'] com 'APPROVED_SIMULATION_REFERENCE'.
                 Contrato assert_allclose: self.path.at(data['t']), data['q_ref'].
         """
-        with np.load(LAB/'approved/motion.npz') as data:
+        with np.load(LAB.parent/'research/archive/geometric-construction/motion.npz') as data:
             np.testing.assert_allclose(self.path.at(data['t']), data['q_ref'], atol=1e-12)
         self.assertAlmostEqual(self.path.duration, 11.85)
         self.assertFalse(self.metadata['reference_hardware_qualified'])
         self.assertEqual(self.metadata['source'], 'APPROVED_SIMULATION_REFERENCE')
 
-    def test_mode0_plan_uses_approved_finish_and_checks_its_different_segments(self):
+    def test_mode0_plan_uses_geometry_finish_and_checks_its_different_segments(self):
         r"""
         Notas de leitura (PT)
-        Regressão offline: mode0 plan uses approved finish and checks its different segments.
+        Regressão offline: mode0 plan uses path endpoint and checks its different segments.
 
                 Contrato assertTrue: self.plan['passed'], self.plan['failures'].
                 Contrato assert_allclose: self.plan['final_rad'],
@@ -89,23 +89,23 @@ class ApprovedSwingTests(unittest.TestCase):
         Notas de leitura (PT)
         Regressão offline: edited profile is rejected before connecting.
 
-                Exige rejeição por ValueError, 'differs from the approved'.
+                Exige rejeição por ValueError, 'Geometry parameters differ'.
         """
         with tempfile.TemporaryDirectory() as directory:
             changed = Path(directory)/'changed.json'
-            config = json.loads(approved_swing.DEFAULT_PROFILE.read_text())
+            config = json.loads(path_geometry.DEFAULT_PROFILE.read_text())
             config['duration_s'] = 12.
             changed.write_text(json.dumps(config))
             with patch.object(robot_lab.diag, 'connect_readonly') as connect, \
-                 self.assertRaisesRegex(ValueError, 'differs from the approved'):
+                 self.assertRaisesRegex(ValueError, 'Geometry parameters differ'):
                 robot_lab.main(['swing-fast', '--trajectory', str(changed), '--connect',
                                 '--ip', '192.0.2.1', '--output', str(Path(directory)/'log.jsonl')])
             connect.assert_not_called()
 
-    def test_approved_finish_has_an_audited_wrist_first_approach_within_budget(self):
+    def test_geometry_finish_has_an_audited_wrist_first_approach_within_budget(self):
         r"""
         Notas de leitura (PT)
-        Regressão offline: approved finish has an audited wrist first approach within budget.
+        Regressão offline: path endpoint has an audited wrist first approach within budget.
 
                 Contrato assertTrue: plan['passed'], plan['failures'].
                 Compara plan['approach_route'] com 'wrist_first'.
@@ -135,21 +135,21 @@ class ApprovedSwingTests(unittest.TestCase):
 
                 Exige rejeição por ValueError, 'integrity check failed'.
         """
-        manifest = json.loads(approved_swing.MANIFEST.read_text())
+        manifest = json.loads(path_geometry.MANIFEST.read_text())
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory)/'manifest.json'
-            for name in ('approved/motion.npz', 'lite6lab/swing/swing_profile.py'):
+            for name in ('config/model_checksums.json', 'lite6lab/swing/swing_profile.py'):
                 damaged = copy.deepcopy(manifest)
                 damaged['files'][name] = '0'*64
                 path.write_text(json.dumps(damaged))
-                with self.subTest(name=name), patch.object(approved_swing, 'MANIFEST', path), \
+                with self.subTest(name=name), patch.object(path_geometry, 'MANIFEST', path), \
                      self.assertRaisesRegex(ValueError, 'integrity check failed'):
-                    approved_swing.load_approved()
+                    path_geometry.load_geometry()
 
-    def test_fake_controller_reaches_approved_finish_and_records_reference_identity(self):
+    def test_fake_controller_reaches_geometry_finish_and_records_reference_identity(self):
         r"""
         Notas de leitura (PT)
-        Regressão offline: fake controller reaches approved finish and records reference
+        Regressão offline: fake controller reaches path endpoint and records reference
         identity.
 
                 Contrato assertIs: build.call_args.kwargs['reference'], self.reference.
@@ -174,14 +174,14 @@ class ApprovedSwingTests(unittest.TestCase):
         np.testing.assert_allclose(arm.q, self.path.at(self.path.duration))
         self.assertNotIn(('stop', 4), arm.calls)
 
-    def test_launcher_routes_only_the_approved_reference_and_propagates_rejection(self):
+    def test_launcher_routes_only_the_geometry_reference_and_propagates_rejection(self):
         r"""
         Notas de leitura (PT)
-        Regressão offline: launcher routes only the approved reference and propagates rejection.
+        Regressão offline: launcher routes only the geometric path and propagates rejection.
 
                 Compara status com 1.
                 Compara arguments[arguments.index('--trajectory') + 1] com
-        str(approved_swing.DEFAULT_PROFILE).
+        str(path_geometry.DEFAULT_PROFILE).
                 Contrato assertNotIn: '--connect', arguments.
                 Contrato assertNotIn: '--execute', arguments.
         """
@@ -192,7 +192,7 @@ class ApprovedSwingTests(unittest.TestCase):
             status = legacy_main(['plan', '--start-deg', '0', '0', '0', '0', '0', '0'])
         self.assertEqual(status, 1)
         arguments = run.call_args.args[0]
-        self.assertEqual(arguments[arguments.index('--trajectory')+1], str(approved_swing.DEFAULT_PROFILE))
+        self.assertEqual(arguments[arguments.index('--trajectory')+1], str(path_geometry.DEFAULT_PROFILE))
         self.assertNotIn('--connect', arguments)
         self.assertNotIn('--execute', arguments)
 

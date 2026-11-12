@@ -30,11 +30,14 @@ A captura correspondente já está identificada em `config/workflow.json`. Uma a
 | `lite6lab/robot/selected_swing.py` | Carregamento da seleção e interface de planeamento |
 | `lite6lab/robot/prepared_swing.py` | Reconstrução do caminho, da lei temporal e da fila verificada |
 | `lite6lab/robot/continuous_swing.py` | Aproximação, envio e monitorização |
-| `approved/` | Dependências geométricas congeladas verificadas por hash |
+| `trajectories/selected/geometry/` | Parâmetros do caminho articular e manifesto dos construtores/modelos |
+| `lite6lab/swing/path_geometry.py` | Reconstrução verificada de `q_g(s)`, parte geométrica da seleção |
 | `report/` | Texto inglês, figuras e dados numéricos para a entrega |
 | `../research/` | Investigação e histórico, fora da seleção operacional |
 
 Os identificadores escritos nos manifestos e nos registos originais são preservados para manter a integridade da evidência. O nome de compatibilidade `-Perfil candidato` e o argumento Python `--candidate` apontam para a mesma seleção; não representam uma segunda trajetória ativa.
+
+A definição operacional está reunida em `trajectories/selected/`: `geometry/` define o caminho, `retiming.json` define a lei temporal e `native-plan.json` contém a fila. O carregamento usa esses componentes da mesma trajetória. Os vídeos e resultados da antiga construção geométrica ficaram em `../research/archive/geometric-construction/` e não são necessários para carregar a seleção.
 
 ## Relatório, imagens e vídeos
 

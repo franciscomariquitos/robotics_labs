@@ -205,7 +205,7 @@ def acquire_ik(session, output, count=201):
     """Actual read-only requests to Docker; preserve failures and all returned slots."""
     from ..analysis.current_swing import selected_requests, export_current_analysis
     from ..analysis.task4 import analyze
-    from ..swing.approved_swing import load_approved
+    from ..swing.path_geometry import load_geometry
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     diagnostic = diagnose(session)
@@ -213,7 +213,7 @@ def acquire_ik(session, output, count=201):
     if not diagnostic['passed']:
         raise RuntimeError('Independent frame check failed; refusing IK acquisition')
     requests = selected_requests(count, session.config['T_flange_tcp'])
-    (_, curve), _ = load_approved()
+    (_, curve), _ = load_geometry()
     record = dict(schema_version=1, source=SOURCE_DOCKER, environment='docker_virtual',
         units='m,rad,s', docker_proof=session.proof, configuration=session.config,
         requests=requests, records=[], started_utc=diag.utc_now(), complete=False,
@@ -276,8 +276,8 @@ def acquire_ik(session, output, count=201):
 
 def make_plan(start, command_profile='reference', blend_mm=.5, sampling_nodes=257):
     from .continuous_swing import build_plan
-    from ..swing.approved_swing import load_approved
-    _, identity = load_approved()
+    from ..swing.path_geometry import load_geometry
+    _, identity = load_geometry()
     plan = build_plan(start, duration=25., total_budget=45., speed=.64,
                       command_profile=command_profile, blend_mm=blend_mm, sampling_nodes=sampling_nodes)
     plan.update(environment='docker_virtual', reference=identity)

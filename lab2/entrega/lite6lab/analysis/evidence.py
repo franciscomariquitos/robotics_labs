@@ -48,7 +48,7 @@ def load_final():
 
     Notas de leitura (PT)
     Carrega os parâmetros e a sequência de juntas high_open do arquivo histórico. Serve
-    comparação e regressões anteriores; a seleção atual é carregada por load_approved e não por
+    comparação e regressões anteriores; a seleção atual é carregada por selected_reference e não por
     esta função.
     """
     from ..swing.arm_swing import load_swing

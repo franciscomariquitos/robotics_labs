@@ -20,7 +20,7 @@ from lite6lab.robot.hardware import checked, preflight
 from lite6lab.robot.session import Journal
 from lite6lab.robot.sdk_guard import motors_ready
 from lite6lab.core.kinematics import joint_vector
-from lite6lab.swing.approved_swing import load_approved
+from lite6lab.robot.selected_swing import selected_reference
 
 
 def return_to_address(arm, config, journal, address, clock=time.perf_counter, sleep=time.sleep,
@@ -167,7 +167,7 @@ def main():
         arm = diag.connect_readonly(config['robot_ip'])
         ready = prepare(arm, config, journal, recover_stop=args.recover_stop)
         if args.address:
-            reference, _ = load_approved()
+            reference, _ = selected_reference()
             print('Reposicao da pose inicial em Sim a 0.15 rad/s; aguarda ate 90 s.', flush=True)
             ready = return_to_address(arm, config, journal, reference[1].at(0))
         result = probe_pause(arm, config, journal) if args.probe_pause else ready

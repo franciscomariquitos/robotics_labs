@@ -14,7 +14,7 @@ from ..core.kinematics import Kinematics, pose_error
 from ..io import write_new
 from ..paths import LAB
 from ..robot.continuous_swing import command_digest, project_trace
-from ..swing.approved_swing import load_approved
+from ..swing.path_geometry import load_geometry
 
 
 def stats(values):
@@ -86,7 +86,7 @@ def export_comparison(directory, output):
     diagnostic = json.loads((directory/'diagnostic.json').read_text(encoding='utf-8'))
     if record['command_sha256'] != plan['command_sha256'] or command_digest(plan) != plan['command_sha256']:
         raise ValueError('Measured Docker feedback and audited command plan differ')
-    (_, curve), identity = load_approved()
+    (_, curve), identity = load_geometry()
     if plan['reference'] != identity:
         raise ValueError('The capture must belong to the current selected swing')
     output.mkdir(parents=True, exist_ok=False)
@@ -109,7 +109,7 @@ def export_comparison(directory, output):
     poses = np.array([kin.fk(row) for row in q])
     error_time = np.array([pose_error(a, kin.fk(b)) for a, b in zip(poses, q_time)])
     error_phase = np.array([pose_error(a, kin.fk(b)) for a, b in zip(poses, q_phase)])
-    with np.load(LAB/'approved/motion.npz') as saved:
+    with np.load(LAB.parent/'research/archive/geometric-construction/motion.npz') as saved:
         mj_t, mj_q, mj_qd, mj_qref = (saved[k].copy() for k in ('t', 'q', 'qd', 'q_ref'))
         mj_error = saved['tcp_error'].copy()
     if not np.allclose(curve.at(mj_t), mj_qref, atol=1e-12, rtol=0):

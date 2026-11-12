@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import numpy as np
 from ..paths import LAB
-from ..swing.approved_swing import load_approved
+from ..swing.path_geometry import load_geometry
 from .path_retiming import RetimedPath
 
 DEFAULT=LAB/'trajectories/selected'
@@ -60,7 +60,7 @@ def load(folder=DEFAULT):
         p=(LAB/name).resolve()
         if not p.is_relative_to(LAB.resolve()) or hashlib.sha256(p.read_bytes()).hexdigest()!=expected:
             raise ValueError('Golf timing constructor changed: '+name)
-    (swing,original),identity=load_approved()
+    (swing,geometry),identity=load_geometry()
     if manifest['reference']['reference_sha256']!=identity['reference_sha256']:
         raise ValueError('Golf timing belongs to another geometry')
     realism=json.loads((folder/'realism-audit.json').read_bytes())
@@ -68,7 +68,7 @@ def load(folder=DEFAULT):
     if not realism.get('passed') or not simulation.get('passed'):
         raise ValueError('Trajectory must pass realism and saved dynamics')
     recipe=json.loads((folder/'retiming.json').read_bytes())
-    curve=RetimedPath(original,recipe['nodes'],recipe['slowness'])
+    curve=RetimedPath(geometry,recipe['nodes'],recipe['slowness'])
     if abs(curve.duration-simulation['duration_s'])>1e-8:raise ValueError('Timing duration differs from dynamics evidence')
     return swing,curve,dict(**identity,golf_candidate_manifest_sha256=hashlib.sha256((folder/'manifest.json').read_bytes()).hexdigest())
 

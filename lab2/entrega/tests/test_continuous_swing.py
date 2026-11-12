@@ -25,7 +25,7 @@ LAB = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(LAB))
 from lite6lab.robot import continuous_swing as continuous
 from lite6lab.robot import native_capture
-from lite6lab.swing.approved_swing import load_approved
+from lite6lab.swing.path_geometry import load_geometry
 from .test_fast_swing import fast_config
 from .test_lab_session import ReadArm
 from .test_hardware_task4 import FakeClock
@@ -164,7 +164,7 @@ class ContinuousSwingTests(unittest.TestCase):
         de controlador.
         """
         with patch('socket.socket', side_effect=AssertionError('Offline only')):
-            cls.reference, cls.metadata = load_approved()
+            cls.reference, cls.metadata = load_geometry()
             cls.swing, cls.path = cls.reference
             cls.plan = continuous.build_plan(cls.path.at(0), reference=cls.reference)
             cls.curve = continuous.ScaledReference(cls.path, 25.)

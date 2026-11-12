@@ -16,7 +16,7 @@ import subprocess
 import sys
 
 from lite6lab.paths import LAB
-from lite6lab.swing.approved_swing import DEFAULT_PROFILE, load_approved
+from lite6lab.swing.path_geometry import DEFAULT_PROFILE, load_geometry
 
 
 def main(argv=None):
@@ -98,7 +98,7 @@ def main(argv=None):
         if args.tests:
             command.append('--tests')
         return subprocess.run(command, cwd=LAB).returncode
-    load_approved()
+    load_geometry()
     if args.command == 'preview':
         from lite6lab.simulation.preview import preview
         preview(DEFAULT_PROFILE)
@@ -112,7 +112,7 @@ def main(argv=None):
         ip = args.ip or config['robot_ip']
         if ip != config['robot_ip']:
             parser.error('--ip and reviewed configuration disagree')
-        reference, metadata = load_approved()
+        reference, metadata = load_geometry()
         plan = continuous_swing.build_plan(reference[1].at(0), args.duration, args.max_total_s,
             config['joint_speed_limit_rad_s'], config['joint_acc_limit_rad_s2'],
             config['tcp_speed_limit_m_s'], reference=reference,

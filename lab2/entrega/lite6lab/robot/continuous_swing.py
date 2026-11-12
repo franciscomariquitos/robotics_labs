@@ -182,8 +182,8 @@ def build_plan(start, duration=25., total_budget=45., speed=.65, acceleration=1.
     correspondente.
     """
     if reference is None:
-        from ..swing.approved_swing import load_approved
-        reference, _ = load_approved()
+        from ..swing.path_geometry import load_geometry
+        reference, _ = load_geometry()
     swing, original = reference
     if command_profile not in ('reference', 'continuous_fast', 'continuous_fast_adaptive', 'continuous_smooth_adaptive'):
         raise ValueError('Unknown continuous command profile')
@@ -451,8 +451,8 @@ def load_review(path, plan, config):
     if distance.max() > TUBE_RAD or np.diff(progress).min() < -.01:
         raise ValueError('Native blending leaves the reviewed reference path or reverses its order')
     if plan.get('command_profile', 'reference') != 'reference':
-        from ..swing.approved_swing import load_approved
-        (_, selected), identity = load_approved()
+        from ..swing.path_geometry import load_geometry
+        (_, selected), identity = load_geometry()
         if plan.get('experimental_candidate_folder'):
             from .prepared_swing import selected_geometry
             selected, identity = selected_geometry(plan['experimental_candidate_folder'])

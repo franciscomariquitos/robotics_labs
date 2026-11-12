@@ -54,7 +54,7 @@ class AdaptiveProfileTests(unittest.TestCase):
     def test_public_cli_forwards_the_exact_selected_profile(self):
         from unittest.mock import patch
         from lite6lab.cli.main import main
-        with patch('lite6lab.cli.main.load_approved'), \
+        with patch('lite6lab.cli.main.load_geometry'), \
              patch('lite6lab.cli.robot.main', return_value=dict(passed=True)) as run:
             self.assertEqual(main(['plan', '--command-profile', 'continuous_fast_adaptive', '--blend-mm', '5',
                                    '--start-deg', '0', '0', '0', '0', '0', '0']), 0)
@@ -65,7 +65,7 @@ class AdaptiveProfileTests(unittest.TestCase):
     def test_public_cli_forwards_smooth_profile_without_using_old_review(self):
         from unittest.mock import patch
         from lite6lab.cli.main import main
-        with patch('lite6lab.cli.main.load_approved'), \
+        with patch('lite6lab.cli.main.load_geometry'), \
              patch('lite6lab.cli.robot.main', return_value=dict(passed=True)) as run:
             self.assertEqual(main(['plan', '--command-profile', 'continuous_smooth_adaptive', '--blend-mm', '50',
                                    '--start-deg', '0', '0', '0', '0', '0', '0']), 0)

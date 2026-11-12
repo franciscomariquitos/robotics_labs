@@ -59,8 +59,8 @@ def main():
             require_sdk_version();arm=XArmAPI(is_radian=True,do_not_open=True)
             if arm.connected:raise RuntimeError('Unexpected SDK connection')
         report['checks']['disconnected_sdk_constructor']=True
-        _,count=verify_manifest(LAB/'approved/manifest.json',LAB,['files'])
-        report['checks']['approved_geometry_hashes']=count
+        _,count=verify_manifest(LAB/'trajectories/selected/geometry/manifest.json',LAB,['files'])
+        report['checks']['selected_geometry_hashes']=count
         candidate,count=verify_manifest(args.candidate/'manifest.json',args.candidate,['files'])
         for name,expected in candidate.get('code',{}).items():
             if hashlib.sha256((LAB/name).read_bytes()).hexdigest()!=expected:raise ValueError('Candidate code changed: '+name)

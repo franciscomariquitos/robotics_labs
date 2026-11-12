@@ -24,7 +24,7 @@ def audit(folder,commissioning=False,tcp_offset_mm=81.1,tcp_cap=.5):
  distance,progress=project_trace(q,points)
  phase=np.interp(progress,np.linspace(0,1,len(points)),np.r_[0.,[r['source_time_s'] for r in plan['commands']]])
  # Phase labels are read from the unchanged approved mathematical curve.
- from lite6lab.swing.approved_swing import load_approved
+ from lite6lab.swing.path_geometry import load_geometry
  from lite6lab.robot.selected_swing import load
  _,curve,identity=load(LAB/'experiments/docker_virtual/20261111-speed-priority-configured')
  top,ball=[curve.times[curve.path.phase_indices[n]]/curve.duration*plan['target_swing_duration_s'] for n in ['top','passage']]

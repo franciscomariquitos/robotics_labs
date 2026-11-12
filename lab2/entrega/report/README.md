@@ -4,6 +4,8 @@
 
 Both sections describe the single package `../trajectories/selected/`. The scene uses a tee-supported ball and a near-central simulated strike. The real trials contained no ball. Replaying their measured robot motion in the dynamic model supports predicted contact, but impact force and outgoing ball speed are model estimates.
 
+The selected package includes its geometric definition under `geometry/`, its time law in `retiming.json` and its native queue in `native-plan.json`. The loader verifies these construction inputs without reading archived simulation media.
+
 The full multi-task source is the local `main.tex`. `academic.pdf` is an older export and has not been rebuilt; compile the updated LaTeX in Overleaf. Current numerical data are in `task2_metrics.json`; model-ball dynamics are in `../results/analysis/20261112-central-strike/`.
 
 

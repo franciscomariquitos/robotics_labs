@@ -21,7 +21,7 @@ from lite6lab.robot.continuous_swing import ScaledReference, project_trace
 from lite6lab.robot.hardware import checked
 from lite6lab.robot.session import Journal
 from lite6lab.simulation.simulation import make_model, set_configuration, CollisionAudit
-from lite6lab.swing.approved_swing import load_approved
+from lite6lab.swing.path_geometry import load_geometry
 
 SPEED, ACCELERATION, TCP_SPEED = .1, .1, .05
 
@@ -132,7 +132,7 @@ def main():
     args = parser.parse_args()
     config = json.loads(args.config.read_text(encoding='utf-8-sig'))
     fast_swing.validate_fast_config(config)
-    reference, metadata = load_approved()
+    reference, metadata = load_geometry()
     output = LAB/'results/physical'/datetime.now().strftime('%Y%m%d-%H%M%S-%f')/'physical-stopped-path.jsonl'
     journal = Journal(output, 'physical-stopped-path', 'HARDWARE_MOTION')
     arm = None

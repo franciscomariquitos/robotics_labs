@@ -23,3 +23,5 @@ Os ZIPs preservam a antiga árvore de investigação e scripts descontinuados. E
 ## Git archive
 
 Historical run directories under `results/` and `trajectories/` remain local. Their source snapshots and small metadata files are compressed in `history/experimental-records.zip`, with SHA-256 hashes. Full historical captures, redundant rendered media and large binary arrays are not republished; they remain in the local research folders and previous Git history where originally tracked. The previous tracked research source is preserved in `history/tracked-research-before-cleanup.zip`; active media and evidence for the report remain under `../entrega/`.
+
+The former geometric construction records and original loader are in `archive/geometric-construction/`. They are historical evidence, not runtime dependencies. The selected package includes its own geometric parameters and integrity manifest.

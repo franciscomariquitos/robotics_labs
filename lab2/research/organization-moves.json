@@ -882,5 +882,9 @@
   {
     "from": "entrega/results/analysis/20261112-tee-contact",
     "to": "research/results/retired-operational-analysis/20261112-tee-contact"
+  },
+  {
+    "from": "entrega/approved",
+    "to": "research/archive/geometric-construction"
   }
 ]

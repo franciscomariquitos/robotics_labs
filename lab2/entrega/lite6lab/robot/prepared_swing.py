@@ -10,7 +10,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import numpy as np
 from ..paths import LAB
-from ..swing.approved_swing import load_approved
+from ..swing.path_geometry import load_geometry
 from .path_retiming import RetimedPath
 
 SOURCE='EXPERIMENTAL_FASTER_GOLF_PREPARATION'
@@ -31,13 +31,12 @@ def verified(folder):
 
 def selected_geometry(folder):
     folder,manifest=verified(folder)
-    (_,original),identity=load_approved()
+    (_,geometry),identity=load_geometry()
     if manifest['reference']['reference_sha256']!=identity['reference_sha256']:
-        raise ValueError('Experimental geometry belongs to another base reference')
-    geometry=original
+        raise ValueError('Path geometry does not match the selected package')
     if manifest['variant']=='golfer':
         from ..swing.golfer_variant import GolferVariant
-        geometry=GolferVariant(original,manifest['geometry_strength'])
+        geometry=GolferVariant(geometry,manifest['geometry_strength'])
     elif manifest['variant']!='same-geometry':raise ValueError('Unknown geometry variant')
     identity=dict(identity,golf_candidate_manifest_sha256=hashlib.sha256((folder/'manifest.json').read_bytes()).hexdigest())
     return geometry,identity

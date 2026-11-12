@@ -60,11 +60,11 @@ def main():
         report["checks"]["sdk_import_disconnected_constructor_socket_guard"]=True
         import mujoco
         from lite6lab.simulation.simulation import make_model,set_configuration
-        from lite6lab.swing.approved_swing import load_approved
+        from lite6lab.robot.selected_swing import selected_reference
         with patch('socket.socket',side_effect=AssertionError('Readiness must not create sockets')):
-            (swing,plan),metadata=load_approved()
-        report['checks']['approved_swing_integrity']=metadata
-        report['checks']['approved_simulation_duration_s']=plan.duration
+            (swing,plan),metadata=selected_reference()
+        report['checks']['selected_trajectory_integrity']=metadata
+        report['checks']['selected_reference_duration_s']=plan.duration
         from lite6lab.robot.continuous_swing import build_plan
         from lite6lab.robot.fast_swing import validate_fast_config
         local_config=LAB/'config/fast_session_config.local.json'

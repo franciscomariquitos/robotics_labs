@@ -1,5 +1,5 @@
 r"""
-Task 2: golf-swing construction, timing and approved reference.
+Task 2: selected joint-space path construction and its time parameterisation.
 
 Notas de leitura (PT)
 Declara o package lite6lab\swing. A importação não estabelece ligação a hardware; as

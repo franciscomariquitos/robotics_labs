@@ -155,7 +155,7 @@ class CaptureRecordingTests(unittest.TestCase):
                      ['record-studio', '--diagnostic', '--diagnostic-speed-scale', 'nan'],
                      ['record-studio', '--diagnostic', '--diagnostic-speed-scale', '2']):
             with self.subTest(args=args), \
-                 patch('lite6lab.cli.main.load_approved') as load, \
+                 patch('lite6lab.cli.main.load_geometry') as load, \
                  contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 main(args)
             load.assert_not_called()

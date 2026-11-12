@@ -21,7 +21,7 @@ from lite6lab.robot.hardware import checked, preflight
 from lite6lab.robot.sdk_guard import motors_ready
 from lite6lab.robot.session import Journal
 from lite6lab.simulation.simulation import make_model, CollisionAudit
-from lite6lab.swing.approved_swing import load_approved
+from lite6lab.swing.path_geometry import load_geometry
 
 SPEED = .03
 ACCELERATION = .05
@@ -155,7 +155,7 @@ def main():
     args = parser.parse_args()
     config = json.loads(args.config.read_text(encoding='utf-8-sig'))
     fast_swing.validate_fast_config(config)
-    reference, _ = load_approved()
+    reference, _ = load_geometry()
     output = LAB/'results/physical'/datetime.now().strftime('%Y%m%d-%H%M%S-%f')/'physical-j1.jsonl'
     journal = Journal(output, 'physical-j1-commissioning', 'HARDWARE_MOTION')
     arm = None

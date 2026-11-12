@@ -32,7 +32,7 @@ def parser():
     p.add_argument("--execute", action="store_true", help="Allow motion, also requires --connect and typed confirmation")
     p.add_argument("--enable", action="store_true", help="Enable motors after motion confirmation; never recovers a stopped robot")
     p.add_argument("--config", type=Path)
-    p.add_argument("--trajectory", type=Path, help="swing-fast: hash-verified approved swing JSON; otherwise uses the historical frozen swing")
+    p.add_argument("--trajectory", type=Path, help="Integrity-checked geometry parameters for the internal commissioning adapter")
     p.add_argument("--review", type=Path, help="swing-continuous: native controller/Studio trace for these exact blended commands")
     p.add_argument("--record", type=Path, help="Genuine controller IK JSON for swing rehearsal")
     p.add_argument("--output", type=Path, help="New log/JSON/CSV filename; existing files are never overwritten")
@@ -123,8 +123,8 @@ def main(argv=None):
             from lite6lab.robot import fast_swing
         reference, reference_metadata = None, None
         if a.trajectory:
-            from lite6lab.swing.approved_swing import load_approved
-            reference, reference_metadata = load_approved(a.trajectory)
+            from lite6lab.swing.path_geometry import load_geometry
+            reference, reference_metadata = load_geometry(a.trajectory)
         if a.record or a.delta_deg is not None or a.end_s is not None or a.start_s != 0:
             p.error("swing-fast uses the frozen whole-swing joint reference; segment/IK-record options do not apply")
         if not a.connect and a.start_deg is None:

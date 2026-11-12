@@ -8,7 +8,7 @@ from lite6lab.robot.continuous_swing import build_plan
 from lite6lab.robot.fast_swing import build_plan as approach_plan
 from lite6lab.robot.native_capture import capture
 from lite6lab.robot.session import Journal
-from lite6lab.swing.approved_swing import load_approved
+from lite6lab.swing.path_geometry import load_geometry
 from lite6lab.io import write_new
 from scripts.studio_standby import prepare,return_to_address
 

@@ -1,13 +1,13 @@
 import unittest
 import numpy as np
-from lite6lab.swing.approved_swing import load_approved
+from lite6lab.swing.path_geometry import load_geometry
 from lite6lab.swing.golfer_variant import GolferVariant
 
 
 class GolferVariantTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        (_,cls.original),_=load_approved()
+        (_,cls.original),_=load_geometry()
         cls.variant=GolferVariant(cls.original,.6)
 
     def test_address_passage_and_finish_are_preserved(self):

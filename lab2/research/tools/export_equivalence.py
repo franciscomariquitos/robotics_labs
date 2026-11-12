@@ -24,7 +24,7 @@ a = p.parse_args()
 sys.path.insert(0, str(a.root.resolve()))
 
 with patch.object(socket, "socket", side_effect=AssertionError("OFFLINE REGRESSION: socket forbidden")):
-    from lite6lab.swing.approved_swing import load_approved
+    from lite6lab.swing.path_geometry import load_geometry
     from lite6lab.core.kinematics import Kinematics, LIMITS, pose_error
     from lite6lab.robot.continuous_swing import build_plan
     from lite6lab.robot.hardware import from_sdk_pose
@@ -32,7 +32,7 @@ with patch.object(socket, "socket", side_effect=AssertionError("OFFLINE REGRESSI
     from lite6lab.analysis.evidence import read_json
     from lite6lab.analysis.task4 import analyze
 
-    reference, metadata = load_approved()
+    reference, metadata = load_geometry()
     swing, plan = reference
     times = np.unique(np.r_[np.linspace(0, plan.duration, 2001), plan.times])
     rng = np.random.default_rng(20261108)
@@ -45,10 +45,10 @@ with patch.object(socket, "socket", side_effect=AssertionError("OFFLINE REGRESSI
         arrays["frames_" + model] = np.array([kin.state(q).frames for q in configurations])
         arrays["cartesian_" + model] = np.array([kin.fk(q) for q in arrays["q"]])
         arrays["twist_" + model] = np.array([kin.jacobian(q) @ qd for q, qd in zip(arrays["q"], arrays["qd"])])
-    limits = PreviewLimits(**json.loads((a.root / "approved/simulation_metrics.json").read_text())["limits"])
+    limits = PreviewLimits(**json.loads((a.root.parent / "research/archive/geometric-construction/simulation_metrics.json").read_text())["limits"])
     audit = audit_reference(plan, swing.ball, limits=limits)
     metrics, simulation = simulate(plan, swing.ball, limits=limits)
-    saved = np.load(a.root / "approved/motion.npz")
+    saved = np.load(a.root.parent / "research/archive/geometric-construction/motion.npz")
     for key, values in simulation.items():
         np.testing.assert_array_equal(values, saved[key], err_msg="Fresh dynamics differs from approved " + key)
         arrays["simulation_" + key] = values

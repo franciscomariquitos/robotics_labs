@@ -1,4 +1,4 @@
-"""Experimental shoulder-led geometry; the approved swing remains unchanged."""
+"""Research-only shoulder-led variation of a joint-space path."""
 import numpy as np
 from scipy.interpolate import BPoly
 
