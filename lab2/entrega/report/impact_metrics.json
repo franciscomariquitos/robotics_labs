@@ -1,0 +1,93 @@
+{
+  "source": "SAVED_MUJOCO_IMPACT_PREDICTIONS_ONLY",
+  "physical_ball_strike_measured": false,
+  "accepted_physical_trial": "candidato-real-20261112-160404-610",
+  "physical_duration_s": 10.581945500001893,
+  "command_sha256": "7e0aa16840f89227e96ed771888c6387036856f1f7a330238aad78c2afb380d8",
+  "impulse_method": "Rectangle sum J_n = dt * sum_k sum_contacts max(0, normal_force_k). All saved force_trace steps; gripper-ball contacts only. Scalar normal-load integral, not vector momentum change or tee/table impulse.",
+  "first_contact_definition": "Original force-bearing contact threshold: individual normal force > 0.001 N; matching onset in saved summed force trace",
+  "outgoing_velocity_method": "First saved ball-velocity sample at or after last_gripper_contact_s + 0.005 s; horizontal speed sqrt(vx^2+vy^2). Ball states saved every 0.005 s.",
+  "contact_episode_limitation": "Force trace is summed over gripper-ball contact points. Zero-load gaps distinguish load episodes, but no full-rate geometric contact IDs/counts were saved; geometric separation and point switching cannot be determined uniquely.",
+  "recorded_motion_timebase": "Seconds from the first physical readback, shifted from logged swing_time_s by its first value; PCHIP prescribed joints, same as original simulation.",
+  "replay_time_origin_logged_s": 0.008069800009252504,
+  "reference": {
+    "first_contact_s": 5.5115,
+    "last_gripper_contact_s": 5.5605,
+    "peak_normal_force_N": 5.258090501081184,
+    "normal_impulse_Ns": 0.027894580300473995,
+    "outgoing_horizontal_speed_m_s": 0.35805607624087343,
+    "outgoing_sample_time_s": 5.57,
+    "outgoing_sample_delay_after_last_contact_s": 0.009500000000000064,
+    "force_step_s": 0.0005,
+    "force_samples": 17495,
+    "maximum_saved_joint_source_difference_rad": 0.0,
+    "horizontal_speed_at_end_of_plotted_window_m_s": 0.35805607624087343,
+    "end_of_plotted_window_sample_s": 5.69,
+    "outgoing_speed_interpretation": "Early post-gripper-contact sample, not necessarily the later free-flight plateau",
+    "loaded_episodes_above_1mN": [
+      {
+        "start_s": 5.5115,
+        "end_s": 5.543,
+        "peak_N": 5.258090501081184
+      },
+      {
+        "start_s": 5.5465,
+        "end_s": 5.5515,
+        "peak_N": 2.432069480685596
+      },
+      {
+        "start_s": 5.5605,
+        "end_s": 5.5605,
+        "peak_N": 0.9593934590635148
+      }
+    ]
+  },
+  "recorded_motion": {
+    "first_contact_s": 5.9665,
+    "last_gripper_contact_s": 6.0200000000000005,
+    "peak_normal_force_N": 5.153543479969105,
+    "normal_impulse_Ns": 0.033431219312076946,
+    "outgoing_horizontal_speed_m_s": 0.2997954442170783,
+    "outgoing_sample_time_s": 6.025,
+    "outgoing_sample_delay_after_last_contact_s": 0.004999999999999893,
+    "force_step_s": 0.0005,
+    "force_samples": 21907,
+    "maximum_saved_joint_source_difference_rad": 0.0,
+    "horizontal_speed_at_end_of_plotted_window_m_s": 0.31095974351203065,
+    "end_of_plotted_window_sample_s": 6.1450000000000005,
+    "outgoing_speed_interpretation": "Early post-gripper-contact sample, not necessarily the later free-flight plateau",
+    "loaded_episodes_above_1mN": [
+      {
+        "start_s": 5.9665,
+        "end_s": 5.9955,
+        "peak_N": 5.153543479969105
+      },
+      {
+        "start_s": 5.9975000000000005,
+        "end_s": 6.0,
+        "peak_N": 3.761756052213508
+      },
+      {
+        "start_s": 6.006,
+        "end_s": 6.0065,
+        "peak_N": 3.2011688945714996
+      },
+      {
+        "start_s": 6.019,
+        "end_s": 6.0200000000000005,
+        "peak_N": 1.6411785852536018
+      }
+    ]
+  },
+  "input_sha256": {
+    "results\\simulation\\summary.json": "7ce86cc2ba45667dba77fc381a34900ea319055c5b3736ee56fce17bf0082c4b",
+    "results\\physical\\candidato-real-20261112-160404-610.jsonl": "a32ae05afe3bfa3d4d7e2a876263c6b365896a64ee4eaac1054291ab166e0920",
+    "results\\physical\\candidato-real-20261112-160404-610.json": "6e23cbbfeec0f4b6db7bd61f0b68f50aeb4b2bf1b3f91f8dfb977711854e91bc",
+    "data\\controller_plan.json": "3fce9ac585db110ef3ae7267e5a883345fc2650b77480d7bcd5fbbb76af7ac55",
+    "data\\swing_reference.json": "6588ae8a252b71aa80da0b95862c31ac9975e1b2f16f583057bcd7aeaaeb3714",
+    "data\\fast_retiming.json": "dc91a060ee437e67736acf1d7e7a279615869e158f13d75812939797b76fc2a9",
+    "results\\simulation\\scene.xml": "d57e81c4b7f8447558a86067370ccacfa167b93cecfa25236e5a9a56f3244e13",
+    "results\\simulation\\reference-dynamics.npz": "a8b30f6d66fb9625d33815b35299f1bcdb94841b1ad245d2bd5fafda738b9a05",
+    "results\\simulation\\recorded-motion-dynamics.npz": "f0db43d6bfa1d463e42f8deea6e6e655b524d13e8f9868698e93766427202d1d"
+  }
+}

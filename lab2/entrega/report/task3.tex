@@ -5,23 +5,26 @@
 
 Task 3 requires a Python script that uses the robot's built-in functions to follow the trajectory designed in Task 2. The implementation converts the selected joint path into a finite queue of native joint-motion commands and uses the UFACTORY Python SDK to transmit, execute and monitor them.
 
-The physical experiments used SDK version 1.18.4 and Lite6 controller firmware v2.7.1. Communication was established over Ethernet with the laboratory Lite6, serial \texttt{LI100605266F1A}, at IP address \texttt{192.168.1.158}. Motion planning and the inner joint-control loops run in the robot controller, while the computer prepares the command queue and checks feedback. The experiment therefore does not depend on Python delivering a new servo target at a strictly periodic high rate.
+Communication was established over Ethernet with the laboratory Lite6, at IP address \texttt{192.168.1.158}. Motion planning and the inner joint-control loops run in the robot controller, while the computer prepares the command queue and checks feedback. The experiment therefore does not depend on Python delivering a new servo target at a strictly periodic high rate.
 
 The chosen backend is native position mode, referred to as mode 0, with joint blending. Although the SDK function is named \texttt{set\_servo\_angle}, its use here submits controller-planned joint moves; it is not an external \texttt{set\_servo\_angle\_j} streaming controller.
 
-The controller follows its own interpolated time law. The implementation aims to reproduce the selected geometric swing with continuous transitions, rather than assuming that each mathematical sample is reached at its original timestamp. Consequently, the 8.347 s mathematical reference, the 20 s planning argument and the measured physical swing duration describe different quantities.
+The controller follows its own interpolated time law. The implementation aims to reproduce the selected geometric swing with continuous transitions, rather than assuming that each mathematical sample is reached at its original timestamp. Consequently, the 8.347 s mathematical reference, the 20 s command-planning interval and the measured physical swing duration describe different quantities.
 
 The physical trials contained no ball or tee. The central-strike simulation in Task 2 evaluates the selected swing with a model ball and tee. Its predicted ball impact must be distinguished from the robot motion actually executed in the laboratory.
 
 \subsection{Software organisation and command representation}
 
-The implementation uses the single package in \texttt{data}. Its main operational components are:
+All operational paths below are relative to the submission root, which contains \texttt{main.py}. The implementation is organised as follows:
 \begin{itemize}
-    \item \texttt{main.py} provides the command-line interface for planning, native Sim acquisition and physical execution.
-    \item \texttt{core/trajectory.py} reconstructs the selected joint path and its time law from \texttt{data/}.
-    \item \texttt{robot/controller.py} audits the approach, checks the matching native review, admits the complete queue during the stationary hold and monitors motion.
-    \item \texttt{robot/safety.py} validates identity, firmware, frames, payload, configured limits and SDK feedback.
+    \item \texttt{main.py} provides one command-line interface for planning, native Sim acquisition, physical execution and offline analysis.
+    \item \texttt{core/trajectory.py} reconstructs the selected joint path from \texttt{data/swing\_reference.json} and applies the time law stored in \texttt{data/fast\_retiming.json}.
+    \item \texttt{robot/controller.py} implements the approach, native review, stationary preload, single resume and actual-joint monitoring. Its \texttt{begin\_preload}, \texttt{check\_resume\_deadline} and \texttt{wait\_for\_motion\_window} functions implement queue admission within this same module.
+    \item \texttt{robot/safety.py} handles SDK reads and validates identity, firmware, frames, payload, configured limits and feedback.
+    \item \texttt{core/simulation.py} supplies the nominal geometric collision audit; \texttt{core/evaluation.py} analyses saved execution records offline.
 \end{itemize}
+
+The selected 60-command queue is preserved in \texttt{data/controller\_plan.json}. The trajectory package and the default native review are identified by \texttt{data/package.json}; the measured bench configuration is kept separately in \texttt{data/config.local.json}. The latter is local to the bench and is not distributed as a ready-to-use configuration. This organisation consolidates the implementation without changing the recorded command sequence or the experimental results.
 
 Each swing command is represented by
 \begin{equation}
@@ -84,18 +87,18 @@ The protocol is:
 
 The explicit hold was introduced because the observed controller did not retain the intended motion queue reliably when paused from an otherwise empty task. The active non-motion task provides a bounded admission window. This is a protocol verified for the tested configuration, rather than a universal assumption about all firmware versions.
 
-The following excerpt shows the central SDK submission pattern. The functions \texttt{state}, \texttt{checked} and \texttt{at\_pose}, and the plan/review checks, are defined in the production executor.
+The following condensed excerpt follows \texttt{execute} in \texttt{robot/controller.py}. The helpers \texttt{state} and \texttt{at\_pose} are local to that executor; \texttt{checked} and \texttt{read\_value} are imported from \texttt{robot/safety.py}. The surrounding plan, deadline and review checks are omitted here for readability.
 
 \begingroup\small
 \begin{verbatim}
-hold_began = queue_admission.begin(
+hold_began = begin_preload(
     arm, plan, journal, state, clock, sleep)
 
 for index, row in enumerate(plan['commands']):
     value = state((3,))
     if not at_pose(value, plan['address_rad']):
         raise RuntimeError('Address changed during preload')
-    if diag.read_value(arm, 'get_cmdnum') != index:
+    if read_value(arm, 'get_cmdnum') != index:
         raise RuntimeError('Unexpected command queue')
 
     checked(arm.set_servo_angle(
@@ -105,12 +108,13 @@ for index, row in enumerate(plan['commands']):
         radius=row['radius_mm'], wait=False),
         'queue blended joint target')
 
-state((3,))
-if diag.read_value(arm, 'get_cmdnum') != len(plan['commands']):
-    raise RuntimeError('Incomplete queue')
-queue_admission.check_resume_deadline(hold_began, clock)
+value = state((3,))
+if (not at_pose(value, plan['address_rad']) or
+        read_value(arm, 'get_cmdnum') != len(plan['commands'])):
+    raise RuntimeError('Address changed or incomplete queue')
+check_resume_deadline(hold_began, clock)
 checked(arm.set_state(0), 'resume prepared swing')
-queue_admission.wait_for_motion_window(
+wait_for_motion_window(
     arm, plan, journal, state, hold_began, clock, sleep,
     allow_resume_transition=True)
 \end{verbatim}
@@ -216,6 +220,25 @@ TCP speeds in Table~\ref{tab:t3-results} were estimated from actual joint differ
 \label{fig:t3-comparison}
 \end{figure}
 
+
+Figure~\ref{fig:t2-comparison} compares the
+active-TCP speed of the analytical reference,
+native controller simulation and recorded physical
+motion, aligned by geometric progression along
+the swing.
+
+
+
+The physical speed profile broadly follows the
+planned swing, but exhibits local fluctuations
+and a different timing. The native controller
+target trace also contains isolated peaks above
+the nominal 0.5 m/s TCP-speed limit. As physical
+speeds are estimated from sampled joint readings,
+these results do not establish the instantaneous
+maximum speed reached by the robot.
+
+
 \subsection{Reproduction and evidence}
 
 Physical execution of the selected trajectory is launched with
@@ -224,8 +247,8 @@ Physical execution of the selected trajectory is launched with
 python main.py run --connect --execute --prepare-ready
 \end{verbatim}
 \endgroup
-The workflow loads the single trajectory package in \texttt{data}, used throughout Tasks 2 and 3. The corresponding Python entry point is \texttt{main.py run}, using that trajectory, measured local bench configuration and its matching native review. Explicit connection and execution arguments authorize the action; the entry point creates a timestamped output path.
+Run this command from the submission root using the configured Python environment. It uses the single selected trajectory, the measured \texttt{data/config.local.json} and its matching native Sim review. The \texttt{--prepare-ready} option only prepares an empty, fault-free controller; the execution logic still checks the approach and queue before motion. No trajectory profile selector or PowerShell wrapper is required. New result paths are timestamped.
 
-Each attempt has a JSONL journal; successful execution additionally produces a final JSON result. The original journals, accepted result and native Sim records are preserved under \texttt{results/physical/} and \texttt{results/docker/}; \texttt{results/evidence.json} records their SHA-256 hashes. Derived Task 3 metrics are in \texttt{report/task3\_metrics.json}; the figures can be reproduced offline using \texttt{research/tools/build\_task3\_figures.py}.
+Each attempt has a JSONL journal; successful execution additionally produces a final JSON result. The original journals and accepted result are preserved in \texttt{results/physical/}; the matching native controller Sim records are in \texttt{results/docker/}. The latter directory name does not imply that the Task 3 Sim capture came from a local Docker container: its original source is UFACTORY Studio Sim on the laboratory controller. File hashes are stored in \texttt{results/evidence.json}. Historical filenames containing \texttt{candidato} are retained for traceability; they identify the single selected swing, not an additional trajectory. Derived Task 3 metrics are in \texttt{report/task3\_metrics.json}; the figures can be reproduced offline using the repository tool \texttt{research/tools/build\_task3\_figures.py}, which is outside the compact submission.
 
 The available evidence demonstrates native SDK command execution and measured joint motion for the selected swing. It does not demonstrate a physical ball strike, identify impact forces or establish absolute Cartesian accuracy. The ball-strike prediction in Task 2 is a model experiment using the selected joint trajectory and recorded physical motion.

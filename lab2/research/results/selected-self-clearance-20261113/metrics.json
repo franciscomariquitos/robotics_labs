@@ -1,0 +1,805 @@
+{
+  "schema_version": 1,
+  "offline_only": true,
+  "controller_connection": false,
+  "correspondence": {
+    "command_sha256": "7e0aa16840f89227e96ed771888c6387036856f1f7a330238aad78c2afb380d8",
+    "commands": 60,
+    "native_review_sha256": "b8de3e71a31b6e05304dd22d4f1df15d07363b2705ff2e14b07814360afc801b",
+    "geometry_sha256": "6588ae8a252b71aa80da0b95862c31ac9975e1b2f16f583057bcd7aeaaeb3714",
+    "trajectory_manifest_sha256": "736615332be0a7e989d89d4091b53075ff0f49e42be3e45d712b3278a8800632",
+    "physical_test_id": "candidato-real-20261112-160404-610",
+    "reported_duration_s": 10.581945500001893,
+    "actual_readback_samples": 292,
+    "first_swing_sample_s": 0.008069800009252504,
+    "last_swing_sample_s": 10.560626699996646,
+    "observed_span_s": 10.552556899987394,
+    "maximum_readback_gap_s": 0.05643159999453928,
+    "scope": "Only continuous_feedback from accepted swing, including final settling; no approach/hold/other trial",
+    "unobserved_boundary_intervals_s": [
+      [
+        0,
+        0.008069800009252504
+      ],
+      [
+        10.560626699996646,
+        10.581945500001893
+      ]
+    ]
+  },
+  "model": {
+    "mujoco_version": "3.13.0",
+    "robot_input_hashes": {
+      "data/swing_reference.json": "6588ae8a252b71aa80da0b95862c31ac9975e1b2f16f583057bcd7aeaaeb3714",
+      "data/fast_retiming.json": "dc91a060ee437e67736acf1d7e7a279615869e158f13d75812939797b76fc2a9",
+      "data/controller_plan.json": "3fce9ac585db110ef3ae7267e5a883345fc2650b77480d7bcd5fbbb76af7ac55",
+      "data/reference_samples.npz": "3f4237ef8d637b0f03852cde19ecdf5b24b7c2b0e3ffab51be1ba64c8ffbdc13",
+      "data/model/lite6_gripper_narrow.xml": "f2ecb61b8c2bf87bbad2e53a8f6e4d45b6b6aae5ae70de47ef34503a7f7e2dd4",
+      "core/kinematics.py": "e519c0d325401fcc32c3beb6f74e4078647c86f7f1be12dc59e918260600d719",
+      "core/trajectory.py": "6f2b40774e86fa58dfdfb07aa62fd5a748c05bd36bef55c2ff7ed934b004a89a",
+      "data/model/assets/collision/gripper_lite_body.stl": "7bf001d6ec55a653bd1b91fa5cb7b37fcb908176cb8719f3ff1104472072a183",
+      "data/model/assets/collision/link1.stl": "ac91231b9338ecc99dc4f318854f3288d427dbf7d36d5f1a916b7cdb00e0ee8b",
+      "data/model/assets/collision/link2.stl": "2945b39ecc4154da30d1ebe5a9b380e742a379fb0902148f2e286672f46ee1db",
+      "data/model/assets/collision/link3.stl": "9af8b412d1f9bc5714be78f4473f28f4ffa91caa0455f215e24e132c8ef433cd",
+      "data/model/assets/collision/link4.stl": "17ff580ba7a4477c120374b2e6396940bab2cdc8fad07a34af9ae44b08ee1515",
+      "data/model/assets/collision/link5.stl": "f69ec2478819438078db12412597d51bb815acb66d0e1aaa57d4d0f93630fc9c",
+      "data/model/assets/collision/link6.stl": "6c2492bd20f3b7216626f00f7e8b63cda12e3faec9b64c6216d1d53022f2ee18",
+      "data/model/assets/collision/link_base.stl": "728a2e960227fe8b781e7220e0c9a171e2f746524c5db7875bb15b3a2ce2ff92",
+      "data/model/assets/visual/gripper_lite_body.stl": "8784a266e60f8c995990643d8f742be62925a01ad6b27c26a6691376f2b2dfb5",
+      "data/model/assets/visual/gripper_lite_left_finger_narrow.stl": "4c064e68c7a23865495ec5b3d7b4813759afb20f8f63d20c9ddd60bebe1cc799",
+      "data/model/assets/visual/gripper_lite_right_finger_narrow.stl": "a2d69e2903802dd65dcea5a995262f8d5de5011b65040a12d772c88115614588",
+      "data/model/assets/visual/link1.stl": "41d28af66c2fbd6a93b9fb5f9cfceb3c1de1f021928006871ae4e9d813f8459a",
+      "data/model/assets/visual/link2.stl": "d082d23629f1fe619bfc664208039e177cf774a6f953c2c1722aec20edd73ca4",
+      "data/model/assets/visual/link3.stl": "ff11c8164bb932cfdfedf27f875e5d5bd3ae13df128c44809da1bf15b712d759",
+      "data/model/assets/visual/link4.stl": "902ef2e6c6f66f0fa72b8b7e242ea75ea85af7dfd35581997ceaf475e25a4954",
+      "data/model/assets/visual/link5.stl": "3e0c201146a4444a08493d83a273f81b0298a723186a2bb27ede21c574237a41",
+      "data/model/assets/visual/link6.stl": "36a7bad22997a0938884485997f026b602bd952674a22d3a8e47cc160cde70d8",
+      "data/model/assets/visual/link_base.stl": "84f69488a1de60c76c23f83b1759ed76e9235bd56b4b98b4c997c24c18ba7b42"
+    },
+    "finger_positions_m": [
+      -0.006,
+      0.006
+    ],
+    "finger_measurements_available": false,
+    "geometry": "MuJoCo collision primitives/convex mesh hulls, not metrology or full visual triangle surfaces",
+    "distance_method": "mj_geomDistance signed separation with 0.5 m search range"
+  },
+  "policy": {
+    "self_pairs": [
+      [
+        "link_base_c",
+        "link2_c"
+      ],
+      [
+        "link_base_c",
+        "link3_c"
+      ],
+      [
+        "link_base_c",
+        "link4_c"
+      ],
+      [
+        "link_base_c",
+        "link5_c"
+      ],
+      [
+        "link_base_c",
+        "link6_c"
+      ],
+      [
+        "link_base_c",
+        "gripper_lite_body_c"
+      ],
+      [
+        "link_base_c",
+        "gripper_left_finger"
+      ],
+      [
+        "link_base_c",
+        "gripper_right_finger"
+      ],
+      [
+        "link1_c",
+        "link3_c"
+      ],
+      [
+        "link1_c",
+        "link4_c"
+      ],
+      [
+        "link1_c",
+        "link5_c"
+      ],
+      [
+        "link1_c",
+        "link6_c"
+      ],
+      [
+        "link1_c",
+        "gripper_lite_body_c"
+      ],
+      [
+        "link1_c",
+        "gripper_left_finger"
+      ],
+      [
+        "link1_c",
+        "gripper_right_finger"
+      ],
+      [
+        "link2_c",
+        "link4_c"
+      ],
+      [
+        "link2_c",
+        "link5_c"
+      ],
+      [
+        "link2_c",
+        "link6_c"
+      ],
+      [
+        "link2_c",
+        "gripper_lite_body_c"
+      ],
+      [
+        "link2_c",
+        "gripper_left_finger"
+      ],
+      [
+        "link2_c",
+        "gripper_right_finger"
+      ],
+      [
+        "link3_c",
+        "link5_c"
+      ],
+      [
+        "link3_c",
+        "link6_c"
+      ],
+      [
+        "link3_c",
+        "gripper_lite_body_c"
+      ],
+      [
+        "link3_c",
+        "gripper_left_finger"
+      ],
+      [
+        "link3_c",
+        "gripper_right_finger"
+      ],
+      [
+        "link4_c",
+        "link6_c"
+      ],
+      [
+        "link4_c",
+        "gripper_lite_body_c"
+      ],
+      [
+        "link4_c",
+        "gripper_left_finger"
+      ],
+      [
+        "link4_c",
+        "gripper_right_finger"
+      ],
+      [
+        "link5_c",
+        "gripper_lite_body_c"
+      ],
+      [
+        "link5_c",
+        "gripper_left_finger"
+      ],
+      [
+        "link5_c",
+        "gripper_right_finger"
+      ],
+      [
+        "link6_c",
+        "gripper_left_finger"
+      ],
+      [
+        "link6_c",
+        "gripper_right_finger"
+      ],
+      [
+        "gripper_left_finger",
+        "gripper_right_finger"
+      ]
+    ],
+    "self_pair_count": 36,
+    "robot_exemptions": [
+      [
+        "link_base_c",
+        "link1_c",
+        "direct mechanical joint interface"
+      ],
+      [
+        "link1_c",
+        "link2_c",
+        "direct mechanical joint interface"
+      ],
+      [
+        "link2_c",
+        "link3_c",
+        "direct mechanical joint interface"
+      ],
+      [
+        "link3_c",
+        "link4_c",
+        "direct mechanical joint interface"
+      ],
+      [
+        "link4_c",
+        "link5_c",
+        "direct mechanical joint interface"
+      ],
+      [
+        "link5_c",
+        "link6_c",
+        "direct mechanical joint interface"
+      ],
+      [
+        "link6_c",
+        "gripper_lite_body_c",
+        "same rigid cluster"
+      ],
+      [
+        "gripper_lite_body_c",
+        "gripper_left_finger",
+        "direct mechanical joint interface"
+      ],
+      [
+        "gripper_lite_body_c",
+        "gripper_right_finger",
+        "direct mechanical joint interface"
+      ]
+    ],
+    "original_policy": {
+      "margin_m": 0.005,
+      "forbidden_pairs": [
+        [
+          "table",
+          "link1_c"
+        ],
+        [
+          "table",
+          "link2_c"
+        ],
+        [
+          "table",
+          "link3_c"
+        ],
+        [
+          "table",
+          "link4_c"
+        ],
+        [
+          "table",
+          "link5_c"
+        ],
+        [
+          "table",
+          "link6_c"
+        ],
+        [
+          "table",
+          "gripper_lite_body_c"
+        ],
+        [
+          "table",
+          "gripper_left_finger"
+        ],
+        [
+          "table",
+          "gripper_right_finger"
+        ],
+        [
+          "floor",
+          "link_base_c"
+        ],
+        [
+          "floor",
+          "link1_c"
+        ],
+        [
+          "floor",
+          "link2_c"
+        ],
+        [
+          "floor",
+          "link3_c"
+        ],
+        [
+          "floor",
+          "link4_c"
+        ],
+        [
+          "floor",
+          "link5_c"
+        ],
+        [
+          "floor",
+          "link6_c"
+        ],
+        [
+          "floor",
+          "gripper_lite_body_c"
+        ],
+        [
+          "floor",
+          "gripper_left_finger"
+        ],
+        [
+          "floor",
+          "gripper_right_finger"
+        ],
+        [
+          "ball_reference",
+          "link_base_c"
+        ],
+        [
+          "ball_reference",
+          "link1_c"
+        ],
+        [
+          "ball_reference",
+          "link2_c"
+        ],
+        [
+          "ball_reference",
+          "link3_c"
+        ],
+        [
+          "ball_reference",
+          "link4_c"
+        ],
+        [
+          "ball_reference",
+          "link5_c"
+        ],
+        [
+          "ball_reference",
+          "link6_c"
+        ],
+        [
+          "ball_reference",
+          "gripper_lite_body_c"
+        ],
+        [
+          "ball_reference",
+          "gripper_left_finger"
+        ],
+        [
+          "ball_reference",
+          "gripper_right_finger"
+        ],
+        [
+          "link_base_c",
+          "link2_c"
+        ],
+        [
+          "link_base_c",
+          "link3_c"
+        ],
+        [
+          "link_base_c",
+          "link4_c"
+        ],
+        [
+          "link_base_c",
+          "link5_c"
+        ],
+        [
+          "link_base_c",
+          "link6_c"
+        ],
+        [
+          "link_base_c",
+          "gripper_lite_body_c"
+        ],
+        [
+          "link_base_c",
+          "gripper_left_finger"
+        ],
+        [
+          "link_base_c",
+          "gripper_right_finger"
+        ],
+        [
+          "link1_c",
+          "link3_c"
+        ],
+        [
+          "link1_c",
+          "link4_c"
+        ],
+        [
+          "link1_c",
+          "link5_c"
+        ],
+        [
+          "link1_c",
+          "link6_c"
+        ],
+        [
+          "link1_c",
+          "gripper_lite_body_c"
+        ],
+        [
+          "link1_c",
+          "gripper_left_finger"
+        ],
+        [
+          "link1_c",
+          "gripper_right_finger"
+        ],
+        [
+          "link2_c",
+          "link4_c"
+        ],
+        [
+          "link2_c",
+          "link5_c"
+        ],
+        [
+          "link2_c",
+          "link6_c"
+        ],
+        [
+          "link2_c",
+          "gripper_lite_body_c"
+        ],
+        [
+          "link2_c",
+          "gripper_left_finger"
+        ],
+        [
+          "link2_c",
+          "gripper_right_finger"
+        ],
+        [
+          "link3_c",
+          "link5_c"
+        ],
+        [
+          "link3_c",
+          "link6_c"
+        ],
+        [
+          "link3_c",
+          "gripper_lite_body_c"
+        ],
+        [
+          "link3_c",
+          "gripper_left_finger"
+        ],
+        [
+          "link3_c",
+          "gripper_right_finger"
+        ],
+        [
+          "link4_c",
+          "link6_c"
+        ],
+        [
+          "link4_c",
+          "gripper_lite_body_c"
+        ],
+        [
+          "link4_c",
+          "gripper_left_finger"
+        ],
+        [
+          "link4_c",
+          "gripper_right_finger"
+        ],
+        [
+          "link5_c",
+          "gripper_lite_body_c"
+        ],
+        [
+          "link5_c",
+          "gripper_left_finger"
+        ],
+        [
+          "link5_c",
+          "gripper_right_finger"
+        ],
+        [
+          "link6_c",
+          "gripper_left_finger"
+        ],
+        [
+          "link6_c",
+          "gripper_right_finger"
+        ],
+        [
+          "gripper_left_finger",
+          "gripper_right_finger"
+        ]
+      ],
+      "exemptions": [
+        [
+          "table",
+          "floor",
+          "fixed environment pair"
+        ],
+        [
+          "table",
+          "ball_reference",
+          "fixed environment pair"
+        ],
+        [
+          "table",
+          "link_base_c",
+          "base mounting interface"
+        ],
+        [
+          "floor",
+          "ball_reference",
+          "fixed environment pair"
+        ],
+        [
+          "link_base_c",
+          "link1_c",
+          "direct mechanical joint interface"
+        ],
+        [
+          "link1_c",
+          "link2_c",
+          "direct mechanical joint interface"
+        ],
+        [
+          "link2_c",
+          "link3_c",
+          "direct mechanical joint interface"
+        ],
+        [
+          "link3_c",
+          "link4_c",
+          "direct mechanical joint interface"
+        ],
+        [
+          "link4_c",
+          "link5_c",
+          "direct mechanical joint interface"
+        ],
+        [
+          "link5_c",
+          "link6_c",
+          "direct mechanical joint interface"
+        ],
+        [
+          "link6_c",
+          "gripper_lite_body_c",
+          "same rigid cluster"
+        ],
+        [
+          "gripper_lite_body_c",
+          "gripper_left_finger",
+          "direct mechanical joint interface"
+        ],
+        [
+          "gripper_lite_body_c",
+          "gripper_right_finger",
+          "direct mechanical joint interface"
+        ]
+      ],
+      "method": "mj_geomDistance, all forbidden collision geoms; finite samples, not a swept-volume proof"
+    },
+    "filter": "Retain original nonexempt pairs only when both bodies belong to robot",
+    "runtime_check_actual_geometry": "Linear joint samples at <=0.002 rad maximum component step; global audit clearance plus contact and 5 degree joint-limit margin checks",
+    "threshold_note": "Policy metadata margin is 5 mm; the executor uses its supplied minimum_clearance_m. Pair selection is separate from the threshold."
+  },
+  "reference": {
+    "duration_s": 8.346984255120868,
+    "convergence": [
+      {
+        "label": "reference 0.002s",
+        "samples": 4184,
+        "minimum_mm": 8.179633327324952,
+        "time_s": 7.197124181643507,
+        "pair": [
+          "link4_c",
+          "link6_c"
+        ],
+        "nonpositive_distance_samples": 0,
+        "unwanted_contact_samples": 0,
+        "contacts": [],
+        "maximum_time_step_s": 0.001999756649526674,
+        "maximum_joint_step_rad": 0.0027106559148943332
+      },
+      {
+        "label": "reference 0.001s",
+        "samples": 8357,
+        "minimum_mm": 8.179634615804739,
+        "time_s": 7.196986424356641,
+        "pair": [
+          "link4_c",
+          "link6_c"
+        ],
+        "nonpositive_distance_samples": 0,
+        "unwanted_contact_samples": 0,
+        "contacts": [],
+        "maximum_time_step_s": 0.0009999981137092107,
+        "maximum_joint_step_rad": 0.0013554913812937608
+      },
+      {
+        "label": "reference 0.0005s",
+        "samples": 16704,
+        "minimum_mm": 8.179631938488592,
+        "time_s": 7.197486423413496,
+        "pair": [
+          "link4_c",
+          "link6_c"
+        ],
+        "nonpositive_distance_samples": 0,
+        "unwanted_contact_samples": 0,
+        "contacts": [],
+        "maximum_time_step_s": 0.0004999990568546053,
+        "maximum_joint_step_rad": 0.0006777458231629063
+      }
+    ],
+    "refined_minimum": {
+      "minimum_mm": 8.179631937878513,
+      "time_s": 7.197478990694081,
+      "pair": [
+        "link4_c",
+        "link6_c"
+      ],
+      "method": "Local scalar refinement near fine-grid minima; not a certified global bound",
+      "elapsed_fraction": 0.8622849607363802
+    }
+  },
+  "physical": {
+    "raw_readbacks": {
+      "label": "actual readbacks only",
+      "samples": 292,
+      "minimum_mm": 8.164044447226555,
+      "time_s": 8.17112700000871,
+      "pair": [
+        "link4_c",
+        "link6_c"
+      ],
+      "nonpositive_distance_samples": 0,
+      "unwanted_contact_samples": 0,
+      "contacts": [],
+      "maximum_time_step_s": 0.05643159999453928,
+      "maximum_joint_step_rad": 0.06758700000000001
+    },
+    "convergence": [
+      {
+        "label": "physical interpolant 0.002s/0.001rad",
+        "samples": 7420,
+        "minimum_mm": 8.163948880084092,
+        "time_s": 8.175054186214954,
+        "pair": [
+          "link4_c",
+          "link6_c"
+        ],
+        "nonpositive_distance_samples": 0,
+        "unwanted_contact_samples": 0,
+        "contacts": [],
+        "maximum_time_step_s": 0.001999981250264682,
+        "maximum_joint_step_rad": 0.000999755102041311
+      },
+      {
+        "label": "physical interpolant 0.001s/0.0005rad",
+        "samples": 14704,
+        "minimum_mm": 8.163947588950617,
+        "time_s": 8.175708717249329,
+        "pair": [
+          "link4_c",
+          "link6_c"
+        ],
+        "nonpositive_distance_samples": 0,
+        "unwanted_contact_samples": 0,
+        "contacts": [],
+        "maximum_time_step_s": 0.000999990625132341,
+        "maximum_joint_step_rad": 0.0004998775510212106
+      },
+      {
+        "label": "physical interpolant 0.0005s/0.00025rad",
+        "samples": 29252,
+        "minimum_mm": 8.163947588950617,
+        "time_s": 8.175708717249329,
+        "pair": [
+          "link4_c",
+          "link6_c"
+        ],
+        "nonpositive_distance_samples": 0,
+        "unwanted_contact_samples": 0,
+        "contacts": [],
+        "maximum_time_step_s": 0.0004999953125661705,
+        "maximum_joint_step_rad": 0.00025000000000097167
+      }
+    ],
+    "refined_minimum": {
+      "minimum_mm": 8.163947512670186,
+      "time_s": 8.175583657156045,
+      "pair": [
+        "link4_c",
+        "link6_c"
+      ],
+      "method": "Local scalar refinement near fine-grid minima; not a certified global bound",
+      "bracketing_readbacks": {
+        "indices": [
+          217,
+          218
+        ],
+        "times_s": [
+          8.17112700000871,
+          8.209089800002403
+        ]
+      },
+      "elapsed_fraction_of_observed_span": 0.7739843465953308
+    },
+    "interpolation": "Piecewise linear joint interpolation, original measured timestamps; no controller targets substituted"
+  },
+  "comparison": {
+    "minimum_difference_physical_minus_reference_mm": -0.015684425208327468,
+    "interpretation": "Difference of model minimum separations, not robot positioning error"
+  },
+  "historical_8_18_mm": {
+    "stored_minimum_mm": 8.1797073418127,
+    "time_s": 7.2,
+    "reconstructed_global_mm": 8.1797073418127,
+    "global_pair": [
+      "link4_c",
+      "link6_c"
+    ],
+    "categories_mm": {
+      "self": 8.1797073418127,
+      "ball": 217.61688838958014,
+      "environment": 173.50001960729708
+    },
+    "stored_package_minimum_mm": 8.1797073418127,
+    "quantity": "MuJoCo dynamic simulation q, not analytical q_ref and not physical readbacks",
+    "task2_report": {
+      "minimum_self_clearance_mm": 8.179650459998895,
+      "minimum_ball_clearance_mm": -3.2841461372317036,
+      "minimum_environment_clearance_mm": 22.963739362911735,
+      "sampled_configurations": 840,
+      "conclusion": "8.18 mm in Task 2 is explicitly self-clearance, independently categorized from ball and environment",
+      "extraction_source": "research/tools/build_task2_figures.py: per-pair category minima"
+    }
+  },
+  "analytical_global_fine_grid": {
+    "distance_m": 0.008179631938488592,
+    "pair": [
+      "link4_c",
+      "link6_c"
+    ],
+    "time_s": 7.197486423413496,
+    "categories_m": {
+      "self": 0.008179631938488592,
+      "ball": 0.21761688838958013,
+      "environment": 0.1735000196072971
+    }
+  },
+  "limitations": [
+    "Finite samples and local refinement, not a continuous swept-volume guarantee",
+    "True between-readback motion is unknown; convergence applies to assumed linear joint replay",
+    "Gripper opening fixed to original audit values, not measured finger telemetry",
+    "Distances reconstructed from joint angles in nominal geometry, not measured laboratory clearances"
+  ],
+  "input_sha256": {
+    "entrega\\data\\controller_plan.json": "3fce9ac585db110ef3ae7267e5a883345fc2650b77480d7bcd5fbbb76af7ac55",
+    "entrega\\results\\physical\\candidato-real-20261112-160404-610.json": "6e23cbbfeec0f4b6db7bd61f0b68f50aeb4b2bf1b3f91f8dfb977711854e91bc",
+    "entrega\\results\\physical\\candidato-real-20261112-160404-610.jsonl": "a32ae05afe3bfa3d4d7e2a876263c6b365896a64ee4eaac1054291ab166e0920",
+    "entrega\\results\\docker\\candidato-sim-20261112-160027-489.json": "b8de3e71a31b6e05304dd22d4f1df15d07363b2705ff2e14b07814360afc801b",
+    "entrega\\results\\simulation\\robot-dynamics.npz": "1c7ce595fde5a806c2014605dc1f49c354ce58ae642a210c5b37554dc61151c8",
+    "entrega\\data\\swing_reference.json": "6588ae8a252b71aa80da0b95862c31ac9975e1b2f16f583057bcd7aeaaeb3714",
+    "entrega\\data\\fast_retiming.json": "dc91a060ee437e67736acf1d7e7a279615869e158f13d75812939797b76fc2a9",
+    "entrega\\data\\reference_samples.npz": "3f4237ef8d637b0f03852cde19ecdf5b24b7c2b0e3ffab51be1ba64c8ffbdc13",
+    "entrega\\data\\model\\lite6_gripper_narrow.xml": "f2ecb61b8c2bf87bbad2e53a8f6e4d45b6b6aae5ae70de47ef34503a7f7e2dd4",
+    "entrega\\core\\simulation.py": "e802dfc52012c01bca3c0452af7bea25a6f7b07a71847a18ebf2764f2c1c5295",
+    "entrega\\robot\\controller.py": "ee2a001b9e26df9140de537b10113bad2666d48ec34b653a2ee2dd0b3033494a",
+    "entrega/report/task2_metrics.json": "534e1580b6e4cfaffbfb2744d840452fd8bbccf22ab0265d1b56799ca990e587"
+  }
+}

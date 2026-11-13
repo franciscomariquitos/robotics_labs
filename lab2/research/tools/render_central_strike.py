@@ -101,6 +101,117 @@ def contact_storyboard():
     print("Rendered approach, contact and airborne-ball panels from saved states.",flush=True)
 
 
+def impact_figure():
+    """Verify saved impact data and update figure 08 only; never rerun dynamics."""
+    from scipy.interpolate import PchipInterpolator
+
+    sys.path.insert(0, str(LAB))
+    from core.trajectory import load, package
+    from robot.controller import command_digest
+
+    metadata = package()
+    _, curve, _ = load()
+    summary_path = DATA / "summary.json"
+    summary = json.loads(summary_path.read_bytes())
+    journal = LAB / "results/physical/candidato-real-20261112-160404-610.jsonl"
+    result_path = journal.with_suffix(".json")
+    result = json.loads(result_path.read_bytes())
+    plan = json.loads((LAB / "data/controller_plan.json").read_bytes())
+    rows = [json.loads(line) for line in journal.read_text().splitlines()]
+    feedback = [r for r in rows if r["outcome"] == "continuous_feedback"]
+    logged_plan = next(r["plan"] for r in rows if r["outcome"] == "continuous_plan")
+    assert any(r["outcome"] == "completed_continuous_swing" for r in rows)
+    assert result["measured_fluidity"]["passed"] and len(feedback) == 292
+    digest = command_digest(plan)
+    assert digest == command_digest(result) == command_digest(logged_plan)
+    assert digest == metadata["workflow"]["command_sha256"]
+    assert result["reference_sha256"] == metadata["geometry_identity"]["reference_sha256"]
+    assert result["golf_candidate_manifest_sha256"] == metadata["trajectory_manifest_sha256"]
+    old_inputs = summary["input_sha256"]
+    journal_sha = hashlib.sha256(journal.read_bytes()).hexdigest()
+    assert old_inputs["entrega/results/physical/workflow/candidato-real-20261112-160404-610.jsonl"] == journal_sha
+    assert old_inputs["entrega/trajectories/candidato/manifest.json"] == metadata["trajectory_manifest_sha256"]
+    assert old_inputs["entrega/trajectories/candidato/retiming.json"] == hashlib.sha256((LAB / "data/fast_retiming.json").read_bytes()).hexdigest()
+    evidence = json.loads((LAB / "results/evidence.json").read_bytes())["files"]
+    times = np.array([r["swing_time_s"] for r in feedback])
+    measured = np.array([r["q_measured_rad"] for r in feedback])
+    assert all(r["joint_quantity"] == "ACTUAL_JOINT_READ_IS_REAL_TRUE" for r in feedback)
+    shifted = times - times[0]
+    replay = PchipInterpolator(shifted, measured, axis=0)
+    inputs = [summary_path, journal, result_path, LAB / "data/controller_plan.json",
+              LAB / "data/swing_reference.json", LAB / "data/fast_retiming.json", DATA / "scene.xml"]
+    metrics = dict(source="SAVED_MUJOCO_IMPACT_PREDICTIONS_ONLY",
+                   physical_ball_strike_measured=False,
+                   accepted_physical_trial=journal.stem,
+                   physical_duration_s=result["measured_swing_duration_s"],
+                   command_sha256=digest,
+                   impulse_method="Rectangle sum J_n = dt * sum_k sum_contacts max(0, normal_force_k). All saved force_trace steps; gripper-ball contacts only. Scalar normal-load integral, not vector momentum change or tee/table impulse.",
+                   first_contact_definition="Original force-bearing contact threshold: individual normal force > 0.001 N; matching onset in saved summed force trace",
+                   outgoing_velocity_method="First saved ball-velocity sample at or after last_gripper_contact_s + 0.005 s; horizontal speed sqrt(vx^2+vy^2). Ball states saved every 0.005 s.",
+                   contact_episode_limitation="Force trace is summed over gripper-ball contact points. Zero-load gaps distinguish load episodes, but no full-rate geometric contact IDs/counts were saved; geometric separation and point switching cannot be determined uniquely.",
+                   recorded_motion_timebase="Seconds from the first physical readback, shifted from logged swing_time_s by its first value; PCHIP prescribed joints, same as original simulation.",
+                   replay_time_origin_logged_s=float(times[0]))
+    fig, ax = plt.subplots(figsize=(8.6, 3.9), layout="constrained")
+    for key, filename, label, color, qfun, duration in [
+        ("reference", "reference-dynamics.npz", "Analytical reference", "tab:blue", curve.at, curve.duration),
+        ("recorded_motion", "recorded-motion-dynamics.npz", "Recorded-motion replay", "tab:orange", replay, shifted[-1]),
+    ]:
+        path = DATA / filename
+        inputs.append(path)
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == evidence[f"results/simulation/{filename}"]
+        with np.load(path) as states:
+            qt = np.minimum(states["t_s"], duration)
+            q_error = float(np.abs(states["q_rad"] - qfun(qt)).max())
+            assert q_error < 1e-11, (filename, q_error)
+            force = states["force_trace"]
+            dt = summary[key]["dt_s"]
+            np.testing.assert_allclose(np.diff(force[:, 0]), dt, atol=2e-14, rtol=0)
+            active = force[:, 1] > 0.001
+            edges = np.diff(np.r_[False, active, False].astype(int))
+            starts, ends = np.flatnonzero(edges == 1), np.flatnonzero(edges == -1)-1
+            first, last = float(force[starts[0], 0]), float(force[ends[-1], 0])
+            assert first == summary[key]["first_contact_s"]
+            assert last == summary[key]["last_gripper_contact_s"]
+            peak = float(force[:, 1].max())
+            impulse = float(np.sum(force[:, 1]) * dt)
+            index = int(np.searchsorted(states["t_s"], last + 0.005))
+            velocity = states["ball_velocity_m_s"][index]
+            horizontal = float(np.linalg.norm(velocity[:2]))
+            assert abs(peak-summary[key]["model_peak_normal_contact_force_N"]) < 1e-12
+            assert abs(impulse-summary[key]["model_integrated_normal_contact_impulse_Ns"]) < 1e-12
+            assert abs(horizontal-summary[key]["outgoing_horizontal_speed_m_s"]) < 1e-12
+            relative = states["t_s"] - first
+            selected = (relative >= 0) & (relative <= 0.18)
+            window_speed = np.linalg.norm(states["ball_velocity_m_s"][selected,:2], axis=1)
+            metrics[key] = dict(first_contact_s=first, last_gripper_contact_s=last,
+                peak_normal_force_N=peak, normal_impulse_Ns=impulse,
+                outgoing_horizontal_speed_m_s=horizontal,
+                outgoing_sample_time_s=float(states["t_s"][index]),
+                outgoing_sample_delay_after_last_contact_s=float(states["t_s"][index]-last),
+                force_step_s=dt, force_samples=len(force), maximum_saved_joint_source_difference_rad=q_error,
+                horizontal_speed_at_end_of_plotted_window_m_s=float(window_speed[-1]),
+                end_of_plotted_window_sample_s=float(states["t_s"][selected][-1]),
+                outgoing_speed_interpretation="Early post-gripper-contact sample, not necessarily the later free-flight plateau",
+                loaded_episodes_above_1mN=[dict(start_s=float(force[a,0]), end_s=float(force[b,0]),
+                    peak_N=float(force[a:b+1,1].max())) for a,b in zip(starts,ends)])
+            ax.plot(relative[selected], window_speed,
+                    label=label, color=color, linewidth=1.8)
+    ax.axvline(0, color="0.45", linestyle=":", linewidth=1)
+    ax.text(0.008, 0.97, "First simulated contact", transform=ax.transAxes,
+            ha="left", va="top", fontsize=9, color="0.4")
+    ax.set(xlabel="Time relative to first simulated contact (s)",
+           ylabel="Horizontal ball speed (m/s)", xlim=(0, 0.18), ylim=(0, 0.40))
+    ax.grid(alpha=0.2, linewidth=0.6)
+    ax.legend(loc="lower right", framealpha=0.95)
+    OUT.mkdir(parents=True, exist_ok=True)
+    for extension in ("pdf", "png"):
+        fig.savefig(OUT / f"08-impact-model.{extension}", dpi=200)
+    plt.close(fig)
+    metrics["input_sha256"] = {str(p.relative_to(LAB)): hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs}
+    (LAB / "report/impact_metrics.json").write_text(json.dumps(metrics, indent=2)+"\n", encoding="utf-8")
+    print(json.dumps(metrics, indent=2), flush=True)
+
+
 def main():
     contact_storyboard()
     summary=json.loads((DATA/"summary.json").read_bytes());a=np.load(DATA/"reference-dynamics.npz");actual=np.load(DATA/"recorded-motion-dynamics.npz")
@@ -132,22 +243,19 @@ def main():
             try:
                 for t in times:writer.send(np.asarray(frame(renderer,t,source,label)))
             finally:writer.close()
-    fig,axes=plt.subplots(2,1,figsize=(11,7),sharex=True,layout="constrained")
-    for source,key,label in [(a,"reference","Analytical reference motion"),(actual,"recorded_motion","Recorded real motion, model ball")]:
-        origin=summary[key]["first_contact_s"];forces=source["force_trace"]
-        axes[0].plot(forces[:,0]-origin,forces[:,1],label=label)
-        axes[1].plot(source["t_s"]-origin,np.linalg.norm(source["ball_velocity_m_s"][:,:2],axis=1),label=label)
-    axes[0].set_ylabel("Model normal contact force (N)");axes[0].legend()
-    axes[1].set(xlabel="Time from first contact (s)",ylabel="Model horizontal ball speed (m/s)",xlim=(-.04,.18))
-    for ax in axes:ax.grid(alpha=.25);ax.axvline(0,color="black",ls=":")
-    fig.suptitle("Predicted momentum transfer: assumed ball/contact parameters; no measured impact force")
-    for extension in ("png","pdf"):fig.savefig(OUT/("08-impact-model."+extension),dpi=170)
-    plt.close(fig)
+    impact_figure()
     print("Rendered contact storyboard, videos and model impulse/speed evidence.",flush=True)
 
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--figure-only",action="store_true",help="Update figure 07 without regenerating videos or impact plots")
+    modes=parser.add_mutually_exclusive_group()
+    modes.add_argument("--figure-only",action="store_true",help="Update figure 07 without regenerating videos or impact plots")
+    modes.add_argument("--impact-only",action="store_true",help="Verify saved impact metrics and update only figure 08")
     args=parser.parse_args()
-    contact_storyboard() if args.figure_only else main()
+    if args.impact_only:
+        impact_figure()
+    elif args.figure_only:
+        contact_storyboard()
+    else:
+        main()
