@@ -85,10 +85,10 @@ def enable_interactive_export(fig, name, out):
 
 
 def main():
-    out = LAB / "report/Images"
+    out = LAB / "results/task2/figures"
     out.mkdir(parents=True, exist_ok=True)
     swing, curve, _ = load(LAB / "data")
-    strike_dir = LAB / "results/simulation"
+    strike_dir = LAB / "results/task2"
     strike = json.loads((strike_dir / "summary.json").read_bytes())
     dynamics = np.load(strike_dir / "reference-dynamics.npz")
     swing.ball = np.array(strike["ball_center_m"])
@@ -232,9 +232,9 @@ def main():
 
     # Phase alignment compares the same motion locations despite different clocks.
     plan = json.loads((LAB / "data/controller_plan.json").read_bytes())
-    sim_path = LAB / "results/docker/candidato-sim-20261112-160027-489.json"
+    sim_path = LAB / "results/task3/native_sim/candidato-sim-20261112-160027-489.json"
     sim = json.loads(sim_path.read_bytes())
-    real_path = LAB / "results/physical/candidato-real-20261112-160404-610.jsonl"
+    real_path = LAB / "results/task3/physical/candidato-real-20261112-160404-610.jsonl"
     real_rows = [json.loads(x) for x in real_path.read_text().splitlines()]
     real = [x for x in real_rows if x["outcome"] == "continuous_feedback"]
     assert sim["command_sha256"] == plan["command_sha256"]
@@ -314,7 +314,7 @@ def main():
     assert metrics["max_reference_active_tcp_speed_m_s"] < .5
     assert metrics["max_reference_gripper_speed_m_s"] < .5
     assert metrics["minimum_joint_margin_deg"] > 0 and not contacts
-    (LAB/"report/task2_metrics.json").write_text(json.dumps(metrics,indent=2)+"\n",encoding="utf-8")
+    (LAB/"results/task2/task2_metrics.json").write_text(json.dumps(metrics,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(metrics,indent=2), flush=True)
 
 

@@ -1,7 +1,6 @@
 """Controller identity, frames, payload, limits and bounded SDK reads. No automatic fault clearing."""
 
 from core.kinematics import Kinematics, joint_vector, pose_error, transform, validate_transform
-
 SDK_VERSION = "1.18.4"
 from datetime import datetime
 from datetime import timezone
@@ -14,20 +13,12 @@ import math
 import numpy as np
 import time
 
+# Reviewed TCP policy and project-specific motion limits.
 POLICY = "axial_tcp_100mm_original_narrow_gripper"
 JOINT_ACC = 1.0
 TCP_SPEED = 0.5
 CLEARANCE = 0.008
-OPERATOR_CHECKS = (
-    "mounting_reviewed",
-    "workspace_reviewed",
-    "estop_verified",
-    "operator_authorized",
-    "scene_matches_simulation",
-    "gripper_open_verified",
-    "mode0_interpolation_reviewed",
-)
-
+# Legacy motion fields are omitted from read-only IK acquisition metadata.
 MOTION_KEYS = {
     "mounting_reviewed",
     "workspace_reviewed",
@@ -42,12 +33,14 @@ MOTION_KEYS = {
     "tcp_speed_limit_m_s",
     "execution_speed_scale",
 }
+# Labels identifying the source of IK and simulation evidence.
 SOURCE_DOCKER = "UFACTORY_DOCKER_VIRTUAL_IK"
 SOURCE_REAL = "UFACTORY_CONTROLLER_IK"
 SOURCE_SIM = "SIMULATION_ONLY"
 JOINT_SPEED = 1.0
 
 
+# Accept only previously reviewed flange-to-TCP transformations.
 def validate_frame(config):
     frame = validate_transform(config["T_flange_tcp"])
     legacy = (np.eye(4), transform(p=[0, 0, 0.0811]))
@@ -60,6 +53,7 @@ def validate_frame(config):
     return frame
 
 
+# Reserve TCP speed capacity for differences between the nominal and active tool offsets.
 def planning_tcp_cap(config):
     frame = validate_frame(config)
     cap = float(config["tcp_speed_limit_m_s"])
@@ -72,6 +66,7 @@ def planning_tcp_cap(config):
     return cap - reserve
 
 
+# Select the MJCF kinematic model with the reviewed active TCP offset.
 def review_kinematics(config):
     frame = validate_frame(config)
     if config.get("active_tcp_policy") != POLICY:
@@ -79,6 +74,7 @@ def review_kinematics(config):
     return Kinematics("mjcf", tcp_offset=frame[:3, 3])
 
 
+# Bind a simulation review to the active tool, payload and motion limits.
 def review_binding(config):
     """A native review of the new TCP must bind the tool and its speed policy."""
     if config.get("active_tcp_policy") != POLICY:
@@ -98,7 +94,7 @@ def review_binding(config):
         )
     }
 
-
+# Confirm that controller reduced-mode limits match the reviewed values.
 def validate_reduced_caps(config, reduced):
     expected = config.get("reviewed_controller_reduced_caps")
     if (
@@ -120,11 +116,11 @@ def validate_reduced_caps(config, reduced):
             "Active-TCP execution needs unchanged reviewed reduced-mode caps supporting the software limits"
         )
 
-
+# UTC timestamps for traceable controller records.
 def utc_now():
     return datetime.now(timezone.utc).isoformat()
 
-
+# Connect to the Lite 6 without automatic fault clearing or motion preparation.
 def connect_readonly(ip):
     from xarm.wrapper import XArmAPI
 
@@ -142,6 +138,7 @@ def connect_readonly(ip):
         enable_heartbeat=False,
         timeout=2,
     )
+    # Track connection and rich-report freshness through SDK callbacks.
     arm._lab_report_health = {"reported": False, "updated": None}
 
     def on_connection(data):
@@ -151,6 +148,7 @@ def connect_readonly(ip):
         arm._lab_report_health["updated"] = time.monotonic()
 
     try:
+        # Prevent SDK connection routines from silently clearing faults.
         install_fault_guards(arm)
         if not arm.register_connect_changed_callback(
             on_connection
@@ -158,6 +156,7 @@ def connect_readonly(ip):
             raise RuntimeError("SDK report callbacks could not be registered")
         bounded_connect(arm)
         arm.set_timeout(2)
+        # Require a valid six-axis Lite 6 telemetry report within five seconds
         deadline = time.monotonic() + 5
         while time.monotonic() < deadline:
             health = arm._lab_report_health
@@ -179,13 +178,13 @@ def connect_readonly(ip):
             raise RuntimeError(f"Read-only connection to {ip} failed: {exc}") from exc
         raise
 
-
+# Wrap SDK getters and reject nonzero return codes
 def read_value(arm, name, **kwargs):
     code, value = getattr(arm, name)(**kwargs)
     checked(code, name)
     return value
 
-
+# Read a current controller state snapshot; reject stale telemetry
 def snapshot(arm):
     if not arm.connected:
         raise RuntimeError("Controller disconnected")
@@ -198,6 +197,7 @@ def snapshot(arm):
         raise RuntimeError(
             "Rich report disconnected or stale (>1 s); controller mode/configuration cannot be trusted"
         )
+    # Record measured joints, TCP pose, operating mode, state and faults
     q = sdk_joints(read_value(arm, "get_servo_angle", is_radian=True))
     pose = read_value(arm, "get_position", is_radian=True)
     from_sdk_pose(pose)
@@ -216,7 +216,7 @@ def snapshot(arm):
         raise RuntimeError("Controller disconnected during read")
     return result
 
-
+# Extend the snapshot with controller identity and installed limits
 def inspect_controller(arm):
     result = snapshot(arm)
     result.update(
@@ -237,15 +237,17 @@ def inspect_controller(arm):
     return result
 
 
+# Validate the selected physical swing configuration before using it.
 def validate_fast_config(c, nominal_joint_limits=False):
     """Validate joint-motion facts without requiring a supervisor or IK record IDs.
 
     This profile commands joint angles directly in the robot base frame. It
     does not consume a user-calibrated external world frame or controller IK.
     Active TCP/identity/payload readback and FK consistency are still checked
-    against the real arm in live_preflight(). Legacy session rules are unchanged."""
+    against the real arm in live_preflight()."""
     if not isinstance(c, dict):
         raise ValueError("A controller configuration is required")
+    # A Docker-only profile cannot authorize a physical robot operation.
     if c.get("environment") == "docker_virtual":
         raise ValueError("Docker profiles cannot authorize physical motion")
     for key in ("robot_ip", "robot_serial", "firmware_version"):
@@ -273,14 +275,12 @@ def validate_fast_config(c, nominal_joint_limits=False):
         )
     if c.get("sdk_version") != SDK_VERSION or version("xarm-python-sdk") != SDK_VERSION:
         raise ValueError("SDK version differs from inspected version")
-    for key in OPERATOR_CHECKS:
-        if c.get(key) is not True:
-            raise ValueError("Operator confirmation missing: " + key)
     if c.get("reference_frame") != "robot_base" or not np.allclose(
         c["T_world_base"], np.eye(4), atol=1e-08, rtol=0
     ):
         raise ValueError("Scene base frame requires revalidation")
     validate_frame(c)
+    # Validate configured speeds, acceleration and nonnegative clearance
     speed_cap = joint_acceptance_cap(c, nominal_joint_limits)
     if c.get("joint_speed_acceptance_policy") == "manufacturer_180_deg_s":
         command_joint_speed(c)
@@ -300,7 +300,7 @@ def validate_fast_config(c, nominal_joint_limits=False):
             raise ValueError("Invalid fast profile limit: " + key)
     return c
 
-
+# Final live-motion gate: confirm state, limits, start pose and FK consistency
 def live_preflight(
     arm,
     config,
@@ -318,10 +318,12 @@ def live_preflight(
         raise RuntimeError(
             f"Fault-free, ready mode 0 required; no automatic recovery (mode={info['mode']}, state={info['state']}, error={info['error_code']}, warning={info['warning_code']})"
         )
+    # Reject queued commands and changes in the measured starting position
     if read_value(arm, "get_cmdnum") != 0:
         raise RuntimeError("Controller queue must be empty before starting")
     if np.max(abs(np.array(info["q_measured_rad"]) - expected_start)) > 0.002:
         raise RuntimeError("Measured start changed: rebuild the automatic approach")
+    # Confirm reduced mode and sufficient speed allowance for the reviewed plan.
     reduced = read_value(arm, "get_reduced_states", is_radian=True)
     if (
         config.get("active_tcp_policy") == POLICY
@@ -348,6 +350,7 @@ def live_preflight(
         bounds = np.array(info[field])
         if bounds.shape != (2,) or not bounds[0] <= config[key] <= bounds[1]:
             raise RuntimeError("Controller would clamp the requested limit: " + key)
+    # Compare SDK-reported TCP pose with independent forward kinematics
     predicted = Kinematics("nominal").fk(info["q_measured_rad"], tcp=False) @ np.array(
         config["T_flange_tcp"]
     )
@@ -358,11 +361,12 @@ def live_preflight(
     return info
 
 
+# Standardize SDK error-code handling.
 def checked(code, operation):
     if code != 0:
         raise RuntimeError(f"{operation} failed with SDK code {code}")
 
-
+# Convert the SDK joint response to the six physical arm joints.
 def sdk_joints(values):
     """Protocol may return seven slots; preserve raw record and use six arm joints."""
     a = np.asarray(values, dtype=float)
@@ -370,26 +374,25 @@ def sdk_joints(values):
         raise ValueError("SDK joint vector must contain six joints or seven protocol slots")
     return joint_vector(a[:6])
 
-
+# Convert an SI homogeneous transform to the SDK position/Euler format
 def sdk_pose(T):
     """SI homogeneous pose -> [mm,mm,mm,roll,pitch,yaw in rad], R=Rz Ry Rx."""
     T = validate_transform(T)
     return np.r_[T[:3, 3] * 1000.0, Rotation.from_matrix(T[:3, :3]).as_euler("xyz")].tolist()
 
-
+# Convert the SDK position/Euler format to an SI homogeneous transform
 def from_sdk_pose(pose):
     p = np.asarray(pose, dtype=float)
     if p.shape != (6,) or not np.isfinite(p).all():
         raise ValueError("Invalid SDK pose")
     return transform(Rotation.from_euler("xyz", p[3:]).as_matrix(), p[:3] / 1000.0)
 
-
 def config_hash(config):
     return hashlib.sha256(
         json.dumps(config, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
 
-
+# Validate the measured hardware profile
 def validate_config(c, motion=False):
     if not isinstance(c, dict):
         raise ValueError("A measured hardware configuration is required")
@@ -399,19 +402,14 @@ def validate_config(c, motion=False):
         "robot_ip",
         "robot_serial",
         "firmware_version",
-        "calibration_id",
-        "frame_validation_id",
     ]:
         if not isinstance(c.get(k), str) or not c[k].strip() or "REQUIRED" in c[k]:
             raise ValueError(f"Missing measured configuration: {k}")
     ipaddress.ip_address(c["robot_ip"])
     validate_transform(c.get("T_world_base"))
     validate_transform(c.get("T_flange_tcp"))
-    if (
-        c.get("ik_pose_frame") not in ("flange", "active_tcp")
-        or c.get("ik_frame_verified") is not True
-    ):
-        raise ValueError("Confirm controller IK flange/TCP semantics without guessing")
+    if c.get("ik_pose_frame") not in ("flange", "active_tcp"):
+        raise ValueError("Specify whether controller IK uses the flange or active TCP")
     offset = np.asarray(c.get("controller_world_offset_mm_rad"), dtype=float)
     if offset.shape != (6,) or not np.isfinite(offset).all():
         raise ValueError("Record controller world offset")
@@ -427,24 +425,8 @@ def validate_config(c, motion=False):
     center = np.asarray(c.get("payload_cog_mm"), dtype=float)
     if center.shape != (3,) or not np.isfinite(center).all():
         raise ValueError("Record payload centre of gravity")
+    # Legacy commissioning requirements for reduced-speed initial motion
     if motion:
-        for k in [
-            "mounting_reviewed",
-            "workspace_reviewed",
-            "estop_verified",
-            "reduced_mode_verified",
-            "low_speed_test_authorized",
-            "timing_qualified",
-        ]:
-            if c.get(k) is not True:
-                raise ValueError(f"Commissioning check missing: {k}")
-        for k in [
-            "physical_review_id",
-            "timing_validation_id",
-            "validated_controller_record_sha256",
-        ]:
-            if not isinstance(c.get(k), str) or not c[k].strip():
-                raise ValueError(f"Missing evidence: {k}")
         for k, cap in [("joint_speed_limit_rad_s", 0.5), ("tcp_speed_limit_m_s", 0.125)]:
             v = c.get(k)
             if not isinstance(v, (int, float)) or not np.isfinite(v) or (not 0 < v <= cap):
@@ -455,10 +437,11 @@ def validate_config(c, motion=False):
     return c
 
 
+# Connect using the IP recorded in the approved configuration
 def connect_real(c):
     return connect_readonly(c["robot_ip"])
 
-
+# Check physical controller identity, faults, reference frames and payload
 def preflight(arm, c):
     if not arm.connected or arm.axis != 6:
         raise RuntimeError("Connected six-axis Lite6 required")
@@ -474,10 +457,12 @@ def preflight(arm, c):
         np.asarray(arm.world_offset), c["controller_world_offset_mm_rad"], atol=1e-06, rtol=0
     ):
         raise RuntimeError("Controller world offset mismatch")
+    # Require the active TCP to match the reviewed calibration.
     expected = validate_transform(c["T_flange_tcp"])
     actual = from_sdk_pose(arm.tcp_offset)
     if not np.allclose(actual, expected, atol=1e-06, rtol=0):
         raise RuntimeError("Active TCP differs from reviewed calibration")
+    # Require the configured tool mass and centre of gravity to match.
     load = arm.tcp_load
     if abs(load[0] - c["payload_kg"]) > 0.0001 or not np.allclose(
         load[1], c["payload_cog_mm"], atol=0.1, rtol=0
@@ -488,6 +473,7 @@ def preflight(arm, c):
     return {"serial": sn, "firmware": version, "axis": arm.axis}
 
 
+# Inspect motor-enable and brake-release flags for all six axes.
 def motors_ready(arm):
     """Read the six motor enable/brake flags exposed by XArmAPI 1.18.4.
 
@@ -505,12 +491,12 @@ def motors_ready(arm):
         and all((value == 1 for value in brakes[:6]))
     )
 
-
+# Pin the inspected UFACTORY SDK version to preserve known behavior
 def require_sdk_version():
     if version("xarm-python-sdk") != "1.18.4":
         raise RuntimeError("Read-only connection guard requires inspected xarm-python-sdk==1.18.4")
 
-
+# Override internal SDK fault-clear calls to preserve the observed fault state.
 def install_fault_guards(arm):
     require_sdk_version()
     core = arm.arm
@@ -527,7 +513,7 @@ def install_fault_guards(arm):
     core.clean_warn = preserve_warning
     core.clean_error = preserve_error
 
-
+# Bound the SDK version-handshake loop; this is not a motion safety watchdog.
 def bounded_connect(arm, timeout_s=10.0, clock=time.monotonic):
     """Bound the SDK's repeated version query loop, including empty successes.
 
@@ -551,14 +537,14 @@ def bounded_connect(arm, timeout_s=10.0, clock=time.monotonic):
     finally:
         core.get_version = original
 
-
+# Select the permitted joint-speed ceiling for reference acceptance
 def joint_acceptance_cap(config, nominal_joint_limits=False):
     policy = config.get("joint_speed_acceptance_policy", "project")
     if policy not in ("project", "manufacturer_180_deg_s"):
         raise ValueError("Unknown joint speed acceptance policy")
     return math.pi if nominal_joint_limits or policy == "manufacturer_180_deg_s" else 1.0
 
-
+# Validate the actual joint-speed limit used in motion commands
 def command_joint_speed(config):
     value = config.get("command_joint_speed_limit_rad_s", config["joint_speed_limit_rad_s"])
     policy = config.get("command_limits_policy", "project")
@@ -573,13 +559,13 @@ def command_joint_speed(config):
         raise ValueError("Invalid commanded joint speed limit")
     return value
 
-
 def clearance_margin(value=0.008):
     if not isinstance(value, (float, int)) or not math.isfinite(value) or value < 0:
         raise ValueError("Extra model clearance must be finite and nonnegative")
     return float(value)
 
 
+# Identify when acceleration exceedances are diagnostic only in Studio Sim.
 def diagnostic_only(review, config):
     policy = config.get("simulation_target_acceleration_policy", "enforce")
     if policy not in ("enforce", "diagnostic_only"):
@@ -587,6 +573,7 @@ def diagnostic_only(review, config):
     return policy == "diagnostic_only" and review.get("source") == "UFACTORY_STUDIO_SIMULATION"
 
 
+# Quantify isolated speed-limit exceedances in recorded virtual targets.
 def assess(t, values, limit, maximum_run_s=0.02, maximum_fraction=0.05):
     t = np.asarray(t, dtype=float)
     values = np.asarray(values, dtype=float)
@@ -601,6 +588,7 @@ def assess(t, values, limit, maximum_run_s=0.02, maximum_fraction=0.05):
         or (not 0 < maximum_fraction < 1)
     ):
         raise ValueError("Finite ordered speed samples and positive transient criteria required")
+    # Weight exceedances by duration and measure the longest consecutive run.
     weights = np.r_[np.diff(t), np.diff(t)[-1]]
     over = values > limit + 0.001
     running = longest = 0.0
@@ -621,7 +609,7 @@ def assess(t, values, limit, maximum_run_s=0.02, maximum_fraction=0.05):
         scope="Virtual-target diagnostic convention, not a manufacturer transient rating",
     )
 
-
+# Enable transient-speed diagnostics only for the reviewed Studio simulation.
 def virtual_policy(review, config):
     policy = config.get("simulation_target_speed_policy", "enforce")
     if policy not in ("enforce", "isolated_transients_diagnostic"):

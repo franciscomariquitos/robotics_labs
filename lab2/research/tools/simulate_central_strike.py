@@ -20,7 +20,7 @@ BALL=np.array([.2804429030434739,.130295219847626,.14845728477593786])
 RADIUS=.02135
 MASS=.046
 SUPPORT=.06
-OUTPUT=LAB/"results/simulation"
+OUTPUT=LAB/"results/task2"
 
 
 def scene(path):
@@ -102,7 +102,7 @@ def main():
     m=scene(OUTPUT/"scene.xml")
     s,c,_=load(LAB/"data")
     reference=run(m,OUTPUT/"reference-dynamics.npz","PRESCRIBED_ANALYTICAL_REFERENCE",None,c.at,lambda t:c.at(t,1),c.duration)
-    journal=LAB/"results/physical/candidato-real-20261112-160404-610.jsonl"
+    journal=LAB/"results/task3/physical/candidato-real-20261112-160404-610.jsonl"
     rows=[json.loads(x) for x in journal.read_text().splitlines()];f=[x for x in rows if x["outcome"]=="continuous_feedback"]
     t=np.array([x["swing_time_s"] for x in f]);q=np.array([x["q_measured_rad"] for x in f]);t-=t[0]
     curve=PchipInterpolator(t,q,axis=0);actual=run(m,OUTPUT/"recorded-motion-dynamics.npz","PRESCRIBED_INTERPOLATED_ACTUAL_JOINT_READINGS",t,curve,curve.derivative(),float(t[-1]))

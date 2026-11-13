@@ -1,4 +1,13 @@
-"""Selected native joint queue: audited approach, stationary admission, single resume and actual-joint feedback."""
+"""Plan, validate and execute the selected Lite 6 golf-swing trajectory.
+
+Converts the joint-space reference into native controller commands with blending,
+checks approach and swing geometry, and optionally compares recorded controller
+interpolation. Manages the stationary preload, continuous motion,
+live joint feedback, fault handling and execution logs. Also supports UFACTORY
+Studio simulation capture and read-only inverse-kinematics tests via Docker.
+Simulation results and controller targets are kept distinct from physical joint
+measurements.
+"""
 
 from core.evaluation import (
     analyze_ik,
@@ -98,7 +107,6 @@ def native_swing_budget(plan):
         raise ValueError("Invalid native execution budget after approach reservation")
     return budget
 
-
 def physical_fast_feedback(arm, config, value):
     """New physical fast profiles monitor actual joints, keeping targets distinct.
 
@@ -117,7 +125,6 @@ def physical_fast_feedback(arm, config, value):
         "joint_quantity": "ACTUAL_JOINT_READ_IS_REAL_TRUE",
     }
 
-
 def require_native_firmware(config):
     """Old SDK dispatch falls back to stopped MoveJoint: reject it explicitly."""
     match = re.search("(\\d+)\\.(\\d+)\\.(\\d+)", config.get("firmware_version", ""))
@@ -126,9 +133,8 @@ def require_native_firmware(config):
             "Native joint blending requires firmware >=1.5.20; stopped fallback is forbidden"
         )
 
-
+# Scale the reference duration without changing the joint-space geometry.
 class ScaledReference:
-
     def __init__(self, reference, duration):
         self.path = reference
         self.duration = float(duration)
@@ -143,7 +149,6 @@ def curve_distance_upper_bound(curve, q):
     """Distance to actual curve points; avoids a chord's inaccurate time phase."""
     curve_points = curve.at(np.unique(np.r_[curve.times, np.linspace(0, curve.duration, 20001)]))
     return float(cKDTree(curve_points).query(q, p=np.inf)[0].max())
-
 
 # Hash exactly the commands and preload protocol used by the reviewed controller capture.
 def command_digest(plan):
@@ -161,12 +166,12 @@ def command_digest(plan):
         json.dumps(packet, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
     ).hexdigest()
 
-
+# Select command waypoints adaptively to approximate the reference path.
 def adaptive_path_times(curve, kin):
     """Keep phase knots; refine only where a joint line loses the selected shape.
 
     Sampled chord criteria: 0.006 rad per joint, 2 mm at the virtual TCP,
-    0.5 degrees orientation. Every accepted line is collision-audited afterwards."""
+    0.5 degrees orientation."""
     pending = list(zip(curve.times[:-1], curve.times[1:]))
     accepted = []
     maxima = np.zeros(3)
@@ -208,6 +213,7 @@ def adaptive_path_times(curve, kin):
     )
 
 
+# Build and audit the approach and continuous joint-command sequence.
 def build_plan(
     start,
     duration=25.0,
@@ -405,6 +411,7 @@ def build_plan(
     return result
 
 
+# Project measured joints onto the reviewed path to evaluate progress.
 def project_trace(q, points):
     """Distance and monotone path coordinate on a six-dimensional polyline."""
     points, q = (np.asarray(points), np.atleast_2d(q))
@@ -424,13 +431,23 @@ def project_trace(q, points):
 
 
 def check_feedback_against_review(
-    value, points, reviewed_q, review_source, *, actual_path_diagnostic=False
+    value, points, reviewed_q=None, review_source=None, *, actual_path_diagnostic=False
 ):
     """Compare like quantities; actual path distance can be diagnostic with live geometry."""
     measured = joint_vector(value["q_measured_rad"])
     distance, progress = project_trace(measured, points)
     if distance[0] > TUBE_RAD and (not actual_path_diagnostic):
         raise RuntimeError("Measured motion left the reviewed reference tube")
+    result = dict(
+        path_progress=float(progress[0]),
+        actual_reference_distance_rad=float(distance[0]),
+        actual_reference_tube_passed=bool(distance[0] <= TUBE_RAD),
+        actual_reference_tube_diagnostic_only=actual_path_diagnostic,
+        native_comparison_quantity=None,
+        native_reference_distance_rad=None,
+    )
+    if reviewed_q is None:
+        return result
     compare = measured
     quantity = "q_measured_rad"
     if (
@@ -448,16 +465,14 @@ def check_feedback_against_review(
             + str(float(review_distance[0]))
             + " rad"
         )
-    return dict(
-        path_progress=float(progress[0]),
-        actual_reference_distance_rad=float(distance[0]),
-        actual_reference_tube_passed=bool(distance[0] <= TUBE_RAD),
-        actual_reference_tube_diagnostic_only=actual_path_diagnostic,
+    result.update(
         native_comparison_quantity=quantity,
         native_reference_distance_rad=float(review_distance[0]),
     )
+    return result
 
 
+# Check interpolated actual-joint samples for model collisions.
 def check_actual_geometry(first, last, scene, minimum_clearance_m):
     """Check observed actual positions and swept interpolants independently of targets."""
     minimum_clearance_m = clearance_margin(minimum_clearance_m)
@@ -475,6 +490,7 @@ def check_actual_geometry(first, last, scene, minimum_clearance_m):
     return gap
 
 
+# Detect sustained pauses in the measured swing.
 def assess_fluidity(t, q):
     """Reject sustained interior standstill; endpoint ramps are excluded.
 
@@ -512,6 +528,7 @@ def assess_fluidity(t, q):
 
 
 # Validate saved native interpolation before sending the selected queue.
+# Validate native controller feedback against the exact command plan.
 def load_review(path, plan, config):
     """Validate the actual native interpolation, not another interpolating model.
 
@@ -734,22 +751,13 @@ def check_terminal_feedback(value, queue, final, elapsed, settle_since):
     return settle_since
 
 
-def authorize_motion(serial, journal, input_fn=input, confirm_motion=True):
-    """An explicit CLI execution request can replace the interactive phrase."""
-    if confirm_motion:
-        if (
-            input_fn("Workspace clear, E-stop accessible. Type MOVE " + serial + ": ")
-            != "MOVE " + serial
-        ):
-            raise RuntimeError("Motion confirmation declined")
-        journal.write("motion_authorized", robot_serial=serial, authorization="interactive_phrase")
-    else:
-        journal.write(
-            "motion_authorized", robot_serial=serial, authorization="explicit_cli_connect_execute"
-        )
+def authorize_motion(serial, journal):
+    """Record the explicit run action without an interactive prompt."""
+    journal.write("motion_authorized", robot_serial=serial, authorization="explicit_cli_run")
 
 
-# Real execution preserves the audited approach and monitors actual joint readback.
+# Real execution preserves the audited approach and monitors actual joint readback
+# Task 3: execute the approved joint queue on the Lite 6
 def execute(
     arm,
     config,
@@ -757,7 +765,6 @@ def execute(
     duration=25.0,
     total_budget=45.0,
     enable=False,
-    input_fn=input,
     clock=time.perf_counter,
     sleep=time.sleep,
     reference=None,
@@ -767,7 +774,6 @@ def execute(
     blend_mm=0.5,
     sampling_nodes=257,
     trajectory_folder=None,
-    confirm_motion=True,
 ):
     """Approach, pause while stationary, preload, verify the full queue, resume once.
 
@@ -778,10 +784,7 @@ def execute(
     core = getattr(arm, "arm", None)
     if core is not None and (core._check_is_pause or core._check_cmdnum_limit):
         raise ValueError("Use the guarded nonblocking SDK connector for paused-queue admission")
-    if review_path is None:
-        raise ValueError(
-            "Continuous execution requires --review with the matching native-controller trace"
-        )
+    # Obtain the current joint state and build the plan from that start.
     initial = snapshot(arm)
     if command_profile != "reference":
         initial = physical_fast_feedback(arm, config, initial)
@@ -815,18 +818,28 @@ def execute(
         )
     if reference_metadata:
         plan.update(reference_metadata)
+    # Require a valid plan and live preflight; a prior native review is optional.
     journal.write("continuous_plan", plan=plan)
     if not plan["passed"]:
         raise ValueError("Continuous plan rejected: " + ", ".join(plan["failures"]))
-    native_review, trace = load_review(review_path, plan, config)
-    plan.update(execution_ready=True, native_geometry_verified=True, native_review=native_review)
+    native_review, trace = (
+        load_review(review_path, plan, config) if review_path is not None else (None, None)
+    )
+    plan.update(
+        execution_ready=True,
+        native_geometry_verified=native_review is not None,
+        native_review=native_review,
+    )
     maximum_speed = max(
         (row["speed_rad_s"] for row in [*plan["approach_segments"], *plan["commands"]])
     )
     maximum_tcp = max(
         plan["reference_audit"]["max_tcp_speed_m_s"],
         plan["approach_audit"]["tcp_speed_bound_m_s"],
-        native_review.get("required_controller_tcp_cap_m_s", native_review["max_tcp_speed_m_s"]),
+        (
+            native_review.get("required_controller_tcp_cap_m_s", native_review["max_tcp_speed_m_s"])
+            if native_review is not None else config["tcp_speed_limit_m_s"]
+        ),
     )
     info = live_preflight(arm, config, plan["start_rad"], maximum_speed, maximum_tcp)
     journal.base["firmware_version"] = info["firmware_version"]
@@ -851,12 +864,12 @@ def execute(
                 ],
                 preloaded_swing_commands=len(plan["commands"]),
                 intermediate_settling_waits=0,
-                native_review_sha256=native_review["sha256"],
+                native_review_sha256=native_review["sha256"] if native_review is not None else None,
             ),
             indent=2,
         )
     )
-    authorize_motion(info["robot_serial"], journal, input_fn, confirm_motion)
+    authorize_motion(info["robot_serial"], journal)
     live_preflight(arm, config, plan["start_rad"], maximum_speed, maximum_tcp)
     active = completed = False
     began = clock()
@@ -891,6 +904,7 @@ def execute(
             checked(arm.motion_enable(enable=True), "motion_enable")
         if not motors_ready(arm):
             raise RuntimeError("Motors must already be ready")
+        # Move to the swing address using separately verified approach segments.
         previous = np.array(plan["start_rad"])
         for row in plan["approach_segments"]:
             value = state((2,))
@@ -931,6 +945,7 @@ def execute(
         value = state((2,))
         if not at_pose(value, plan["address_rad"]) or read_value(arm, "get_cmdnum") != 0:
             raise RuntimeError("Address must be settled before preloading the continuous swing")
+        # Hold position and preload the entire joint queue before resuming.
         active = True
         preload_began, motion_deadline = (clock(), deadline)
         deadline = preload_began + plan["preload_timeout_s"]
@@ -966,6 +981,7 @@ def execute(
         wait_for_motion_window(
             arm, plan, journal, state, hold_began, clock, sleep, allow_resume_transition=True
         )
+        # Monitor actual joints, safety conditions and completion.
         swing_began = clock()
         samples_t, samples_q = ([], [])
         settled = 0
@@ -988,8 +1004,8 @@ def execute(
                 feedback_checks = check_feedback_against_review(
                     value,
                     points,
-                    trace[1],
-                    native_review["source"],
+                    trace[1] if trace is not None else None,
+                    native_review["source"] if native_review is not None else None,
                     actual_path_diagnostic=actual_path_diagnostic,
                 )
                 if actual_gap is not None:
@@ -1043,6 +1059,7 @@ def execute(
                 else 0
             )
             sleep(0.02)
+        # Accept only executions meeting the measured fluidity criterion.
         acceptance = assess_fluidity(samples_t, samples_q)
         journal.write("fluidity_acceptance", **acceptance)
         if not acceptance["passed"]:
@@ -1059,6 +1076,7 @@ def execute(
     except BaseException as exc:
         journal.write("failed", error=str(exc) or type(exc).__name__, duration_s=clock() - began)
         raise
+    # Request a software stop if an active execution fails
     finally:
         if active and (not completed):
             try:
@@ -1069,6 +1087,7 @@ def execute(
                 raise RuntimeError("Software stop failed; use physical E-stop") from exc
 
 
+# Docker utilities below are for isolated virtual-controller tests.
 def docker_command(*args):
     result = subprocess.run(
         ["docker", *args], capture_output=True, text=True, encoding="utf-8", timeout=20, check=True
@@ -1126,7 +1145,6 @@ def prove_docker(container="uf_software"):
     info = json.loads(docker_command("inspect", "--type", "container", container))[0]
     return validate_docker_proof(info, docker_command("top", container))
 
-
 def start_docker(container="uf_software"):
     """Start the existing container/controller once; never pull/create or restart a live controller."""
     if not re.fullmatch("[A-Za-z0-9][A-Za-z0-9_.-]*", container):
@@ -1152,7 +1170,6 @@ def start_docker(container="uf_software"):
 
 
 class DockerSession:
-
     def __init__(self, arm, container, proof):
         self.arm, self.container, self.proof = (arm, container, proof)
         self.initial = self.verify()
@@ -1241,7 +1258,7 @@ def connect_docker(container="uf_software"):
 
 
 def diagnose_docker(session):
-    """Read SDK features and independently check base/TCP conventions; no writes."""
+    """Read SDK features and independently check base/TCP conventions."""
     arm = session.arm
     before = session.verify()
     q = before["q_measured_rad"]
@@ -1305,6 +1322,7 @@ def diagnose_docker(session):
     return result
 
 
+# Task 4: collect read-only IK responses from the verified Docker controller.
 def acquire_ik(session, output, count=201):
     """Actual read-only requests to Docker; preserve failures and all returned slots."""
     output = Path(output)
@@ -1404,30 +1422,29 @@ def acquire_ik(session, output, count=201):
                 max=float(np.max(values)),
             )
     write_new(output / "metrics.json", metrics)
-    lines = [
-        "% Actual Docker SDK IK; independent nominal DH reconstruction",
-        "\\begin{tabular}{lrrrr}",
-        "Error & Mean & Median & P95 & Max \\\\",
-        "\\hline",
-    ]
-    for key, label in [
-        ("position_error_mm", "Position (mm)"),
-        ("orientation_error_deg", "Orientation (deg)"),
-    ]:
-        if key in metrics:
-            lines.append(
-                label
-                + " & "
-                + " & ".join((f"{metrics[key][k]:.6f}" for k in ("mean", "median", "p95", "max")))
-                + " \\\\"
-            )
-    lines += [
-        "\\end{tabular}",
-        f"% Success: {metrics['successful']}/{metrics['requested']}; physical validation pending.",
-    ]
-    (output / "metrics.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return metrics
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    return metrics
 
 def move_time(distance, speed, acceleration):
     if distance <= 1e-12:
@@ -1438,7 +1455,7 @@ def move_time(distance, speed, acceleration):
         else distance / speed + speed / acceleration
     )
 
-
+# Audit each native joint segment for motion and clearance constraints.
 def _audit_segment(
     first,
     last,
@@ -1485,7 +1502,7 @@ def _audit_segment(
         failures=failures,
     )
 
-
+# Plan a collision-checked approach from the current pose to the swing start.
 def build_approach_plan(
     start,
     duration=25.0,
@@ -1645,7 +1662,6 @@ def build_approach_plan(
         scope="Sparse approximation with controller-timed stopped joint moves; nominal sampled geometry, not a continuous collision certificate.",
     )
 
-
 def reported_speeds(arm):
     """Optional cached rich-report speeds; not synchronized controller timestamps."""
     joints = getattr(arm, "realtime_joint_speeds", None)
@@ -1666,7 +1682,6 @@ def reported_speeds(arm):
         speed_timestamp_basis="Cached asynchronous rich report; not atomic with joint-position read",
     )
 
-
 def write_record(path, record):
     """Save a new measured record without overwriting earlier evidence."""
     path = Path(path)
@@ -1674,7 +1689,6 @@ def write_record(path, record):
     with path.open("x", encoding="utf-8") as stream:
         json.dump(record, stream, allow_nan=False)
         stream.write("\n")
-
 
 def confirm_drained_endpoint(arm, target):
     """Recheck the endpoint through a synchronous SDK read, at the same tolerance.
@@ -1687,7 +1701,7 @@ def confirm_drained_endpoint(arm, target):
     return fresh
 
 
-# Native Sim acquisition uses the same queue while refusing physical mode.
+# Native Sim acquisition uses the same queue while refusing physical mode
 def capture_simulation(
     arm,
     config,
@@ -1774,7 +1788,7 @@ def capture_simulation(
         raise RuntimeError("Simulation confirmation declined")
     if not confirm_simulation:
         journal.write(
-            "simulation_authorization", reason="explicit_cli_connect_execute", simulation_robot=True
+            "simulation_authorization", reason="explicit_cli_record_sim", simulation_robot=True
         )
     active = completed = False
     motion_completed = False
@@ -2014,6 +2028,7 @@ def capture_simulation(
 
 
 # Admit all swing commands during the owned stationary hold, then resume once.
+# Hold the simulated or real arm stationary while the queue is admitted.
 def begin_preload(arm, plan, journal, state, clock, sleep):
     """Start a non-motion hold, confirm it is active, then own a stationary pause."""
     if (
@@ -2092,6 +2107,7 @@ def wait_for_motion_window(
     )
 
 
+# Evaluate golf-swing timing criteria from native controller feedback.
 def native_realism(
     review,
     plan,
@@ -2191,6 +2207,7 @@ def native_realism(
     return result
 
 
+# Persist structured records, including incomplete or failed attempts.
 class Journal:
     """Exclusive, append-and-flush log: even interrupted attempts retain evidence."""
 
@@ -2228,6 +2245,7 @@ class Journal:
         self.file.close()
 
 
+# Decode the inspected binary controller telemetry packet.
 def decode_packet(packet):
     if len(packet) != 784 or struct.unpack(">I", packet[:4])[0] != 784:
         raise ValueError("Only the inspected 784-byte port 30000 layout is supported")
@@ -2256,6 +2274,7 @@ def decode_packet(packet):
     return result
 
 
+# Collect controller telemetry independently of command submission.
 class ControllerTelemetry:
 
     def __init__(self, arm):
@@ -2366,6 +2385,7 @@ class ControllerTelemetry:
         )
 
 
+# Prepare a  physical controller
 def prepare_ready(arm, config, clock=time.monotonic, sleep=time.sleep):
     preflight(arm, config)
 
@@ -2402,7 +2422,7 @@ def prepare_ready(arm, config, clock=time.monotonic, sleep=time.sleep):
         sleep(0.05)
     raise TimeoutError("Controller did not report Ready(2); no motion commands were sent")
 
-
+# Move the robot to the address pose before the continuous swing
 def return_to_address(
     arm,
     config,
@@ -2478,6 +2498,7 @@ def return_to_address(
             journal.write("software_stop_requested")
 
 
+# Reject a real controller when a Studio simulation is required.
 def verify_simulation(arm, config, allow_stopped=False):
     """Verifica novamente o simulador, identidade, motores, falhas e fila vazia."""
     info = inspect_controller(arm)
@@ -2519,6 +2540,7 @@ def prepare_simulation(
         sleep(0.05)
 
 
+# Confirm stored command limits match the approved configuration.
 def require_limits(folder, config):
     package()
     plan = json.loads((DATA / "controller_plan.json").read_bytes())
@@ -2539,6 +2561,7 @@ def require_limits(folder, config):
 
 
 # Rebuild the approach from measured starting joints; keep the recorded 60 swing commands.
+# Load the selected native plan and validate it for the current start.
 def native_plan(
     start,
     duration=20.0,

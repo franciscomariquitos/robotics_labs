@@ -1,0 +1,34 @@
+{
+  "source": "PHYSICAL_LOG_OFFLINE_COMPARISON",
+  "reference": {
+    "source": "APPROVED_SIMULATION_REFERENCE",
+    "reference_name": "outward_bent_20261106",
+    "reference_sha256": "6588ae8a252b71aa80da0b95862c31ac9975e1b2f16f583057bcd7aeaaeb3714",
+    "reference_duration_s": 11.85,
+    "reference_manifest_sha256": "45b3d28791328ef28d14e948f58c213dbc76365eb57ed74aa4d56c36f9c764bc",
+    "reference_hardware_qualified": false,
+    "golf_candidate_manifest_sha256": "736615332be0a7e989d89d4091b53075ff0f49e42be3e45d712b3278a8800632",
+    "trajectory_manifest_sha256": "736615332be0a7e989d89d4091b53075ff0f49e42be3e45d712b3278a8800632",
+    "trajectory_duration_s": 8.346984255120868
+  },
+  "input_sha256": "a32ae05afe3bfa3d4d7e2a876263c6b365896a64ee4eaac1054291ab166e0920",
+  "samples": 292,
+  "completed_event_present": true,
+  "measured_last_swing_time_s": 10.560626699996646,
+  "controller_target_duration_s": 20.0,
+  "simulation_duration_s": 8.346984255120868,
+  "maximum_time_aligned_joint_error_rad": 3.4604854786647694,
+  "maximum_reference_path_distance_rad": 0.012306261614010935,
+  "maximum_model_reconstructed_position_error_m": 0.7257515080629705,
+  "maximum_model_reconstructed_orientation_error_rad": 3.1385696161955114,
+  "fluidity": {
+    "passed": true,
+    "maximum_interior_dwell_s": 0.11162490000424441,
+    "maximum_sample_gap_s": 0.05643159999453928,
+    "dwell_limit_s": 0.15,
+    "joint_speed_norm_threshold_rad_s": 0.005,
+    "scope": "Sampled standstill detection; excludes the first/last 5 percent and permits instantaneous reversals"
+  },
+  "faults": [],
+  "scope": "Received controller joints and host timing; Cartesian errors are model reconstructions, not independent physical metrology. Reference holds its final pose after the configured target duration."
+}

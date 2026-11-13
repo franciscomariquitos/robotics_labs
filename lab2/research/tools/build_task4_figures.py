@@ -38,6 +38,134 @@ def errors(reconstructed, requested):
     return np.linalg.norm(vectors[:, :3], axis=1)*1000, np.rad2deg(np.linalg.norm(vectors[:, 3:], axis=1))
 
 
+def pose_comparison(path):
+    """Render corresponding reference and recorded IK poses without dynamics.
+
+    Every column uses an actual acquisition timestamp and the same camera.
+    The two samples around the largest IK branch jump are kept consecutive;
+    no intermediate IK configuration is invented or interpolated.
+    """
+    import xml.etree.ElementTree as ET
+    import mujoco
+    from core.kinematics import MODEL
+    from core.simulation import set_configuration
+
+    raw = path.read_bytes()
+    record = json.loads(raw)
+    if record['source'] != SOURCE_DOCKER or not record['complete']:
+        raise ValueError('A complete saved Docker IK acquisition is required')
+    identity = verify_selected_record(record)
+    analysis = analyze(record)
+    rows = analysis['rows']
+    if len(rows) != len(record['requests']['samples']):
+        raise ValueError('Pose comparison requires successful IK at every requested pose')
+    (_, curve), _ = selected_reference()
+    t = np.array([row['t_s'] for row in rows])
+    ik = np.array([row['q_rad'] for row in rows])
+    reference = curve.at(t)
+    stored = {row['index']: row for row in record['records']}
+    np.testing.assert_allclose(
+        [stored[row['index']]['q_reference_rad'] for row in rows], reference,
+        atol=1e-12, rtol=0)
+    steps = np.abs(np.diff(ik, axis=0))
+    jump, joint = np.unravel_index(np.argmax(steps), steps.shape)
+    after = jump + 1
+    if np.max(steps[jump]) <= .3:
+        raise ValueError('This storyboard expects the recorded IK branch change')
+    phase = {name: float(curve.times[i]) for name, i in curve.path.phase_indices.items()}
+    selected = [0, int(np.argmin(abs(t-phase['top']))),
+                int(np.argmin(abs(t-phase['passage']))), jump, after, len(t)-1]
+    labels = ['Address', 'Top', 'Ball passage', 'Before branch switch',
+              'After branch switch', 'Finish']
+
+    # Lighting, floor and marker are presentation-only additions to an XML copy.
+    scene = ET.parse(MODEL).getroot()
+    scene.find('compiler').set('meshdir', str(MODEL.parent/'assets'))
+    visual = ET.SubElement(scene, 'visual')
+    ET.SubElement(visual, 'global', offwidth='720', offheight='600')
+    ET.SubElement(visual, 'headlight', ambient='.35 .35 .35', diffuse='.65 .65 .65')
+    asset = scene.find('asset')
+    ET.SubElement(asset, 'texture', type='skybox', builtin='gradient',
+                  rgb1='.95 .97 .99', rgb2='.95 .97 .99', width='128', height='128')
+    world = scene.find('worldbody')
+    ET.SubElement(world, 'light', pos='0 -1 2', dir='0 0 -1', directional='true')
+    ET.SubElement(world, 'geom', name='comparison_floor', type='plane',
+                  pos='0 0 -.002', size='2 2 .01', rgba='.90 .92 .94 1',
+                  contype='0', conaffinity='0')
+    model = mujoco.MjModel.from_xml_string(ET.tostring(scene, encoding='unicode'))
+    data = mujoco.MjData(model)
+    marker = model.site('end_effector').id
+    model.site_rgba[marker] = [.06, .65, .30, 1]
+    model.site_size[marker] = [.004, .004, .004]
+    camera = mujoco.MjvCamera()
+    camera.lookat[:] = [.10, .0, .36]
+    camera.distance, camera.azimuth, camera.elevation = 1.32, 135., -18.
+    option = mujoco.MjvOption()
+    option.geomgroup[3] = 0
+    option.sitegroup[4] = 1
+    plt.rcParams.update({'font.size': 10, 'pdf.fonttype': 42, 'ps.fonttype': 42})
+    fig, axes = plt.subplots(2, 6, figsize=(20, 8))
+    fig.subplots_adjust(left=.025, right=.995, bottom=.12, top=.82,
+                        wspace=.025, hspace=.16)
+    frames = []
+    with mujoco.Renderer(model, height=600, width=720) as renderer:
+        for column, (index, label) in enumerate(zip(selected, labels)):
+            for row, q in enumerate((reference[index], ik[index])):
+                set_configuration(model, data, q)
+                renderer.update_scene(data, camera, option)
+                ax = axes[row, column]
+                ax.imshow(renderer.render())
+                ax.set_xticks([])
+                ax.set_yticks([])
+                color = '#2563a2' if row == 0 else '#c06b27'
+                for spine in ax.spines.values():
+                    spine.set_color(color)
+                    spine.set_linewidth(1.3)
+                if row == 0:
+                    ax.set_title(f'({chr(97+column)}) {label}\nt = {t[index]:.4f} s',
+                                 fontsize=10, color='#253547', pad=8)
+                else:
+                    delta = np.rad2deg(abs(ik[index, 0]-reference[index, 0]))
+                    ax.set_xlabel(f'|J1 IK - J1 reference| = {delta:.3f} deg', fontsize=9)
+            frames.append(dict(label=label, acquisition_index=rows[index]['index'],
+                               reference_time_s=float(t[index]),
+                               q_reference_rad=reference[index].tolist(),
+                               q_ik_rad=ik[index].tolist()))
+    fig.suptitle('Selected swing and built-in IK: corresponding robot configurations',
+                 fontsize=18, y=.98)
+    fig.text(.025, .915, 'TOP  Selected Task 2 joint trajectory',
+             color='#2563a2', fontsize=12, weight='bold')
+    fig.text(.025, .465, 'BOTTOM  Independent Docker IK solutions (not executed)',
+             color='#c06b27', fontsize=12, weight='bold')
+    fig.text(.995, .915,
+             f'Branch switch (d) to (e): J{joint+1} changes by '
+             f'{np.rad2deg(steps[jump, joint]):.2f} deg',
+             color='#a63740', fontsize=11, ha='right')
+    fig.text(.025, .055,
+             'Same camera and scale in all panels. Green marker: virtual gripper reference point. '
+             'Timestamps refer to the analytical swing.', fontsize=10, color='#405361')
+    fig.text(.025, .025,
+             'Offline MJCF pose rendering; no dynamics or interpolation across the IK branch switch. '
+             'Small tool-pose differences reflect the DH/MJCF model mismatch.',
+             fontsize=10, color='#405361')
+    output = LAB/'results/task4/figures'
+    output.mkdir(parents=True, exist_ok=True)
+    name = '16-reference-versus-ik-poses'
+    for extension in ('png', 'pdf'):
+        fig.savefig(output/(name+'.'+extension), dpi=200, facecolor='white')
+    plt.close(fig)
+    metadata = dict(source=SOURCE_DOCKER, reference=identity,
+                    acquisition_record_sha256=hashlib.sha256(raw).hexdigest(),
+                    model_sha256=hashlib.sha256(MODEL.read_bytes()).hexdigest(),
+                    physical_motion=False, dynamics_integrated=False,
+                    ik_interpolated=False, frames=frames,
+                    camera=dict(lookat_m=camera.lookat.tolist(), distance_m=camera.distance,
+                                azimuth_deg=camera.azimuth, elevation_deg=camera.elevation))
+    (output/(name+'.json')).write_text(json.dumps(metadata, indent=2)+'\n', encoding='utf-8')
+    print(json.dumps(dict(figure=str(output/(name+'.png')), frames_per_row=len(selected),
+                         acquisition_record_sha256=metadata['acquisition_record_sha256']), indent=2))
+
+
 def build(path):
     record = json.loads(path.read_bytes())
     if record['source'] != SOURCE_DOCKER or not record['complete']:
@@ -113,9 +241,9 @@ def build(path):
         physical_motion=False,
         scope='Built-in virtual controller IK, independent nominal DH reconstruction, '
               'and SDK FK consistency. No physical Cartesian metrology or IK-derived motion.')
-    report = LAB/'report'
-    (report/'task4_metrics.json').write_text(json.dumps(metrics, indent=2)+'\n', encoding='utf-8')
-    exported = path.parent/'task4-reconstruction.csv'
+    result_dir = LAB/'results/task4'; result_dir.mkdir(parents=True, exist_ok=True)
+    (result_dir/'task4_metrics.json').write_text(json.dumps(metrics, indent=2)+'\n', encoding='utf-8')
+    exported = result_dir/'task4-reconstruction.csv'
     with exported.open('w', newline='', encoding='utf-8') as stream:
         writer = csv.writer(stream)
         writer.writerow(['index', 'reference_t_s']+[f'q{j+1}_ik_rad' for j in range(6)]
@@ -126,7 +254,7 @@ def build(path):
                              residuals['independent_dh'][1][j]])
     plt.rcParams.update({'font.size': 10, 'axes.spines.top': False, 'axes.spines.right': False,
                          'pdf.fonttype': 42, 'ps.fonttype': 42})
-    image_dir = report/'Images'
+    image_dir = result_dir/'figures'; image_dir.mkdir(parents=True, exist_ok=True)
     def save(fig, name):
         for suffix in ('pdf', 'png'):
             fig.savefig(image_dir/(name+'.'+suffix), dpi=190, bbox_inches='tight')
@@ -212,15 +340,18 @@ def build(path):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--record', type=Path, help='Optional new acquisition; defaults to the saved evidence ZIP')
+    parser.add_argument('--poses-only', action='store_true',
+                        help='Render only the two-row reference/IK robot-pose comparison')
     args = parser.parse_args()
+    generate = pose_comparison if args.poses_only else build
     if args.record:
-        build(args.record)
+        generate(args.record)
     else:
         # The compressed evidence is sufficient on a clean clone. Extract only
         # these known files, avoiding dependence on an untracked acquisition.
         with tempfile.TemporaryDirectory(prefix='task4-evidence-') as directory:
             folder = Path(directory)
-            with zipfile.ZipFile(LAB/'results/ik/controller-ik.zip') as archive:
+            with zipfile.ZipFile(LAB/'results/task4/controller-ik.zip') as archive:
                 for name in ('record.json', 'diagnostic.json'):
                     (folder/name).write_bytes(archive.read(name))
-            build(folder/'record.json')
+            generate(folder/'record.json')

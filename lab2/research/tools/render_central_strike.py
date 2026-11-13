@@ -12,8 +12,8 @@ import matplotlib.pyplot as plt
 from PIL import Image,ImageDraw,ImageFont
 import imageio_ffmpeg
 LAB=Path(__file__).resolve().parents[2]/"entrega"
-DATA=LAB/"results/simulation"
-OUT=LAB/"report/Images"
+DATA=LAB/"results/task2"
+OUT=LAB/"results/task2/figures"
 
 
 def contact_storyboard():
@@ -113,7 +113,7 @@ def impact_figure():
     _, curve, _ = load()
     summary_path = DATA / "summary.json"
     summary = json.loads(summary_path.read_bytes())
-    journal = LAB / "results/physical/candidato-real-20261112-160404-610.jsonl"
+    journal = LAB / "results/task3/physical/candidato-real-20261112-160404-610.jsonl"
     result_path = journal.with_suffix(".json")
     result = json.loads(result_path.read_bytes())
     plan = json.loads((LAB / "data/controller_plan.json").read_bytes())
@@ -158,7 +158,7 @@ def impact_figure():
     ]:
         path = DATA / filename
         inputs.append(path)
-        assert hashlib.sha256(path.read_bytes()).hexdigest() == evidence[f"results/simulation/{filename}"]
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == evidence[f"results/task2/{filename}"]
         with np.load(path) as states:
             qt = np.minimum(states["t_s"], duration)
             q_error = float(np.abs(states["q_rad"] - qfun(qt)).max())
@@ -208,7 +208,7 @@ def impact_figure():
         fig.savefig(OUT / f"08-impact-model.{extension}", dpi=200)
     plt.close(fig)
     metrics["input_sha256"] = {str(p.relative_to(LAB)): hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs}
-    (LAB / "report/impact_metrics.json").write_text(json.dumps(metrics, indent=2)+"\n", encoding="utf-8")
+    (LAB / "results/task2/impact_metrics.json").write_text(json.dumps(metrics, indent=2)+"\n", encoding="utf-8")
     print(json.dumps(metrics, indent=2), flush=True)
 
 

@@ -1,0 +1,66 @@
+{
+  "source": "UFACTORY_DOCKER_VIRTUAL_IK",
+  "acquisition_record_sha256": "a42f0d7e97aa12a574a0cd847286b48dfa1d9df86bff994554b7c39cfe12dbde",
+  "reference": {
+    "source": "APPROVED_SIMULATION_REFERENCE",
+    "reference_name": "outward_bent_20261106",
+    "reference_sha256": "6588ae8a252b71aa80da0b95862c31ac9975e1b2f16f583057bcd7aeaaeb3714",
+    "reference_duration_s": 11.85,
+    "reference_manifest_sha256": "45b3d28791328ef28d14e948f58c213dbc76365eb57ed74aa4d56c36f9c764bc",
+    "reference_hardware_qualified": false,
+    "golf_candidate_manifest_sha256": "736615332be0a7e989d89d4091b53075ff0f49e42be3e45d712b3278a8800632",
+    "trajectory_manifest_sha256": "736615332be0a7e989d89d4091b53075ff0f49e42be3e45d712b3278a8800632",
+    "trajectory_duration_s": 8.346984255120868
+  },
+  "configurations": 510,
+  "physical_motion": false,
+  "ik_queries_rerun": false,
+  "ik_interpolated": false,
+  "active_tcp_offset_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "virtual_gripper_offset_m": [
+    0.0,
+    0.0,
+    0.0811
+  ],
+  "maximum_gripper_position_residual_mm": 6.540595122595937e-05,
+  "maximum_gripper_orientation_residual_deg": 1.235242487479484e-05,
+  "branch_before_query": 428,
+  "branch_after_query": 429,
+  "branch_before_time_s": 7.011466774301528,
+  "branch_after_time_s": 7.02816074281177,
+  "signed_joint_steps_deg": [
+    -179.24538521888581,
+    -95.5848787147288,
+    0.1014146487963501,
+    -41.252734077327474,
+    -28.927521116256067,
+    -156.92190229412878
+  ],
+  "figure_size_inches": [
+    6.7,
+    4.35
+  ],
+  "smallest_font_pt": 8,
+  "ik_line_segments": [
+    [
+      0,
+      428
+    ],
+    [
+      429,
+      509
+    ]
+  ],
+  "vector_pdf_confirmed": true,
+  "embedded_raster_images": 0,
+  "minimum_pdf_font_pt": 8.0,
+  "page_width_mm": 170.17999784681533,
+  "page_height_mm": 110.49000430636936,
+  "all_pdf_text_within_page": true,
+  "report_width_visual_inspection_passed": true,
+  "original_figures_and_source_data_unchanged": true
+}

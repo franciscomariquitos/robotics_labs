@@ -1,8 +1,8 @@
-ï»¿# Windows / CPython 3.12; direct dependencies for offline Lab2 work.
+# CPython 3.12; execution, offline analysis, rendering and video export.
 mujoco==3.13.0
 numpy==2.5.4
 scipy==1.18.1
 matplotlib==3.11.2
 pillow==13.0.0
 xarm-python-sdk==1.18.4
-
+imageio-ffmpeg==0.8.1

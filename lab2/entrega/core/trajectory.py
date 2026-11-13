@@ -1,5 +1,11 @@
-"""The single selected joint path and its time law. Polynomial boundaries preserve position, velocity and acceleration."""
+"""Construct and time-parameterize the selected Lite 6 golf-swing trajectory.
 
+Builds a continuous joint-space trajectory from predefined poses, refines the
+ball passage and follow-through, and coordinates the motion of all six joints.
+Applies time reparameterization to control the swing speed while preserving
+the geometric path. Provides joint positions, velocities, accelerations and
+jerk for subsequent validation and execution. SI units.
+"""
 from core.kinematics import Kinematics, LAB, LIMITS
 from scipy.interpolate import BPoly
 from scipy.interpolate import CubicSpline
@@ -9,13 +15,14 @@ import hashlib
 import json
 import numpy as np
 
+# Path to the selected swing configuration and reference data.
 DATA = LAB / "data"
-
 
 # Final time law: evaluate the same geometric path through a strictly increasing clock.
 class RetimedPath:
     """t(s) is the integral of a positive C2 cubic slowness p(s)=dt/ds."""
 
+    # Build t(s) by integrating the positive slowness dt/ds.
     def __init__(self, path, nodes, slowness):
         self.path = path
         self.slowness = CubicSpline(nodes, slowness, bc_type="natural")
@@ -23,6 +30,7 @@ class RetimedPath:
         self.origin = float(self.clock(0.0))
         self.duration = float(self.clock(path.duration) - self.origin)
         self.times = self.clock(path.times) - self.origin
+        # Sample the clock to initialize numerical inversion and reject time reversal.
         self.inverse_s = np.linspace(0.0, path.duration, 4097)
         self.inverse_t = self.clock(self.inverse_s) - self.origin
         if np.any(np.diff(self.inverse_t) <= 0):
@@ -32,6 +40,7 @@ class RetimedPath:
         if np.min(self.slowness(candidates)) <= 0:
             raise ValueError("Slowness must be positive everywhere")
 
+    # Invert t(s) using interpolation followed by four Newton corrections.
     def parameter_at(self, t):
         t = np.asarray(t, dtype=float)
         if not np.isfinite(t).all() or np.any(t < -1e-10) or np.any(t > self.duration + 1e-10):
@@ -44,6 +53,7 @@ class RetimedPath:
             )
         return s
 
+    # Apply the chain rule to compute q, qdot, qddot or jerk after retiming.
     def at_parameter(self, s, derivative=0):
         if derivative == 0:
             return self.path.at(s)
@@ -64,6 +74,7 @@ class RetimedPath:
             )
         raise ValueError("Use derivatives 0..3")
 
+    # Evaluate the final trajectory at physical time t.
     def at(self, t, derivative=0):
         return self.at_parameter(self.parameter_at(t), derivative)
 
@@ -71,6 +82,7 @@ class RetimedPath:
 # Cubic joint interpolation with zero endpoint velocity.
 class Continuous:
 
+    # Interpolate six joint angles with zero velocity at both endpoints.
     def __init__(self, times, points):
         self.times = np.asarray(times)
         self.points = np.asarray(points)
@@ -83,6 +95,7 @@ class Continuous:
         return self.spline(t, nu=derivative)
 
 
+# Extend the follow-through while retaining the authored ball passage.
 class ContinuousFollowThrough:
     """Carry the arm left through the old stop and settle every joint at the end.
 
@@ -127,6 +140,7 @@ class ContinuousFollowThrough:
             or (roll_bridge_speed_deg_s <= 0)
         ):
             raise ValueError("Invalid continuous finish or timing")
+        # Define the final joint configuration and preserve a 5-degree joint margin.
         target = path.at(self.old_cutoff_s).copy()
         target[0] += np.deg2rad(base_delta_deg)
         target[1] += np.deg2rad(shoulder_delta_deg)
@@ -136,6 +150,7 @@ class ContinuousFollowThrough:
         ):
             raise ValueError("Finish outside joint margin")
         self.target = target
+        # Use a degree-nine Bezier polynomial to join the first five joints smoothly.
         span, degree = (self.duration - self.start_s, 9)
         p, v, a = [path.at(self.start_s, d)[:5] for d in range(3)]
         coefficients = np.empty((degree + 1, 5))
@@ -148,6 +163,7 @@ class ContinuousFollowThrough:
         coefficients[-3:] = target[:5]
         coefficients[3:-3, 2] += np.deg2rad(elbow_arc_deg) / (420.0 / 512.0)
         coefficients[3:-3, 1] += np.deg2rad(shoulder_arc_deg) / (420.0 / 512.0)
+        # Construct a separate continuous wrist-roll polynomial for J6.
         self.arm = BPoly(coefficients[:, None, :], [self.start_s, self.duration])
         self.roll = BPoly.from_derivatives(
             [self.ball_time, self.roll_bridge_s, self.duration],
@@ -160,6 +176,7 @@ class ContinuousFollowThrough:
         self.times = np.array(path.times, copy=True)
         self.points = self.at(self.times)
 
+    # Switch to the extended finish only after its respective start point.
     def at(self, t, derivative=0):
         if derivative not in range(4):
             raise ValueError("Use derivatives 0..3")
@@ -182,6 +199,7 @@ class ContinuousFollowThrough:
         return result
 
 
+# Coordinate wrist rotation after phase timing has been applied.
 class CoordinatedRoll:
     """Keep the top/ball/final angles and join them with continuous PVA.
 
@@ -204,6 +222,7 @@ class CoordinatedRoll:
             or (not 0 < self.top < self.ball_time < self.duration)
         ):
             raise ValueError("Positive finite roll speed and ordered phases required")
+        # Prescribe wrist position, velocity and acceleration at top, ball and finish.
         self.roll = BPoly.from_derivatives(
             [self.top, self.ball_time, self.duration],
             [
@@ -212,6 +231,7 @@ class CoordinatedRoll:
                 [path.at(self.duration)[5], 0.0, 0.0],
             ],
         )
+        # Reject wrist profiles that reverse their rotation.
         probe = np.linspace(self.top, self.duration, 4001)
         if self.roll(probe, nu=1).min() < -1e-09:
             raise ValueError("Roll timing reverses before reaching the finish")
@@ -220,6 +240,7 @@ class CoordinatedRoll:
                 setattr(self, name, getattr(path, name))
         self.points = self.at(self.times)
 
+    # Replace J6 only after the top; keep all other joints unchanged.
     def at(self, t, derivative=0):
         if derivative not in range(4):
             raise ValueError("Use derivatives 0..3")
@@ -237,6 +258,7 @@ class CoordinatedRoll:
         return result
 
 
+# Validate finish settings, time ordering and joint margins.
 def validate_controls(c):
     validate_profile(c["source_profile"])
     values = [
@@ -263,15 +285,15 @@ def validate_controls(c):
     if not 10 <= c["post_wrist_turn_deg"] <= 40:
         raise ValueError("Rotacao da garra depois da bola: entre 10 e 40 graus")
 
-
+# Build a polynomial segment from endpoint position/velocity/acceleration data.
 def segment(start, end, first, last):
     return BPoly.from_derivatives([start, end], [first, last])
-
 
 # Polynomial endpoint conditions determine the folded finish.
 class LockedFinish:
     phase_indices = dict(top=4, passage=6, exit=7)
 
+    # Modify the reference swing to obtain a controlled initial finish.
     def __init__(self, controls):
         validate_controls(controls)
         self.controls = copy.deepcopy(controls)
@@ -280,8 +302,10 @@ class LockedFinish:
         self.anchor = float(controls["anchor_s"])
         self.brake_start = self.anchor - float(controls["brake_s"])
         self.duration = float(controls["duration_s"])
+        # Locate the transition to braking and the final anchor pose.
         self.anchor_q = self.source.at(self.anchor)
         self.brakes = {}
+        # Brake J1, J2, J4 and J5 smoothly to the anchor configuration.
         for joint in [0, 1, 3, 4]:
             self.brakes[joint] = segment(
                 self.brake_start,
@@ -289,6 +313,7 @@ class LockedFinish:
                 [self.source.at(self.brake_start, d)[joint] for d in range(3)],
                 [self.anchor_q[joint], 0.0, 0.0],
             )
+        # Continue J3 and J4 to their target finish angles.
         self.elbow = segment(
             self.anchor,
             self.duration,
@@ -301,6 +326,7 @@ class LockedFinish:
             [self.anchor_q[3], 0.0, 0.0],
             [np.deg2rad(controls["end_j4_deg"]), 0.0, 0.0],
         )
+        # Set the ball passage time and build the post-ball J6 rotation.
         self.ball_time = float(self.source.times[self.phase_indices["passage"]])
         initial = [self.source.at(self.ball_time, d)[5] for d in range(3)]
         if initial[1] <= 0:
@@ -318,6 +344,7 @@ class LockedFinish:
             raise ValueError("A travagem deve comecar depois da pose de saida")
         self.points = self.at(self.times)
 
+    # Evaluate the original swing and substitute the modified finish segments.
     def at(self, t, derivative=0):
         t = np.asarray(t)
         result = np.array(self.source.at(np.minimum(t, self.anchor), derivative), copy=True)
@@ -335,10 +362,9 @@ class LockedFinish:
         result[..., 5] = np.where(t >= self.wrist_stop, held_wrist, result[..., 5])
         return result
 
-
 # Hermite segments join position, velocity and acceleration around passage.
+# Smooth the Cartesian gripper passage using local position IK.
 class SmoothedPassage:
-
     def __init__(
         self,
         path,
@@ -369,22 +395,27 @@ class SmoothedPassage:
         for name in ["anchor", "brake_start", "ball_time", "wrist_stop"]:
             if hasattr(path, name):
                 setattr(self, name, float(getattr(path, name)))
+        # Use the MJCF kinematics to preserve the gripper path during smoothing
         kin = Kinematics("mjcf")
 
+        # Approximate the time derivative of the translational Jacobian
         def jacobian_rate(q, qd):
             h = 0.0001
             return (kin.jacobian(q + h * qd)[:3] - kin.jacobian(q - h * qd)[:3]) / (2 * h)
 
+        # Compute Cartesian position, velocity and acceleration from joint PVA
         def cartesian_pva(t):
             q, qd, qdd = [path.at(t, d) for d in range(3)]
             jac = kin.jacobian(q)[:3]
             return [kin.fk(q)[:3, 3], jac @ qd, jac @ qdd + jacobian_rate(q, qd) @ qd]
 
+        # Preserve the ball position while specifying passage velocity/acceleration
         ball_position = kin.fk(path.at(ball))[:3, 3]
         self.cartesian = BPoly.from_derivatives(
             [start, ball, end],
             [cartesian_pva(start), [ball_position, velocity, acceleration], cartesian_pva(end)],
         )
+        # Sample the passage densely, including phase knots and ball crossing
         knots = np.asarray(path.times)
         knots = knots[(knots >= start) & (knots <= end)]
         grid = np.unique(
@@ -395,6 +426,7 @@ class SmoothedPassage:
         conditions, errors, singular_values = ([], [], [])
         seed = path.at(start)[:3].copy()
         solved = []
+        # Solve position IK for J1-J3 using clipped Newton steps and singularity checks
         for i, t in enumerate(grid):
             q = original[i].copy()
             q[:3] = seed
@@ -416,6 +448,7 @@ class SmoothedPassage:
                 raise ValueError("Smoothed passage exceeds the joint margin")
             jac = kin.jacobian(q)[:3]
             singular_values.append(np.linalg.svd(jac[:, :3], compute_uv=False)[-1])
+            # Recover joint velocities and accelerations from Cartesian derivatives
             qd, qdd = (path.at(t, 1).copy(), path.at(t, 2).copy())
             qd[:3] = np.linalg.solve(jac[:, :3], self.cartesian(t, nu=1) - jac[:, 3:] @ qd[3:])
             qdd[:3] = np.linalg.solve(
@@ -428,6 +461,7 @@ class SmoothedPassage:
             solved.append(q.copy())
             errors.append(float(error_norm))
             seed = q[:3].copy()
+        # Check the maximum joint modification and record IK residuals.
         solved = np.array(solved)
         self.max_joint_change_deg = np.rad2deg(abs(solved - original).max(axis=0))
         if self.max_joint_change_deg[:3].max() > 10.0:
@@ -435,10 +469,12 @@ class SmoothedPassage:
         self.max_ik_error_m = max(errors)
         self.minimum_position_jacobian_singular_value = float(min(singular_values))
         self.smoothing_knots = grid
+        # Interpolate the corrected J1-J3 joint PVA across the passage.
         self.curve = BPoly.from_derivatives(grid, conditions)
         self.times = np.array(path.times, copy=True)
         self.points = self.at(self.times)
 
+    # Use the corrected joints only inside the smoothing interval.
     def at(self, t, derivative=0):
         if derivative not in range(4):
             raise ValueError("Use derivatives 0..3")
@@ -450,16 +486,17 @@ class SmoothedPassage:
         result[..., :3] = np.where(inside[..., None], self.curve(t, nu=derivative), result[..., :3])
         return result
 
-
+# Base class for evaluating a joint path under a nonlinear phase clock.
 class RetimedSwing:
     """Shared inverse-clock evaluation and chain-rule derivatives for the selected phase clock."""
-
+    # Map the original path parameter s to the phase-adjusted clock t.
     def path_time_to_time(self, s):
         s = np.asarray(s, dtype=float)
         if not np.isfinite(s).all():
             raise ValueError("Path times must be finite")
         return self._forward(np.clip(s, 0.0, self.path.duration))
 
+    # Compute the inverse phase clock and its time derivatives.
     def source_time(self, t, derivative=0):
         if derivative not in range(4):
             raise ValueError("Use derivatives 0..3")
@@ -471,6 +508,7 @@ class RetimedSwing:
             value = np.where((t < 0) | (t > self.duration), 0.0, value)
         return value
 
+    # Apply the chain rule to preserve correct velocities and accelerations.
     def at(self, t, derivative=0):
         if derivative not in range(4):
             raise ValueError("Use derivatives 0..3")
@@ -490,8 +528,8 @@ class RetimedSwing:
             self.path.at(s, 3) * first**3 + 3.0 * path_second * first * second + path_first * third
         )
 
-
 # Phase timing maps the geometric parameter to the reference clock.
+# Redistribute time across swing phases without changing the joint path.
 class PhaseClock(RetimedSwing):
     """Keep the authored joint path and distribute time by swing phase."""
 
@@ -517,6 +555,7 @@ class PhaseClock(RetimedSwing):
         self.path, self.duration = (path, float(duration))
         self.phase_indices = path.phase_indices.copy()
         self.core_start_s, self.core_end_s = map(float, core)
+        # Interpolate a positive time-density profile over the original path.
         density = CubicSpline(knots[:, 0], knots[:, 1], bc_type=((1, 0.0), (1, 0.0)))
         grid = np.unique(
             np.r_[
@@ -528,12 +567,14 @@ class PhaseClock(RetimedSwing):
         grid = grid[np.r_[True, np.diff(grid) > 1e-10]]
         if density(np.unique(np.r_[grid, (grid[:-1] + grid[1:]) / 2])).min() <= 1e-08:
             raise ValueError("Interpolated phase density must remain positive")
+        # Integrate and normalize the time law to the specified duration.
         integral = density.antiderivative()
         times = integral(grid) - integral(0.0)
         times *= self.duration / times[-1]
         times[0], times[-1] = (0.0, self.duration)
         if np.any(np.diff(times) <= 0):
             raise ValueError("Phase clock must remain increasing")
+        # Build forward/inverse clock splines, checking monotonicity.
         self._forward = CubicSpline(grid, times)
         self._inverse = CubicSpline(times, grid)
         if self._inverse(np.unique(np.r_[times, (times[:-1] + times[1:]) / 2]), 1).min() <= 0:
@@ -545,6 +586,7 @@ class PhaseClock(RetimedSwing):
         self.points = self.at(self.times)
 
 
+# Check the authored swing poses, phase ordering and waypoint joint margins.
 def validate_profile(profile):
     duration = float(profile["duration_s"])
     poses = profile["poses"]
@@ -571,6 +613,7 @@ def validate_profile(profile):
         raise ValueError("Angulo fora do limite articular com margem de 5 graus")
 
 
+# Create the initial joint-space swing from editable key poses.
 class TunedSwing:
     """Actual joint angles at every editable pose, with C2 interpolation.
 
@@ -581,14 +624,17 @@ class TunedSwing:
         validate_profile(profile)
         self.profile = copy.deepcopy(profile)
         self.duration = float(profile["duration_s"])
+        # Convert pose percentages to times and angles from degrees to radians.
         self.times = np.array([p["percent"] for p in profile["poses"]]) * self.duration / 100
         self.points = np.deg2rad([p["joints_deg"] for p in profile["poses"]])
         ids = [p["id"] for p in profile["poses"]]
         self.phase_indices = dict(
             top=ids.index("top"), passage=ids.index("ball"), exit=ids.index("exit")
         )
+        # Interpolate the authored poses with a cubic spline.
         self.curve = Continuous(self.times, self.points)
         zero = np.zeros(6)
+        # Enforce zero initial position derivatives (velocity and acceleration).
         self.start = BPoly.from_derivatives(
             self.times[:2],
             [
@@ -596,6 +642,7 @@ class TunedSwing:
                 [self.points[1], self.curve.at(self.times[1], 1), self.curve.at(self.times[1], 2)],
             ],
         )
+        # Enforce zero final velocity and acceleration.
         self.settle = BPoly.from_derivatives(
             self.times[-2:],
             [
@@ -608,13 +655,14 @@ class TunedSwing:
             ],
         )
 
+    # Use special endpoint polynomials and cubic interpolation elsewhere.
     def at(self, t, derivative=0):
         t = np.asarray(t)
         result = self.curve.at(t, derivative)
         result = np.where((t <= self.times[1])[..., None], self.start(t, nu=derivative), result)
         return np.where((t >= self.times[-2])[..., None], self.settle(t, nu=derivative), result)
 
-
+# Verify SHA-256 hashes of the selected submission files.
 def package():
     metadata = json.loads((DATA / "package.json").read_bytes())
     for name, expected in metadata["files"].items():
@@ -626,17 +674,24 @@ def package():
             raise ValueError("Selected submission file changed: " + name)
     return metadata
 
-
 # Reconstruct only the selected geometry; alternate studies are outside the submission.
+# Compose the selected geometric swing through successive refinements
 def load_geometry():
     metadata = package()
     config = json.loads((DATA / "swing_reference.json").read_bytes())
+    # 1. Build the initial swing with a controlled finish
     path = LockedFinish(config["base_controls"])
+    # 2. Smooth the Cartesian ball passage
     path = SmoothedPassage(path, **config["passage"])
+    # 3. Extend the follow-through to the final joint configuration
     path = ContinuousFollowThrough(path, **config["continuous_finish"])
+    # 4. Smooth the transition into the extended finish.
     path = SmoothedPassage(path, **config["transition_bridge"])
+    # 5. Distribute time among swing phases
     path = PhaseClock(path, config["duration_s"], **config["phase_clock"])
+    # 6. Coordinate the wrist roll after phase retiming
     path = CoordinatedRoll(path, **config["coordinated_roll"])
+    # Load the selected ball location from the controller plan
     plan = json.loads((DATA / "controller_plan.json").read_bytes())
     swing = SimpleNamespace(
         duration=path.duration,
@@ -646,14 +701,14 @@ def load_geometry():
     )
     return ((swing, path), dict(metadata["geometry_identity"]))
 
-
+# Return the refined geometric path and its integrity identifier
 def selected_geometry(folder=None):
     (_, path), identity = load_geometry()
     identity["golf_candidate_manifest_sha256"] = package()["trajectory_manifest_sha256"]
     return (path, identity)
 
-
-# Geometry and fast_retiming.json together define the single delivered trajectory.
+# Geometry and fast_retiming.json together define the single delivered trajectory
+# Apply the final slowness-based retiming to the selected geometry
 def load(folder=None):
     geometry, identity = selected_geometry()
     recipe = json.loads((DATA / "fast_retiming.json").read_bytes())
@@ -667,7 +722,7 @@ def load(folder=None):
     )
     return (swing, curve, identity)
 
-
+# Expose the final reference with its duration and manifest identifier
 def selected_reference():
     swing, curve, identity = load()
     identity.update(

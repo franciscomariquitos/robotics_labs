@@ -4,3 +4,4 @@ __pycache__/
 *.local.json
 *.local.zip
 *.log
+results/task*/generated/

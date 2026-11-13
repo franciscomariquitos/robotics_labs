@@ -3,6 +3,7 @@
 import hashlib
 import json
 from pathlib import Path
+from datetime import datetime, timezone
 import sys
 
 import matplotlib
@@ -19,7 +20,7 @@ from core.trajectory import load, package
 from core.simulation import CollisionAudit, FINGERS, make_model, set_configuration
 from robot.controller import command_digest
 
-OUT = ROOT / "research/results/selected-self-clearance-20261113"
+OUT = DELIVERY / "results/task3/self_clearance" / datetime.now(timezone.utc).strftime("run-%Y%m%d-%H%M%S-%f")
 
 
 def sha(path):
@@ -34,8 +35,8 @@ def main():
     result_path = DELIVERY / metadata["workflow"]["physical_run"]
     journal_path = result_path.with_suffix(".jsonl")
     review_path = DELIVERY / metadata["workflow"]["review"]
-    dynamics_path = DELIVERY / "results/simulation/robot-dynamics.npz"
-    report_metrics_path = DELIVERY / "report/task2_metrics.json"
+    dynamics_path = DELIVERY / "results/task2/robot-dynamics.npz"
+    report_metrics_path = DELIVERY / "results/task2/task2_metrics.json"
     report_metrics = json.loads(report_metrics_path.read_bytes())
     evidence = json.loads((DELIVERY / "results/evidence.json").read_bytes())
     for path in (result_path, journal_path, review_path, dynamics_path):

@@ -1,0 +1,10 @@
+{
+  "simulation": "results\\task2\\central-strike-reference.mp4",
+  "simulation_sha256": "dae6871e2208f407207990e4bf934777e5cfda924bc3fcf478f2f001e34fe8c8",
+  "physical_video_filename": "Braco_robotico_corrigido_inicio_antecipado.mp4",
+  "physical_video_sha256": "c30e752585cf21db272b5bb265fdd2b7ee37dacedd36a6ed13955b8d2cef1dfa",
+  "output_sha256": "352d65512ed9ef99482e35ac8d0f2a7f7a2337843cefd8c7b3e22791e55c46e1",
+  "presentation": "Left: analytical-reference simulation with model ball. Right: supplied laboratory video, two camera views, without ball.",
+  "timing": "12 fps; original playback rates; clip starts aligned, not phase-synchronized. The shorter simulation freezes at its final frame until the real clip ends.",
+  "identity": "The supplied video is not independently matched to a particular telemetry journal."
+}
