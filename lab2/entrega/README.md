@@ -1,5 +1,7 @@
 # Lab 2 - UFACTORY Lite6 golf swing
 
+![Left: analytical-reference simulation with a model ball. Right: laboratory execution without a ball, shown from two cameras.](results/task3/simulation-versus-laboratory.gif)
+
 A robotics laboratory project covering independent forward kinematics, joint-space
 trajectory design, native Python SDK execution and built-in inverse kinematics.
 One selected swing connects all four tasks: its mathematical definition, simulated
@@ -128,8 +130,6 @@ is needed. Original records and numerical results stay under `results/taskN/`.
 ## Results and interpretation
 
 ### Simulation and laboratory footage
-
-![Left: analytical-reference simulation with a model ball. Right: laboratory execution without a ball, shown from two cameras.](results/task3/simulation-versus-laboratory.gif)
 
 **Left:** the selected analytical reference in MuJoCo, including a simulated ball
 and tee. **Right:** the supplied laboratory video, with its two original camera
