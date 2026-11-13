@@ -12,15 +12,15 @@ from scipy.optimize import brentq
 
 LAB=Path(__file__).resolve().parents[2]/"entrega"
 sys.path.insert(0,str(LAB))
-from lite6lab.robot.prepared_swing import load
-from lite6lab.core.kinematics import Kinematics
-from lite6lab.simulation.simulation import make_model,set_configuration,FINGERS
+from core.trajectory import load
+from core.kinematics import Kinematics
+from core.simulation import make_model,set_configuration,FINGERS
 
 BALL=np.array([.2804429030434739,.130295219847626,.14845728477593786])
 RADIUS=.02135
 MASS=.046
 SUPPORT=.06
-OUTPUT=LAB/"results/analysis/20261112-central-strike"
+OUTPUT=LAB/"results/simulation"
 
 
 def scene(path):
@@ -45,7 +45,7 @@ def scene(path):
     key=root.find("keyframe")
     if key is not None:root.remove(key)
     root.find("option").set("integrator","implicitfast")
-    root.find("compiler").set("meshdir","../../../vendor/mujoco_menagerie/ufactory_lite6/assets")
+    root.find("compiler").set("meshdir","../../data/model/assets")
     ET.ElementTree(root).write(path,encoding="unicode")
     return mujoco.MjModel.from_xml_path(str(path))
 
@@ -100,9 +100,9 @@ def run(m,path,source,times,qfun,vfun,duration):
 def main():
     OUTPUT.mkdir(parents=True,exist_ok=False)
     m=scene(OUTPUT/"scene.xml")
-    s,c,_=load(LAB/"trajectories/selected")
+    s,c,_=load(LAB/"data")
     reference=run(m,OUTPUT/"reference-dynamics.npz","PRESCRIBED_ANALYTICAL_REFERENCE",None,c.at,lambda t:c.at(t,1),c.duration)
-    journal=LAB/"results/physical/workflow/candidato-real-20261112-160404-610.jsonl"
+    journal=LAB/"results/physical/candidato-real-20261112-160404-610.jsonl"
     rows=[json.loads(x) for x in journal.read_text().splitlines()];f=[x for x in rows if x["outcome"]=="continuous_feedback"]
     t=np.array([x["swing_time_s"] for x in f]);q=np.array([x["q_measured_rad"] for x in f]);t-=t[0]
     curve=PchipInterpolator(t,q,axis=0);actual=run(m,OUTPUT/"recorded-motion-dynamics.npz","PRESCRIBED_INTERPOLATED_ACTUAL_JOINT_READINGS",t,curve,curve.derivative(),float(t[-1]))

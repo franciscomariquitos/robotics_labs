@@ -1,68 +1,102 @@
-# Lite6 — trajetória selecionada
+# Lab 2 — Lite6 golf swing
 
-O projeto usa uma única trajetória, em `trajectories/selected/`, para o relatório, a simulação e a execução. O caminho articular e a lei temporal definem o mesmo swing. O manifesto verifica o conteúdo do pacote.
+This submission contains one selected trajectory, the independent kinematics,
+the MuJoCo scene, the native SDK execution workflow and the evidence used in
+the report. There are no alternate trajectories or test suites in this folder.
 
-A referência matemática dura **8,347 s**. A captura nativa Sim dura **9,790 s** e o ensaio físico aceite terminou em **10,582 s**; são medidas de etapas diferentes da mesma trajetória. Há dois ensaios físicos registados: um aceite e outro rejeitado pela verificação final de fluidez. Os ensaios reais foram feitos sem bola. O limite configurado do TCP é **50 cm/s**. Os dados físicos ainda mostram variações de velocidade e desaceleração no downswing.
-
-## Executar
-
-Abre PowerShell nesta pasta. Com o Studio em **Real**, para repetir a trajetória:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\executar.ps1 -Acao real
+```text
+entrega/
+  README.md
+  main.py
+  requirements.txt
+  core/
+    kinematics.py       # independent DH and pinned-MJCF forward kinematics
+    trajectory.py       # selected joint path and time law
+    simulation.py       # scene, collision policy and sampled geometry audit
+    evaluation.py       # IK analysis, saved-run analysis and interactive figures
+  robot/
+    controller.py       # native queue, Sim acquisition and physical execution
+    safety.py           # SDK reads, identity, frames, payload and motion limits
+  data/
+    swing_reference.json
+    fast_retiming.json
+    controller_plan.json
+    config.template.json
+    reference_samples.npz
+    package.json        # integrity and original evidence identifiers
+    model/              # selected narrow-gripper XML, required meshes, license
+  results/
+    simulation/
+    docker/
+    physical/
+    ik/
+  docs/LAB_GUIDE.md
+  report/
 ```
 
-Para adquirir uma captura nativa com o Studio em **Sim**:
+`core/` and `robot/` also contain empty `__init__.py` files for normal Python
+imports. `data/config.local.json` is a local bench configuration and is not
+distributed. Historical code and tests are archived outside the submission,
+under `../research/`; the delivered program does not import them.
+
+## Environment
+
+Use CPython 3.12. In a fresh copy:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\executar.ps1 -Acao sim
+py -3.12 -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+& .\.venv\Scripts\python.exe main.py check
 ```
 
-A captura correspondente já está identificada em `config/workflow.json`. Uma alteração à fila exige uma captura correspondente. O comando `real` envia movimento e usa a configuração local medida, incluindo TCP, payload e identidade. Os registos novos usam o prefixo `selected-` em `results/physical/workflow/`.
+On this workspace, the existing shared interpreter is
+`..\.venv\Scripts\python.exe`. No installation change is needed.
 
-## Código e dados
-
-| Caminho | Função |
-| --- | --- |
-| `trajectories/selected/` | Única trajetória operacional e respetiva fila de 60 comandos |
-| `config/workflow.json` | Seleção, configuração e evidência correspondente |
-| `config/selected.local.json` | Configuração da bancada; não publicada |
-| `lite6lab/robot/selected_swing.py` | Carregamento da seleção e interface de planeamento |
-| `lite6lab/robot/prepared_swing.py` | Reconstrução do caminho, da lei temporal e da fila verificada |
-| `lite6lab/robot/continuous_swing.py` | Aproximação, envio e monitorização |
-| `trajectories/selected/geometry/` | Parâmetros do caminho articular e manifesto dos construtores/modelos |
-| `lite6lab/swing/path_geometry.py` | Reconstrução verificada de `q_g(s)`, parte geométrica da seleção |
-| `report/` | Texto inglês, figuras e dados numéricos para a entrega |
-| `../research/` | Investigação e histórico, fora da seleção operacional |
-
-Os identificadores escritos nos manifestos e nos registos originais são preservados para manter a integridade da evidência. O nome de compatibilidade `-Perfil candidato` e o argumento Python `--candidate` apontam para a mesma seleção; não representam uma segunda trajetória ativa.
-
-A definição operacional está reunida em `trajectories/selected/`: `geometry/` define o caminho, `retiming.json` define a lei temporal e `native-plan.json` contém a fila. O carregamento usa esses componentes da mesma trajetória. Os vídeos e resultados da antiga construção geométrica ficaram em `../research/archive/geometric-construction/` e não são necessários para carregar a seleção.
-
-## Relatório, imagens e vídeos
-
-- [Task 2](report/task2.tex) e [pacote Overleaf](report/overleaf-task2.zip).
-- [Task 3](report/task3.tex) e [pacote Overleaf](report/overleaf-task3.zip).
-- [Task 4](report/task4.tex) e [pacote Overleaf](report/overleaf-task4.zip): 510 respostas IK do controlador virtual Docker e reconstrução DH independente.
-- [Imagens e gráficos](report/Images/), com caminhos `Images/` no LaTeX.
-- [Swing com bola simulada sobre tee](results/analysis/20261112-central-strike/central-strike-reference.mp4).
-- [Reprodução das juntas medidas com bola simulada](results/analysis/20261112-central-strike/central-strike-recorded-motion.mp4).
-- [Resultados do modelo de contacto](results/analysis/20261112-central-strike/summary.json).
-- [Métricas dos ensaios SDK](report/task3_metrics.json).
-
-Os vídeos do modelo não são filmagens do ensaio físico. Força de impacto e velocidade da bola são previsões do modelo, não medições reais. `report/academic.pdf` é uma exportação anterior; compila as fontes atuais no Overleaf.
-
-## Ambiente e verificação offline
-
-O Python partilhado está em `../.venv`. Para reinstalar, usa `setup_lab.ps1`. As versões estão fixadas em `requirements-lock.txt`.
+## Commands
 
 ```powershell
-& ..\.venv\Scripts\python.exe .\golf.py fk --output .\results\fk.json
-& ..\.venv\Scripts\python.exe .\golf.py simulate --verify-only --output .\results\selected-check.json
-& ..\.venv\Scripts\python.exe .\golf.py ik --output .\results\ik-requests.json
-& ..\.venv\Scripts\python.exe -m unittest discover -s tests -t .
+# Short offline acceptance check; this is also the default action.
+python main.py check
+
+# Task 1: independent forward kinematics.
+python main.py fk --output results/simulation/fk.json
+
+# Task 2: verify the selected reference and saved simulation evidence.
+python main.py simulate
+
+# Open the rotatable 3D graph and pose-versus-time plots.
+python main.py figures
+
+# Task 3: prepare an offline plan without sending commands.
+python main.py plan
+
+# Task 4: prepare full-trajectory pose requests without connecting.
+python main.py ik
 ```
 
-Estes comandos não enviam movimento. `simulate` verifica os arrays guardados da seleção e identifica a simulação da bola; não repete a integração dinâmica. `ik` prepara pedidos da mesma trajetória, sem os apresentar como resultados do controlador. Usa nomes novos para os ficheiros de saída.
+For interactive figures, the **Camera 3D** window has **Azimuth** and
+**Elevation** sliders. Its rotation button clears toolbar Pan/Zoom. Press
+**S in the main graph window** to save a `-custom.pdf` and `-custom.png` in
+`report/Images/`; the selected camera is saved alongside them as JSON.
 
-Num clone novo, extrai `report/evidence/selected-controller-records.zip` para `entrega/`, repõe os modelos com `setup_lab.ps1` e copia `config/selected.template.json` para `config/selected.local.json`. Confirma a configuração da bancada antes de autorizar movimento; o template não transporta a autorização local. Os nomes históricos dentro do ZIP mantêm-se para conservar os hashes dos ensaios.
+The reference lasts **8.347 s**, the matching native Sim capture **9.790 s**,
+and the accepted physical swing **10.582 s**. These are different timebases
+for the selected motion. Of the two reported physical attempts, one passed
+and one failed the final sampled fluidity criterion. Neither used a real ball.
+Ball impact and flight in the simulation are model predictions.
+
+The configured TCP ceiling is **0.5 m/s**. The physical data still show speed
+variation and downswing deceleration; the report does not claim perfect
+constant acceleration or zero following error.
+
+## Controller and report
+
+Follow [docs/LAB_GUIDE.md](docs/LAB_GUIDE.md) for the measured configuration,
+native Sim review and real execution commands. Connections and motion require
+explicit CLI flags. Existing identity, payload, frame, queue and feedback
+checks remain active.
+
+The English report sources are `report/main.tex`, `task2.tex`, `task3.tex` and
+`task4.tex`. Images use `Images/`. The Overleaf ZIPs contain the current text
+and its referenced figures. Raw controller filenames and identifiers are
+preserved so the original evidence remains verifiable.

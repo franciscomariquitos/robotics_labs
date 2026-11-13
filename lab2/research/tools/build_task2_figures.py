@@ -34,10 +34,10 @@ from PIL import Image, ImageDraw, ImageFont
 
 LAB = Path(__file__).resolve().parents[2] / "entrega"
 sys.path.insert(0, str(LAB))
-from lite6lab.core.kinematics import Kinematics, LIMITS
-from lite6lab.robot.prepared_swing import load
-from lite6lab.robot.continuous_swing import project_trace
-from lite6lab.simulation.simulation import make_model, set_configuration, CollisionAudit
+from core.kinematics import Kinematics, LIMITS
+from core.trajectory import load
+from robot.controller import project_trace
+from core.simulation import make_model, set_configuration, CollisionAudit
 
 
 def enable_interactive_export(fig, name, out):
@@ -87,8 +87,8 @@ def enable_interactive_export(fig, name, out):
 def main():
     out = LAB / "report/Images"
     out.mkdir(parents=True, exist_ok=True)
-    swing, curve, _ = load(LAB / "trajectories/selected")
-    strike_dir = LAB / "results/analysis/20261112-central-strike"
+    swing, curve, _ = load(LAB / "data")
+    strike_dir = LAB / "results/simulation"
     strike = json.loads((strike_dir / "summary.json").read_bytes())
     dynamics = np.load(strike_dir / "reference-dynamics.npz")
     swing.ball = np.array(strike["ball_center_m"])
@@ -231,10 +231,10 @@ def main():
     save(fig, "04-clearance-and-joint-margins")
 
     # Phase alignment compares the same motion locations despite different clocks.
-    plan = json.loads((LAB / "trajectories/selected/native-plan.json").read_bytes())
-    sim_path = LAB / "results/physical/workflow/candidato-sim-20261112-160027-489.json"
+    plan = json.loads((LAB / "data/controller_plan.json").read_bytes())
+    sim_path = LAB / "results/docker/candidato-sim-20261112-160027-489.json"
     sim = json.loads(sim_path.read_bytes())
-    real_path = LAB / "results/physical/workflow/candidato-real-20261112-160404-610.jsonl"
+    real_path = LAB / "results/physical/candidato-real-20261112-160404-610.jsonl"
     real_rows = [json.loads(x) for x in real_path.read_text().splitlines()]
     real = [x for x in real_rows if x["outcome"] == "continuous_feedback"]
     assert sim["command_sha256"] == plan["command_sha256"]
@@ -293,7 +293,7 @@ def main():
         active_position_min_m=active_positions.min(axis=0).tolist(), active_position_max_m=active_positions.max(axis=0).tolist(),
         virtual_gripper_position_min_m=positions.min(axis=0).tolist(), virtual_gripper_position_max_m=positions.max(axis=0).tolist(),
         reference_samples=len(times), command_sha256=plan["command_sha256"],
-        sources={str(p.relative_to(LAB)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [sim_path,real_path,LAB/"trajectories/selected/manifest.json"]},
+        sources={str(p.relative_to(LAB)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [sim_path,real_path,LAB/"data/package.json"]},
         scope="Central tee-strike scene. Gripper/ball contact is intentional; ball position is interpolated from model dynamics. Other contacts and joint bounds are audited. Real force or physical ball contact was not measured.")
     # A position-only witness confirms that the fixed ball lies in the model's
     # kinematic workspace. This pose is never executed and is not the swing.

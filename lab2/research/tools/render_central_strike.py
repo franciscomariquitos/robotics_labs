@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 from PIL import Image,ImageDraw,ImageFont
 import imageio_ffmpeg
 LAB=Path(__file__).resolve().parents[2]/"entrega"
-DATA=LAB/"results/analysis/20261112-central-strike"
+DATA=LAB/"results/simulation"
 OUT=LAB/"report/Images"
 
 

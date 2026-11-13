@@ -19,11 +19,11 @@ import numpy as np
 
 LAB = Path(__file__).resolve().parents[2] / "entrega"
 sys.path.insert(0, str(LAB))
-from lite6lab.analysis.current_swing import verify_selected_record
-from lite6lab.analysis.task4 import analyze
-from lite6lab.core.kinematics import Kinematics, pose_error, transform, LIMITS
-from lite6lab.robot.hardware import SOURCE_DOCKER, from_sdk_pose
-from lite6lab.robot.selected_swing import selected_reference
+from core.evaluation import verify_selected_record
+from core.evaluation import analyze_ik as analyze
+from core.kinematics import Kinematics, pose_error, transform, LIMITS
+from robot.safety import SOURCE_DOCKER, from_sdk_pose
+from core.trajectory import selected_reference
 
 
 def statistics(values):
@@ -204,14 +204,8 @@ def build(path):
     fig.suptitle('Joint-space comparison: equal Cartesian poses can have different inverse solutions')
     save(fig, '15-ik-joint-solutions')
 
-    evidence = report/'evidence'
-    evidence.mkdir(exist_ok=True)
-    members = [path, path.parent/'diagnostic.json', exported]
-    with zipfile.ZipFile(evidence/'task4-docker-ik-records.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
-        for member in members:
-            archive.write(member, member.name)
-        archive.writestr('SHA256SUMS.txt', ''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n'
-                                                 for p in members))
+    # The original acquisition archive is immutable evidence. Figure
+    # regeneration reads it without rewriting its bytes or hash manifest.
     print(json.dumps(metrics, indent=2))
 
 
@@ -226,7 +220,7 @@ if __name__ == '__main__':
         # these known files, avoiding dependence on an untracked acquisition.
         with tempfile.TemporaryDirectory(prefix='task4-evidence-') as directory:
             folder = Path(directory)
-            with zipfile.ZipFile(LAB/'report/evidence/task4-docker-ik-records.zip') as archive:
+            with zipfile.ZipFile(LAB/'results/ik/controller-ik.zip') as archive:
                 for name in ('record.json', 'diagnostic.json'):
                     (folder/name).write_bytes(archive.read(name))
             build(folder/'record.json')

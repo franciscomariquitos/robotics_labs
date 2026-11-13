@@ -1,11 +1,13 @@
-# Lite6 robotics laboratory
+# Robotics Lab 2
 
-[Execution workflow and report](entrega/README.md)
+The compact professor submission is [entrega/](entrega/README.md).
+Its entry point is `entrega/main.py`; the single selected path, time law and
+60-command controller plan are under `entrega/data/`.
 
-- `entrega/`: one selected trajectory, operational code, evidence and report.
-- `research/`: investigation tools, historical profiles and source/telemetry archives.
-- `.venv/`: local shared Python environment.
+- `entrega/`: runnable submission, selected evidence and report.
+- `research/`: historical code/tests, studies and figure-generation tools, outside the submission.
+- `.venv/`: existing shared local Python environment.
 
-The single operational trajectory is `entrega/trajectories/selected/`. It has a matching native Sim capture and two physical attempts: one accepted and one rejected by the final sampled fluidity check. The physical trials contained no ball. The model evaluates a near-central strike on a tee-supported ball, including replay of measured robot joints.
-
-[English Task 2 package](entrega/report/overleaf-task2.zip) and [English Task 3 package](entrega/report/overleaf-task3.zip). Figure paths use `Images/`.
+From `entrega/`, use `& ..\.venv\Scripts\python.exe main.py check` for the short offline check,
+or `main.py figures` for the rotatable view. See [the lab guide](entrega/docs/LAB_GUIDE.md)
+for controller commands. The cleanup preserves the selected trajectory and native command identity.
