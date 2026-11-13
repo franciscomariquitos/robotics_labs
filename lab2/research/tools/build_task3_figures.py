@@ -9,12 +9,12 @@ import matplotlib.pyplot as plt
 
 LAB=Path(__file__).resolve().parents[2]/"entrega"
 sys.path.insert(0,str(LAB))
-from lite6lab.core.kinematics import Kinematics
+from core.kinematics import Kinematics
 
 
 def main():
-    folder=LAB/"results/physical/workflow";out=LAB/"report/Images";out.mkdir(exist_ok=True)
-    exported=LAB/"results/analysis/20261112-task3";exported.mkdir(parents=True,exist_ok=True)
+    folder=LAB/"results/physical";out=LAB/"report/Images";out.mkdir(exist_ok=True)
+    exported=LAB/"results/physical/analysis-task3";exported.mkdir(parents=True,exist_ok=True)
     records=[];arrays=[];kin=Kinematics("mjcf",tcp_offset=[0,0,0])
     for name in ["candidato-real-20261112-160240-058","candidato-real-20261112-160404-610"]:
         path=folder/(name+".jsonl");rows=[json.loads(line) for line in path.read_text().splitlines()]

@@ -1,10 +1,6 @@
 .venv/
 __pycache__/
 *.pyc
-*.log
 *.local.json
 *.local.zip
-vendor/
-verification/
-results/physical/
-results/docker/
+*.log

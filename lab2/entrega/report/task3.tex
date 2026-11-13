@@ -15,13 +15,12 @@ The physical trials contained no ball or tee. The central-strike simulation in T
 
 \subsection{Software organisation and command representation}
 
-The implementation uses the single package in \texttt{trajectories/selected}. Its main operational components are:
+The implementation uses the single package in \texttt{data}. Its main operational components are:
 \begin{itemize}
-    \item \texttt{executar.ps1} loads the configuration for the selected trajectory and dispatches either native Sim acquisition or physical execution.
-    \item \texttt{lite6lab/robot/selected\_swing.py} loads the selected path and time law and prepares its verified command queue.
-    \item \texttt{scripts/buffered\_golf\_session.py} provides the Python command-line interface for planning, native Sim recording and real execution.
-    \item \texttt{lite6lab/robot/continuous\_swing.py} builds the approach, checks the matching native review, sends the queue and monitors the complete motion.
-    \item \texttt{lite6lab/robot/queue\_admission.py} implements the stationary preload and single-resume protocol.
+    \item \texttt{main.py} provides the command-line interface for planning, native Sim acquisition and physical execution.
+    \item \texttt{core/trajectory.py} reconstructs the selected joint path and its time law from \texttt{data/}.
+    \item \texttt{robot/controller.py} audits the approach, checks the matching native review, admits the complete queue during the stationary hold and monitors motion.
+    \item \texttt{robot/safety.py} validates identity, firmware, frames, payload, configured limits and SDK feedback.
 \end{itemize}
 
 Each swing command is represented by
@@ -222,12 +221,11 @@ TCP speeds in Table~\ref{tab:t3-results} were estimated from actual joint differ
 Physical execution of the selected trajectory is launched with
 \begingroup\small
 \begin{verbatim}
-powershell -NoProfile -ExecutionPolicy Bypass -File `
-  .\executar.ps1 -Acao real
+python main.py run --connect --execute --prepare-ready
 \end{verbatim}
 \endgroup
-The workflow loads the single trajectory package in \texttt{trajectories/selected}, used throughout Tasks 2 and 3. The corresponding Python entry point is \texttt{scripts/buffered\_golf\_session.py run}, using that trajectory, measured local bench configuration and its matching native review. The wrapper supplies explicit connection/execution arguments and creates a timestamped output path.
+The workflow loads the single trajectory package in \texttt{data}, used throughout Tasks 2 and 3. The corresponding Python entry point is \texttt{main.py run}, using that trajectory, measured local bench configuration and its matching native review. Explicit connection and execution arguments authorize the action; the entry point creates a timestamped output path.
 
-Each attempt has a JSONL journal; successful execution additionally produces a final JSON result. The original journals, accepted result and native Sim records are preserved in \texttt{report/evidence/selected-controller-records.zip}, with SHA-256 hashes. Derived Task 3 metrics are in \texttt{report/task3\_metrics.json}; the figures can be reproduced offline using \texttt{research/tools/build\_task3\_figures.py}.
+Each attempt has a JSONL journal; successful execution additionally produces a final JSON result. The original journals, accepted result and native Sim records are preserved under \texttt{results/physical/} and \texttt{results/docker/}; \texttt{results/evidence.json} records their SHA-256 hashes. Derived Task 3 metrics are in \texttt{report/task3\_metrics.json}; the figures can be reproduced offline using \texttt{research/tools/build\_task3\_figures.py}.
 
 The available evidence demonstrates native SDK command execution and measured joint motion for the selected swing. It does not demonstrate a physical ball strike, identify impact forces or establish absolute Cartesian accuracy. The ball-strike prediction in Task 2 is a model experiment using the selected joint trajectory and recorded physical motion.

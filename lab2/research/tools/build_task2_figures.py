@@ -4,13 +4,26 @@ No robot connection or new dynamics integration is performed. Derivative values
 from real measurements are explicitly identified as host-sampled estimates.
 """
 import hashlib
+import argparse
 import json
 from pathlib import Path
 import sys
 
 import matplotlib
-matplotlib.use("Agg")
+# Select the backend before importing pyplot. Batch generation stays headless;
+# interactive mode uses a local desktop window with Matplotlib's save toolbar.
+PARSER = argparse.ArgumentParser(description=__doc__)
+PARSER.add_argument('--interactive', action='store_true',
+                    help='Open figures 01 and 02; rotate 01 with the mouse and press s to export a custom view')
+PARSER.add_argument('--elev', type=float, default=23., help='Initial 3D elevation in degrees')
+PARSER.add_argument('--azim', type=float, default=-57., help='Initial 3D azimuth in degrees')
+ARGS = PARSER.parse_args() if __name__ == '__main__' else PARSER.parse_args([])
+matplotlib.use("TkAgg" if ARGS.interactive else "Agg")
+if ARGS.interactive:
+    # Reserve plain s for our PDF/PNG export; Ctrl+S keeps the standard dialog.
+    matplotlib.rcParams['keymap.save'] = ['ctrl+s']
 import matplotlib.pyplot as plt
+from matplotlib.widgets import Slider, Button
 from matplotlib.collections import LineCollection
 from mpl_toolkits.mplot3d.art3d import Line3DCollection
 import mujoco
@@ -21,24 +34,69 @@ from PIL import Image, ImageDraw, ImageFont
 
 LAB = Path(__file__).resolve().parents[2] / "entrega"
 sys.path.insert(0, str(LAB))
-from lite6lab.core.kinematics import Kinematics, LIMITS
-from lite6lab.robot.prepared_swing import load
-from lite6lab.robot.continuous_swing import project_trace
-from lite6lab.simulation.simulation import make_model, set_configuration, CollisionAudit
+from core.kinematics import Kinematics, LIMITS
+from core.trajectory import load
+from robot.controller import project_trace
+from core.simulation import make_model, set_configuration, CollisionAudit
+
+
+def enable_interactive_export(fig, name, out):
+    """Keep the chosen camera and export a separate report image on key s."""
+    spatial = [a for a in fig.axes if hasattr(a, 'elev')]
+    if spatial:
+        ax = spatial[0]
+        def rotate_mode(event=None):
+            toolbar = fig.canvas.manager.toolbar
+            mode = ax.get_navigate_mode()
+            if mode == 'PAN':
+                toolbar.pan()
+            elif mode == 'ZOOM':
+                toolbar.zoom()
+            ax.mouse_init(rotate_btn=[1, 3], pan_btn=2, zoom_btn=[])
+        rotate_mode()
+        # Explicit angles remain usable even if the toolbar captures mouse
+        # drags. Keep controls in a separate window so exports stay clean.
+        controls = plt.figure(figsize=(6.4, 2.5))
+        controls.canvas.manager.set_window_title('Camera 3D - change the viewing angle here')
+        azimuth = Slider(controls.add_axes([.19, .64, .73, .10]), 'Azimuth', -180, 180, valinit=ax.azim)
+        elevation = Slider(controls.add_axes([.19, .39, .73, .10]), 'Elevation', -90, 90, valinit=ax.elev)
+        rotate = Button(controls.add_axes([.29, .08, .48, .16]), 'Enable mouse rotation')
+        def change_angle(value):
+            ax.view_init(elev=elevation.val, azim=azimuth.val, roll=0)
+            fig.canvas.draw_idle()
+        azimuth.on_changed(change_angle)
+        elevation.on_changed(change_angle)
+        rotate.on_clicked(rotate_mode)
+        controls._camera_widgets = (azimuth, elevation, rotate)
+    fig.canvas.manager.set_window_title(name + ' | mouse: rotate/pan/zoom | s: export custom PDF + PNG')
+    def export_view(event):
+        if event.key != 's':
+            return
+        target = out / (name + '-custom')
+        for extension in ('png', 'pdf'):
+            fig.savefig(target.with_suffix('.' + extension), dpi=220)
+        camera = [dict(elev=float(a.elev), azim=float(a.azim), roll=float(a.roll),
+                       xlim=list(a.get_xlim()), ylim=list(a.get_ylim()), zlim=list(a.get_zlim()))
+                  for a in fig.axes if hasattr(a, 'elev')]
+        if camera:
+            target.with_suffix('.json').write_text(json.dumps(camera, indent=2)+'\n', encoding='utf-8')
+        print('Saved: ' + str(target) + '.pdf / .png', flush=True)
+    fig.canvas.mpl_connect('key_press_event', export_view)
 
 
 def main():
     out = LAB / "report/Images"
     out.mkdir(parents=True, exist_ok=True)
-    swing, curve, _ = load(LAB / "trajectories/selected")
-    strike_dir = LAB / "results/analysis/20261112-central-strike"
+    swing, curve, _ = load(LAB / "data")
+    strike_dir = LAB / "results/simulation"
     strike = json.loads((strike_dir / "summary.json").read_bytes())
     dynamics = np.load(strike_dir / "reference-dynamics.npz")
     swing.ball = np.array(strike["ball_center_m"])
     def ball_at(t):
         return np.array([np.interp(t, dynamics["t_s"], dynamics["ball_xyz_m"][:, j]) for j in range(3)])
-    times = np.unique(np.r_[np.linspace(0, curve.duration, 1601), curve.times])
-    q, qd, qdd = [curve.at(times, order) for order in (0, 1, 2)]
+    times = np.unique(np.r_[np.linspace(0, curve.duration, 401 if ARGS.interactive else 1601), curve.times])
+    q, qd = [curve.at(times, order) for order in (0, 1)]
+    qdd = None if ARGS.interactive else curve.at(times, 2)
     flange = Kinematics("mjcf", tcp_offset=[0, 0, 0])
     gripper = Kinematics("mjcf")
     transforms = np.array([gripper.fk(row) for row in q])
@@ -58,6 +116,9 @@ def main():
     key_names = ["Address", "Top", "Downswing", "Passage", "Finish"]
 
     def save(fig, name):
+        if ARGS.interactive:
+            enable_interactive_export(fig, name, out)
+            return
         for extension in ("png", "pdf"):
             fig.savefig(out / (name + "." + extension), dpi=180)
         plt.close(fig)
@@ -84,7 +145,7 @@ def main():
     span = np.ptp(all_p, axis=0); ax.set_box_aspect(np.maximum(span, 1))
     ax.set(xlabel="x (mm)", ylabel="y (mm)", zlabel="z (mm)",
            title="Swing signature: trajectory, speed and gripper orientation")
-    ax.view_init(elev=23, azim=-57); ax.legend(loc="upper left")
+    ax.view_init(elev=ARGS.elev, azim=ARGS.azim); ax.legend(loc="upper left")
     save(fig, "01-trajectory-orientation")
 
     fig, axes = plt.subplots(3, 1, figsize=(12, 9), sharex=True, layout="constrained")
@@ -101,6 +162,12 @@ def main():
         ax.axvspan(top, passage, color="green", alpha=.1); ax.grid(alpha=.25)
     fig.suptitle("Selected swing: position and orientation functions")
     save(fig, "02-pose-versus-time")
+
+    if ARGS.interactive:
+        print('Rotate figure 01 with the mouse. Press s in either window to export its current view. '
+              'Custom files are saved under ' + str(out), flush=True)
+        plt.show()
+        return
 
     fig, axes = plt.subplots(3, 1, figsize=(12, 10), sharex=True, layout="constrained")
     for j in range(6):
@@ -164,10 +231,10 @@ def main():
     save(fig, "04-clearance-and-joint-margins")
 
     # Phase alignment compares the same motion locations despite different clocks.
-    plan = json.loads((LAB / "trajectories/selected/native-plan.json").read_bytes())
-    sim_path = LAB / "results/physical/workflow/candidato-sim-20261112-160027-489.json"
+    plan = json.loads((LAB / "data/controller_plan.json").read_bytes())
+    sim_path = LAB / "results/docker/candidato-sim-20261112-160027-489.json"
     sim = json.loads(sim_path.read_bytes())
-    real_path = LAB / "results/physical/workflow/candidato-real-20261112-160404-610.jsonl"
+    real_path = LAB / "results/physical/candidato-real-20261112-160404-610.jsonl"
     real_rows = [json.loads(x) for x in real_path.read_text().splitlines()]
     real = [x for x in real_rows if x["outcome"] == "continuous_feedback"]
     assert sim["command_sha256"] == plan["command_sha256"]
@@ -226,7 +293,7 @@ def main():
         active_position_min_m=active_positions.min(axis=0).tolist(), active_position_max_m=active_positions.max(axis=0).tolist(),
         virtual_gripper_position_min_m=positions.min(axis=0).tolist(), virtual_gripper_position_max_m=positions.max(axis=0).tolist(),
         reference_samples=len(times), command_sha256=plan["command_sha256"],
-        sources={str(p.relative_to(LAB)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [sim_path,real_path,LAB/"trajectories/selected/manifest.json"]},
+        sources={str(p.relative_to(LAB)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [sim_path,real_path,LAB/"data/package.json"]},
         scope="Central tee-strike scene. Gripper/ball contact is intentional; ball position is interpolated from model dynamics. Other contacts and joint bounds are audited. Real force or physical ball contact was not measured.")
     # A position-only witness confirms that the fixed ball lies in the model's
     # kinematic workspace. This pose is never executed and is not the swing.

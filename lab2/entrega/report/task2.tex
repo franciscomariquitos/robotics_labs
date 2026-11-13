@@ -146,7 +146,7 @@ Let
 denote the geometric joint path of the selected swing.
 
 Its construction parameters are stored in
-\texttt{trajectories/selected/geometry/parameters.json}.
+\texttt{data/swing\_reference.json}.
 The accompanying geometry manifest verifies the constructor and model
 inputs; the time law below completes the definition of the same trajectory.
 
@@ -181,7 +181,7 @@ time map:
 
 The function \(h(s)\) is a positive natural cubic spline.
 Its nodes and values are stored in
-\texttt{trajectories/selected/retiming.json}.
+\texttt{data/fast\_retiming.json}.
 
 Since \(h(s)>0\), the function \(t(s)\) is strictly increasing
 and has an inverse \(s(t)\). The final joint trajectory is
