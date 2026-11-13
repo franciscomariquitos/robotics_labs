@@ -4,12 +4,24 @@ No robot connection or new dynamics integration is performed. Derivative values
 from real measurements are explicitly identified as host-sampled estimates.
 """
 import hashlib
+import argparse
 import json
 from pathlib import Path
 import sys
 
 import matplotlib
-matplotlib.use("Agg")
+# Select the backend before importing pyplot. Batch generation stays headless;
+# interactive mode uses a local desktop window with Matplotlib's save toolbar.
+PARSER = argparse.ArgumentParser(description=__doc__)
+PARSER.add_argument('--interactive', action='store_true',
+                    help='Open figures 01 and 02; rotate 01 with the mouse and press s to export a custom view')
+PARSER.add_argument('--elev', type=float, default=23., help='Initial 3D elevation in degrees')
+PARSER.add_argument('--azim', type=float, default=-57., help='Initial 3D azimuth in degrees')
+ARGS = PARSER.parse_args() if __name__ == '__main__' else PARSER.parse_args([])
+matplotlib.use("TkAgg" if ARGS.interactive else "Agg")
+if ARGS.interactive:
+    # Reserve plain s for our PDF/PNG export; Ctrl+S keeps the standard dialog.
+    matplotlib.rcParams['keymap.save'] = ['ctrl+s']
 import matplotlib.pyplot as plt
 from matplotlib.collections import LineCollection
 from mpl_toolkits.mplot3d.art3d import Line3DCollection
@@ -27,6 +39,24 @@ from lite6lab.robot.continuous_swing import project_trace
 from lite6lab.simulation.simulation import make_model, set_configuration, CollisionAudit
 
 
+def enable_interactive_export(fig, name, out):
+    """Keep the chosen camera and export a separate report image on key s."""
+    fig.canvas.manager.set_window_title(name + ' | mouse: rotate/pan/zoom | s: export custom PDF + PNG')
+    def export_view(event):
+        if event.key != 's':
+            return
+        target = out / (name + '-custom')
+        for extension in ('png', 'pdf'):
+            fig.savefig(target.with_suffix('.' + extension), dpi=220)
+        camera = [dict(elev=float(a.elev), azim=float(a.azim), roll=float(a.roll),
+                       xlim=list(a.get_xlim()), ylim=list(a.get_ylim()), zlim=list(a.get_zlim()))
+                  for a in fig.axes if hasattr(a, 'elev')]
+        if camera:
+            target.with_suffix('.json').write_text(json.dumps(camera, indent=2)+'\n', encoding='utf-8')
+        print('Saved: ' + str(target) + '.pdf / .png', flush=True)
+    fig.canvas.mpl_connect('key_press_event', export_view)
+
+
 def main():
     out = LAB / "report/Images"
     out.mkdir(parents=True, exist_ok=True)
@@ -37,8 +67,9 @@ def main():
     swing.ball = np.array(strike["ball_center_m"])
     def ball_at(t):
         return np.array([np.interp(t, dynamics["t_s"], dynamics["ball_xyz_m"][:, j]) for j in range(3)])
-    times = np.unique(np.r_[np.linspace(0, curve.duration, 1601), curve.times])
-    q, qd, qdd = [curve.at(times, order) for order in (0, 1, 2)]
+    times = np.unique(np.r_[np.linspace(0, curve.duration, 401 if ARGS.interactive else 1601), curve.times])
+    q, qd = [curve.at(times, order) for order in (0, 1)]
+    qdd = None if ARGS.interactive else curve.at(times, 2)
     flange = Kinematics("mjcf", tcp_offset=[0, 0, 0])
     gripper = Kinematics("mjcf")
     transforms = np.array([gripper.fk(row) for row in q])
@@ -58,6 +89,9 @@ def main():
     key_names = ["Address", "Top", "Downswing", "Passage", "Finish"]
 
     def save(fig, name):
+        if ARGS.interactive:
+            enable_interactive_export(fig, name, out)
+            return
         for extension in ("png", "pdf"):
             fig.savefig(out / (name + "." + extension), dpi=180)
         plt.close(fig)
@@ -84,7 +118,7 @@ def main():
     span = np.ptp(all_p, axis=0); ax.set_box_aspect(np.maximum(span, 1))
     ax.set(xlabel="x (mm)", ylabel="y (mm)", zlabel="z (mm)",
            title="Swing signature: trajectory, speed and gripper orientation")
-    ax.view_init(elev=23, azim=-57); ax.legend(loc="upper left")
+    ax.view_init(elev=ARGS.elev, azim=ARGS.azim); ax.legend(loc="upper left")
     save(fig, "01-trajectory-orientation")
 
     fig, axes = plt.subplots(3, 1, figsize=(12, 9), sharex=True, layout="constrained")
@@ -101,6 +135,12 @@ def main():
         ax.axvspan(top, passage, color="green", alpha=.1); ax.grid(alpha=.25)
     fig.suptitle("Selected swing: position and orientation functions")
     save(fig, "02-pose-versus-time")
+
+    if ARGS.interactive:
+        print('Rotate figure 01 with the mouse. Press s in either window to export its current view. '
+              'Custom files are saved under ' + str(out), flush=True)
+        plt.show()
+        return
 
     fig, axes = plt.subplots(3, 1, figsize=(12, 10), sharex=True, layout="constrained")
     for j in range(6):

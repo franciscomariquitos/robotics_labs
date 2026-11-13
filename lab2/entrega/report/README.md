@@ -10,6 +10,8 @@ To reproduce the figures offline from the repository root, run `& .\.venv\Script
 
 ## Task 2
 
+From `entrega/`, run `& ..\.venv\Scripts\python.exe ..\research\tools\build_task2_figures.py --interactive` to open figures 01 and 02. Figure 01 is the rotatable 3D path; figure 02 contains 2D time plots. Rotate with the mouse, then press **s** in the figure to save the current view as `report/Images/<figure-name>-custom.pdf` and `.png`. The 3D camera angles and axis limits are also saved in a `.json` file. **Ctrl+S** opens the standard save dialog. The existing report figures are preserved. Initial angles can be supplied with `--elev 30 --azim -80`.
+
 `task2.tex` is the current complete English Task 2 section. All of its image paths use **Images/**, matching the Overleaf project. Upload `overleaf-task2.zip` to get the section, a small standalone `main.tex`, and all figures. Alternatively copy the section into the existing report and upload the Images directory. Required packages: amsmath, graphicx, booktabs, hyperref and float.
 
 Both sections describe the single package `../trajectories/selected/`. The scene uses a tee-supported ball and a near-central simulated strike. The real trials contained no ball. Replaying their measured robot motion in the dynamic model supports predicted contact, but impact force and outgoing ball speed are model estimates.
