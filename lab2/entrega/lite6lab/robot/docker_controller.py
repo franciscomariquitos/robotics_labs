@@ -205,7 +205,7 @@ def acquire_ik(session, output, count=201):
     """Actual read-only requests to Docker; preserve failures and all returned slots."""
     from ..analysis.current_swing import selected_requests, export_current_analysis
     from ..analysis.task4 import analyze
-    from ..swing.path_geometry import load_geometry
+    from .selected_swing import selected_reference
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     diagnostic = diagnose(session)
@@ -213,12 +213,13 @@ def acquire_ik(session, output, count=201):
     if not diagnostic['passed']:
         raise RuntimeError('Independent frame check failed; refusing IK acquisition')
     requests = selected_requests(count, session.config['T_flange_tcp'])
-    (_, curve), _ = load_geometry()
+    (_, curve), _ = selected_reference()
     record = dict(schema_version=1, source=SOURCE_DOCKER, environment='docker_virtual',
         units='m,rad,s', docker_proof=session.proof, configuration=session.config,
         requests=requests, records=[], started_utc=diag.utc_now(), complete=False,
         physical_motion=False, hardware_qualified=False, test_mode='READ_ONLY_IK',
-        ik_options='SDK default limited=True, ref_angles=None; no seed/branch changes')
+        ik_options='No reference joint seed supplied; returned joint limits checked independently. '
+                   'Optional SDK limited/ref_angles controls are firmware-dependent.')
     initial = np.asarray(session.verify()['q_measured_rad'])
     try:
         for sample in requests['samples']:
@@ -238,6 +239,14 @@ def acquire_ik(session, output, count=201):
                     if np.any(q < LIMITS[:, 0]) or np.any(q > LIMITS[:, 1]):
                         raise ValueError('Returned solution violates Lite 6 joint limits')
                     row['q_rad'] = q.tolist()
+                    # Supplement the independent DH reconstruction with SDK FK
+                    # closure, so solver consistency and model mismatch can be
+                    # discussed separately. These queries never send motion.
+                    fk_code, fk_pose = session.arm.get_forward_kinematics(
+                        q.tolist(), input_is_radian=True, return_is_radian=True)
+                    row['sdk_forward_kinematics'] = dict(
+                        status_code=int(fk_code),
+                        pose_mm_rad=None if fk_pose is None else list(fk_pose))
                 except ValueError as exc:
                     row['validation_error'] = str(exc)
             record['records'].append(row)

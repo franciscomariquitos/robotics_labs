@@ -1,5 +1,15 @@
 # Report and Overleaf package
 
+## Task 4
+
+`task4.tex` is the complete English section, with three new figures: `Images/13-ik-cartesian-reconstruction.pdf`, `Images/14-ik-pose-errors.pdf` and `Images/15-ik-joint-solutions.pdf`. `overleaf-task4.zip` contains a standalone project with those files. Its figures and tables come from 510 genuine built-in IK responses acquired from the local Docker virtual controller (firmware v2.4.0), not from the physical controller in Task 3.
+
+All poses returned valid solutions. Independent DH reconstruction and SDK FK closure have small numerical residuals; a separate MJCF comparison exposes model differences. The unseeded IK answers switch branches once in the follow-through; these answers were never used as the physical motion queue. Metrics are in `task4_metrics.json`, and hashed raw evidence is in `evidence/task4-docker-ik-records.zip`.
+
+To reproduce the figures offline from the repository root, run `& .\.venv\Scripts\python.exe .\research\tools\build_task4_figures.py`. It reads the evidence ZIP directly and does not connect to a controller. Use `--record <folder>/record.json` to analyze another acquisition. A fresh acquisition can use `acquire_ik` in `lite6lab/robot/docker_controller.py` with `count=501`; the controller must first pass the existing loopback Docker identity and frame checks.
+
+## Task 2
+
 `task2.tex` is the current complete English Task 2 section. All of its image paths use **Images/**, matching the Overleaf project. Upload `overleaf-task2.zip` to get the section, a small standalone `main.tex`, and all figures. Alternatively copy the section into the existing report and upload the Images directory. Required packages: amsmath, graphicx, booktabs, hyperref and float.
 
 Both sections describe the single package `../trajectories/selected/`. The scene uses a tee-supported ball and a near-central simulated strike. The real trials contained no ball. Replaying their measured robot motion in the dynamic model supports predicted contact, but impact force and outgoing ball speed are model estimates.

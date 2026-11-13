@@ -43,6 +43,7 @@ A definição operacional está reunida em `trajectories/selected/`: `geometry/`
 
 - [Task 2](report/task2.tex) e [pacote Overleaf](report/overleaf-task2.zip).
 - [Task 3](report/task3.tex) e [pacote Overleaf](report/overleaf-task3.zip).
+- [Task 4](report/task4.tex) e [pacote Overleaf](report/overleaf-task4.zip): 510 respostas IK do controlador virtual Docker e reconstrução DH independente.
 - [Imagens e gráficos](report/Images/), com caminhos `Images/` no LaTeX.
 - [Swing com bola simulada sobre tee](results/analysis/20261112-central-strike/central-strike-reference.mp4).
 - [Reprodução das juntas medidas com bola simulada](results/analysis/20261112-central-strike/central-strike-recorded-motion.mp4).

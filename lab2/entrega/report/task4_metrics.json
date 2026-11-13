@@ -1,0 +1,190 @@
+{
+  "source": "UFACTORY_DOCKER_VIRTUAL_IK",
+  "reference": {
+    "source": "APPROVED_SIMULATION_REFERENCE",
+    "reference_name": "outward_bent_20261106",
+    "reference_sha256": "6588ae8a252b71aa80da0b95862c31ac9975e1b2f16f583057bcd7aeaaeb3714",
+    "reference_duration_s": 11.85,
+    "reference_manifest_sha256": "45b3d28791328ef28d14e948f58c213dbc76365eb57ed74aa4d56c36f9c764bc",
+    "reference_hardware_qualified": false,
+    "golf_candidate_manifest_sha256": "736615332be0a7e989d89d4091b53075ff0f49e42be3e45d712b3278a8800632",
+    "trajectory_manifest_sha256": "736615332be0a7e989d89d4091b53075ff0f49e42be3e45d712b3278a8800632",
+    "trajectory_duration_s": 8.346984255120868
+  },
+  "acquisition_record_sha256": "a42f0d7e97aa12a574a0cd847286b48dfa1d9df86bff994554b7c39cfe12dbde",
+  "analysis_script_sha256": "36f10df5a057dbf4afd474adee161c509f3aa7c3cc14b16aa87692d60831d015",
+  "sdk_version": "1.18.4",
+  "firmware": "6,9, ,XX0000,v2.4.0",
+  "requested": 510,
+  "successful": 510,
+  "failed": [],
+  "missing": [],
+  "sdk_fk_successful": 510,
+  "duration_s": 8.346984255120868,
+  "minimum_sample_spacing_s": 0.0007115902981320588,
+  "maximum_sample_spacing_s": 0.01669396851024274,
+  "phases_s": {
+    "top": 2.6799118967842452,
+    "passage": 5.391440238509948,
+    "exit": 5.83017083973509
+  },
+  "active_tcp_mm_rad": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "base_transform": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "virtual_gripper_offset_mm": 81.1,
+  "minimum_joint_limit_margin_deg": 31.02093244915115,
+  "maximum_stationary_change_rad": 0.0,
+  "raw_jump_threshold_rad": 0.3,
+  "raw_jump_indices": [
+    429
+  ],
+  "raw_jump_times_s": [
+    7.02816074281177
+  ],
+  "wrapped_jump_indices": [
+    429
+  ],
+  "maximum_adjacent_joint_step_deg": 179.24538521888581,
+  "maximum_wrapped_adjacent_step_deg": 179.24538521888581,
+  "maximum_joint_difference_from_reference_deg": 207.19891660355364,
+  "maximum_wrapped_joint_difference_from_reference_deg": 179.9981747845056,
+  "per_joint_maximum_difference_from_reference_deg": [
+    180.06286894426248,
+    94.91684000554467,
+    0.7142073799317479,
+    71.13478553900491,
+    34.85544038450245,
+    207.19891660355364
+  ],
+  "models": {
+    "independent_dh": {
+      "position_mm": {
+        "mean": 1.6140615523630144e-05,
+        "median": 1.4145246516987634e-05,
+        "rms": 1.8505430433706103e-05,
+        "p95": 3.339746734807893e-05,
+        "max": 5.615473130935231e-05
+      },
+      "orientation_deg": {
+        "mean": 4.406455534561487e-06,
+        "median": 4.1935205214242805e-06,
+        "rms": 4.807353222026107e-06,
+        "p95": 7.623699578770676e-06,
+        "max": 1.235242487479484e-05
+      }
+    },
+    "pinned_mjcf": {
+      "position_mm": {
+        "mean": 1.0967468168097367,
+        "median": 1.1171302594295809,
+        "rms": 1.1093559392717223,
+        "p95": 1.3048092628850285,
+        "max": 1.3084814376638736
+      },
+      "orientation_deg": {
+        "mean": 0.00044317796904948167,
+        "median": 0.00043946754670462306,
+        "rms": 0.00044999169916441214,
+        "p95": 0.0005868153641292652,
+        "max": 0.0005989970008693997
+      }
+    },
+    "sdk_closure": {
+      "position_mm": {
+        "mean": 1.5617727129171327e-05,
+        "median": 1.3611441254591008e-05,
+        "rms": 1.8360921324613213e-05,
+        "p95": 3.441864815379974e-05,
+        "max": 5.536415916297771e-05
+      },
+      "orientation_deg": {
+        "mean": 4.469230568757389e-06,
+        "median": 4.122786328374835e-06,
+        "rms": 5.046636855826049e-06,
+        "p95": 8.731197053384005e-06,
+        "max": 1.7073390667654934e-05
+      }
+    },
+    "dh_vs_sdk": {
+      "position_mm": {
+        "mean": 8.163779508788123e-06,
+        "median": 7.678179661897691e-06,
+        "rms": 9.299489347678088e-06,
+        "p95": 1.620795974786329e-05,
+        "max": 2.1399729895720002e-05
+      },
+      "orientation_deg": {
+        "mean": 1.9929666332468845e-06,
+        "median": 1.6940914043291284e-06,
+        "rms": 2.3607290829055726e-06,
+        "p95": 3.976712016539504e-06,
+        "max": 8.401731800791736e-06
+      }
+    },
+    "original_dh_vs_mjcf": {
+      "position_mm": {
+        "mean": 1.0909689073699753,
+        "median": 1.1163549991277137,
+        "rms": 1.1029233272181405,
+        "p95": 1.3020431948935187,
+        "max": 1.3078268391033367
+      },
+      "orientation_deg": {
+        "mean": 0.0004417547463351449,
+        "median": 0.0004372499785183887,
+        "rms": 0.00044851268420001466,
+        "p95": 0.0005851261680735076,
+        "max": 0.0005935900129261039
+      }
+    },
+    "virtual_gripper_dh": {
+      "position_mm": {
+        "mean": 1.8871268643278392e-05,
+        "median": 1.727768026524952e-05,
+        "rms": 2.1329703182242982e-05,
+        "p95": 3.804470153077798e-05,
+        "max": 6.540595122595937e-05
+      },
+      "orientation_deg": {
+        "mean": 4.406455534561487e-06,
+        "median": 4.1935205214242805e-06,
+        "rms": 4.807353222026107e-06,
+        "p95": 7.623699578770676e-06,
+        "max": 1.235242487479484e-05
+      }
+    }
+  },
+  "physical_motion": false,
+  "scope": "Built-in virtual controller IK, independent nominal DH reconstruction, and SDK FK consistency. No physical Cartesian metrology or IK-derived motion."
+}

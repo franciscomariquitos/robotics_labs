@@ -12,7 +12,9 @@ explicit time-dependent gripper position and orientation. Its mathematical refer
 lasts 8.347 s and is checked against velocity, joint-range and nominal collision
 constraints. Native controller Sim and two real attempts are recorded; one
 real run completes in 10.582 s and one fails the final fluidity check.
-Built-in controller IK acquisition for Task 4 remains to be documented.
+Built-in virtual-controller IK is evaluated at 510 poses using independent DH
+reconstruction, distinguishing numerical residuals, model differences and
+inverse-solution branch continuity.
 \end{abstract}
 
 \section{Task 1: independent forward kinematics}
@@ -50,28 +52,7 @@ selected address are in the JSON output of \texttt{golf.py fk}.
 
 \input{task3}
 
-\section{Task 4: built-in IK and independent reconstruction}
-The new task interface prepares at least 201 distributed poses of the current
-selected curve, including its phase knots. Explicit read-only acquisition calls
-\texttt{get\_inverse\_kinematics}; raw results, SDK codes, actual frames,
-stationary feedback and identity are retained. Only valid code-zero joint
-vectors are reconstructed with independent nominal DH:
-\begin{equation}
-e_p=p_{requested}-p_{DH},\qquad
-e_R=\log(R_{requested}R_{DH}^{T})^{\vee}.
-\end{equation}
-The analysis reports position/orientation statistics, failures, missing requests
-and joint-branch changes. The previously observed zero active TCP is mapped
-separately from the 81.1~mm virtual model tool, without modifying the controller.
-Both active-TCP and virtual-tool reconstructions are reported. Residuals can
-reflect nominal-DH/XML differences, calibration, solver behaviour and sampling;
-they do not establish absolute physical accuracy.
-
-\textbf{Current-swing controller IK is pending.} The retained historical
-\texttt{SIMULATION\_ONLY} dataset is an exact regression input for the analyzer,
-not built-in controller IK evidence. Earlier FK telemetry cannot substitute for
-the required full-trajectory IK acquisition. After the actual session, report
-the genuine statistics and discuss failures before drawing an accuracy conclusion.
+\input{task4}
 
 \section{Reproduction and equivalence}
 Use Python~3.12 and \texttt{golf.py fk}, \texttt{simulate}, \texttt{ik} and

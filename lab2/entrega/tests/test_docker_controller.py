@@ -23,6 +23,42 @@ def proof_fixture():
 
 
 class DockerSafetyTests(unittest.TestCase):
+    def test_ik_reference_uses_selected_time_law_and_retains_sdk_fk(self):
+        # An earlier acquisition evaluated q_g(t) instead of q_g(s(t)).
+        # Exercise the acquisition with the actual selected curve and synthetic
+        # SDK replies; no network connection or motion is involved in this test.
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+        from lite6lab.robot.docker_controller import acquire_ik
+        from lite6lab.robot.selected_swing import selected_reference
+        from lite6lab.core.kinematics import Kinematics
+        from lite6lab.robot.hardware import sdk_pose
+        (_, curve), _ = selected_reference()
+        q = curve.at(1.5).tolist()
+        fk_pose = sdk_pose(Kinematics('nominal').fk(q, False))
+        arm = Mock()
+        arm.get_inverse_kinematics.return_value = (0, q)
+        arm.get_forward_kinematics.return_value = (0, fk_pose)
+        session = SimpleNamespace(arm=arm, proof={'test_only': True},
+            config=dict(T_flange_tcp=np.eye(4).tolist(), T_world_base=np.eye(4).tolist()),
+            verify=Mock(return_value=dict(q_measured_rad=[0.]*6, state=2)))
+        with tempfile.TemporaryDirectory() as directory, \
+             patch('lite6lab.robot.docker_controller.diagnose', return_value=dict(passed=True)), \
+             patch('lite6lab.analysis.current_swing.export_current_analysis'), \
+             patch('lite6lab.analysis.docker_comparison.export_ik_continuity'):
+            target = Path(directory)/'ik'
+            acquire_ik(session, target, count=101)
+            record = json.loads((target/'record.json').read_bytes())
+        times = [r['t_s'] for r in record['records']]
+        self.assertAlmostEqual(times[-1], curve.duration)
+        np.testing.assert_allclose([r['q_reference_rad'] for r in record['records']],
+                                   curve.at(times), rtol=0, atol=1e-12)
+        self.assertGreater(np.max(abs(curve.at(1.5)-curve.path.at(1.5))), .1)
+        self.assertTrue(all(r['sdk_forward_kinematics']['pose_mm_rad'] == fk_pose
+                            for r in record['records']))
+        self.assertEqual(arm.get_forward_kinematics.call_count, len(times))
+        arm.set_servo_angle.assert_not_called()
+
     def test_reject_unproven_or_nonlocal_destinations(self):
         mutations = [
             lambda c: c['State'].update(Running=False),
