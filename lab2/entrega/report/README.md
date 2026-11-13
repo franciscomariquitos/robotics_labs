@@ -10,6 +10,8 @@ To reproduce the figures offline from the repository root, run `& .\.venv\Script
 
 ## Task 2
 
+Interactive 3D mode also opens a **Camera 3D** window. Its **Azimuth** and **Elevation** sliders rotate the view directly. **Enable mouse rotation** clears the toolbar's pan/zoom mode; left or right dragging then rotates the 3D view. Press **s in the main graph window** to export the selected angle.
+
 From `entrega/`, run `& ..\.venv\Scripts\python.exe ..\research\tools\build_task2_figures.py --interactive` to open figures 01 and 02. Figure 01 is the rotatable 3D path; figure 02 contains 2D time plots. Rotate with the mouse, then press **s** in the figure to save the current view as `report/Images/<figure-name>-custom.pdf` and `.png`. The 3D camera angles and axis limits are also saved in a `.json` file. **Ctrl+S** opens the standard save dialog. The existing report figures are preserved. Initial angles can be supplied with `--elev 30 --azim -80`.
 
 `task2.tex` is the current complete English Task 2 section. All of its image paths use **Images/**, matching the Overleaf project. Upload `overleaf-task2.zip` to get the section, a small standalone `main.tex`, and all figures. Alternatively copy the section into the existing report and upload the Images directory. Required packages: amsmath, graphicx, booktabs, hyperref and float.

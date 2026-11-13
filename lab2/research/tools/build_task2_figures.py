@@ -23,6 +23,7 @@ if ARGS.interactive:
     # Reserve plain s for our PDF/PNG export; Ctrl+S keeps the standard dialog.
     matplotlib.rcParams['keymap.save'] = ['ctrl+s']
 import matplotlib.pyplot as plt
+from matplotlib.widgets import Slider, Button
 from matplotlib.collections import LineCollection
 from mpl_toolkits.mplot3d.art3d import Line3DCollection
 import mujoco
@@ -41,6 +42,32 @@ from lite6lab.simulation.simulation import make_model, set_configuration, Collis
 
 def enable_interactive_export(fig, name, out):
     """Keep the chosen camera and export a separate report image on key s."""
+    spatial = [a for a in fig.axes if hasattr(a, 'elev')]
+    if spatial:
+        ax = spatial[0]
+        def rotate_mode(event=None):
+            toolbar = fig.canvas.manager.toolbar
+            mode = ax.get_navigate_mode()
+            if mode == 'PAN':
+                toolbar.pan()
+            elif mode == 'ZOOM':
+                toolbar.zoom()
+            ax.mouse_init(rotate_btn=[1, 3], pan_btn=2, zoom_btn=[])
+        rotate_mode()
+        # Explicit angles remain usable even if the toolbar captures mouse
+        # drags. Keep controls in a separate window so exports stay clean.
+        controls = plt.figure(figsize=(6.4, 2.5))
+        controls.canvas.manager.set_window_title('Camera 3D - change the viewing angle here')
+        azimuth = Slider(controls.add_axes([.19, .64, .73, .10]), 'Azimuth', -180, 180, valinit=ax.azim)
+        elevation = Slider(controls.add_axes([.19, .39, .73, .10]), 'Elevation', -90, 90, valinit=ax.elev)
+        rotate = Button(controls.add_axes([.29, .08, .48, .16]), 'Enable mouse rotation')
+        def change_angle(value):
+            ax.view_init(elev=elevation.val, azim=azimuth.val, roll=0)
+            fig.canvas.draw_idle()
+        azimuth.on_changed(change_angle)
+        elevation.on_changed(change_angle)
+        rotate.on_clicked(rotate_mode)
+        controls._camera_widgets = (azimuth, elevation, rotate)
     fig.canvas.manager.set_window_title(name + ' | mouse: rotate/pan/zoom | s: export custom PDF + PNG')
     def export_view(event):
         if event.key != 's':
