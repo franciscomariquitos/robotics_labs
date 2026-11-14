@@ -1,7 +1,6 @@
 # Infraestrutura local partilhada pelas duas versões.
 .venv/
 .preservation/
-entrega.rar
 __pycache__/
 *.pyc
 *.log
@@ -12,6 +11,5 @@ verification/
 results/physical/
 
 research/
-
-Lab2-entrega.zip
 Grupo_18_LAB2_Robotica.rar
+results/task*/generated/
