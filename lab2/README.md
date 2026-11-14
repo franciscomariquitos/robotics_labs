@@ -11,7 +11,6 @@ for the architecture, the four tasks and the main results.**
 | Directory | Purpose |
 |---|---|
 | [entrega/](entrega/README.md) | Compact professor submission: runnable code, one selected trajectory, evidence and figures organised by task. |
-| `research/` | Historical studies and archived development code outside the submission. |
 | `.venv/` | Existing shared local Python environment. |
 
 From `entrega/`, run the short offline check or open the interactive figures:

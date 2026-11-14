@@ -661,7 +661,7 @@ def enable_interactive_export(fig, name, out):
         rotate.on_clicked(rotate_mode)
         controls._camera_widgets = (azimuth, elevation, rotate)
     fig.canvas.manager.set_window_title(
-        name + " | mouse: rotate/pan/zoom | s: export custom PDF + PNG"
+        name + " | mouse: rotate/pan/zoom | s: export custom PNG"
     )
 
     # Pressing "s" preserves both the rendered view and camera parameters.
@@ -669,7 +669,7 @@ def enable_interactive_export(fig, name, out):
         if event.key != "s":
             return
         target = out / (name + "-custom")
-        for extension in ("png", "pdf"):
+        for extension in ("png",):
             fig.savefig(target.with_suffix("." + extension), dpi=220)
         camera = [
             dict(
@@ -687,7 +687,7 @@ def enable_interactive_export(fig, name, out):
             target.with_suffix(".json").write_text(
                 json.dumps(camera, indent=2) + "\n", encoding="utf-8"
             )
-        print("Saved: " + str(target) + ".pdf / .png", flush=True)
+        print("Saved: " + str(target) + ".png", flush=True)
 
     fig.canvas.mpl_connect("key_press_event", export_view)
 
@@ -752,7 +752,7 @@ def view_figures(interactive=True, elev=23.0, azim=-57.0, output=None):
         if ARGS.interactive:
             enable_interactive_export(fig, name, out)
             return
-        for extension in ("png", "pdf"):
+        for extension in ("png",):
             fig.savefig(out / (name + "." + extension), dpi=180)
         plt.close(fig)
 

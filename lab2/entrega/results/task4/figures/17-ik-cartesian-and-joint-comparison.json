@@ -55,12 +55,10 @@
       509
     ]
   ],
-  "vector_pdf_confirmed": true,
   "embedded_raster_images": 0,
-  "minimum_pdf_font_pt": 8.0,
   "page_width_mm": 170.17999784681533,
   "page_height_mm": 110.49000430636936,
-  "all_pdf_text_within_page": true,
   "report_width_visual_inspection_passed": true,
-  "original_figures_and_source_data_unchanged": true
+  "original_figures_and_source_data_unchanged": true,
+  "static_figure_format": "PNG"
 }

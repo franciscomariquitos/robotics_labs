@@ -59,7 +59,7 @@ def task2(elev=23., azim=-57.):
     key_names = ["Address", "Top", "Downswing", "Passage", "Finish"]
 
     def save(fig, name):
-        for extension in ("png", "pdf"):
+        for extension in ("png",):
             fig.savefig(out / (name + "." + extension), dpi=180)
         plt.close(fig)
 
@@ -245,7 +245,7 @@ def export_joint_path_distance():
     ax.grid(alpha=.25)
     out = OUTPUT/"figures"
     out.mkdir(parents=True, exist_ok=True)
-    for suffix in ("pdf", "png"):
+    for suffix in ("png",):
         destination = out/("11-sdk-joint-path-distance."+suffix)
         fig.savefig(destination, dpi=200)
         print(destination, flush=True)
@@ -280,7 +280,7 @@ def task3():
         records.append(record);arrays.append(dict(t=t,q=q,target=target,difference=difference,tmid=tmid,speed=speed,actual_distance=actual_distance,native_distance=native_distance,queue=queue,progress=progress,rows=rows,plan=plan))
         np.savetxt(exported/(name+"-feedback.csv"),np.column_stack([t,q,target,actual_distance,native_distance,queue]),delimiter=",",header="host_swing_time_s,"+",".join(f"actual_q{j+1}_rad" for j in range(6))+","+",".join(f"target_q{j+1}_rad" for j in range(6))+",actual_polyline_distance_rad,target_native_review_distance_rad,queue_count",comments="")
     def save(fig,name):
-        for suffix in ("pdf","png"):fig.savefig(out/(name+"."+suffix),dpi=170)
+        for suffix in ("png",):fig.savefig(out/(name+"."+suffix),dpi=170)
         plt.close(fig)
     a=arrays[1];r=records[1]
     swing=r["swing_completion_duration_s"];hold=r["stationary_hold_s"];approach=r["executor_duration_s"]-swing-hold
@@ -415,7 +415,7 @@ def pose_comparison(path):
     option = mujoco.MjvOption()
     option.geomgroup[3] = 0
     option.sitegroup[4] = 1
-    plt.rcParams.update({'font.size': 10, 'pdf.fonttype': 42, 'ps.fonttype': 42})
+    plt.rcParams.update({'font.size': 10})
     fig, axes = plt.subplots(2, 6, figsize=(20, 8))
     fig.subplots_adjust(left=.025, right=.995, bottom=.12, top=.82,
                         wspace=.025, hspace=.16)
@@ -463,7 +463,7 @@ def pose_comparison(path):
     output = OUTPUT/'figures'
     output.mkdir(parents=True, exist_ok=True)
     name = '16-reference-versus-ik-poses'
-    for extension in ('png', 'pdf'):
+    for extension in ('png',):
         fig.savefig(output/(name+'.'+extension), dpi=200, facecolor='white')
     plt.close(fig)
     metadata = dict(source=SOURCE_DOCKER, reference=identity,
@@ -564,11 +564,10 @@ def task4(path):
         for j, i in enumerate(indices):
             writer.writerow([i, t[j], *q[j], *reference[j], residuals['independent_dh'][0][j],
                              residuals['independent_dh'][1][j]])
-    plt.rcParams.update({'font.size': 10, 'axes.spines.top': False, 'axes.spines.right': False,
-                         'pdf.fonttype': 42, 'ps.fonttype': 42})
+    plt.rcParams.update({'font.size': 10, 'axes.spines.top': False, 'axes.spines.right': False})
     image_dir = result_dir/'figures'; image_dir.mkdir(parents=True, exist_ok=True)
     def save(fig, name):
-        for suffix in ('pdf', 'png'):
+        for suffix in ('png',):
             fig.savefig(image_dir/(name+'.'+suffix), dpi=190, bbox_inches='tight')
         plt.close(fig)
     def phases(ax):
@@ -710,8 +709,7 @@ def cartesian_joint_comparison(path):
 
     with plt.rc_context({'font.size': 8.5, 'axes.labelsize': 8.5,
                          'xtick.labelsize': 8, 'ytick.labelsize': 8,
-                         'axes.spines.top': False, 'axes.spines.right': False,
-                         'pdf.fonttype': 42, 'ps.fonttype': 42}):
+                         'axes.spines.top': False, 'axes.spines.right': False}):
         fig = plt.figure(figsize=(6.7, 4.35))
         outer = fig.add_gridspec(1, 2, left=.025, right=.985, bottom=.16, top=.87,
                                 width_ratios=[1.05, 1.45], wspace=.25)
@@ -760,7 +758,7 @@ def cartesian_joint_comparison(path):
         output = OUTPUT/'figures'
         output.mkdir(parents=True, exist_ok=True)
         name = '17-ik-cartesian-and-joint-comparison'
-        for suffix in ('pdf', 'png'):
+        for suffix in ('png',):
             fig.savefig(output/(name+'.'+suffix), dpi=300, facecolor='white')
         plt.close(fig)
     validation = dict(source=SOURCE_DOCKER, acquisition_record_sha256=record_hash,

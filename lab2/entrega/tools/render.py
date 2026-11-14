@@ -212,7 +212,7 @@ def impact_figure():
     ax.grid(alpha=0.2, linewidth=0.6)
     ax.legend(loc="lower right", framealpha=0.95)
     OUT.mkdir(parents=True, exist_ok=True)
-    for extension in ("pdf", "png"):
+    for extension in ("png",):
         fig.savefig(OUT / f"08-impact-model.{extension}", dpi=200)
     plt.close(fig)
     metrics["input_sha256"] = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs}
