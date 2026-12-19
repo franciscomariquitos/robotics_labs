@@ -1,44 +1,44 @@
-# Lab 3 — Trajectory estimation using IMU
+# Lab 3 — Trajectory Estimation Using an IMU
 
-Robotics, MEEC, IST · Grupo 18 · Francisco Mariquitos e Raquel Barroso.
+Robotics, MEEC, IST · Group 18 · Francisco Mariquitos and Raquel Barroso.
 
-Estimação de inclinação, atitude e trajetória com a Grove ICM20600 e Arduino Uno. O código corresponde às Tasks 1–6 do relatório final. As gravações originais em `data/raw/` e as experiências do cubo em `data/new/` usam calibrações específicas de cada sessão. Os CSV guardam tempo em µs, aceleração específica em mg e velocidade angular em °/s.
+Inclination, attitude and trajectory estimation using a Grove ICM20600 IMU and an Arduino Uno. The code covers Tasks 1–6 of the final report. The original recordings in `data/raw/` and the cube experiments in `data/new/` use session-specific calibrations. The CSV files contain timestamps in µs, specific force in mg and angular velocity in °/s.
 
-## Calibração e ensaios experimentais
+## Calibration and experimental trials
 
-| Verificação da horizontalidade com nível digital | Movimento do cubo com a IMU |
+| Checking alignment with a digital spirit level | Moving the cube with the IMU |
 | :---: | :---: |
-| <img src="media/cube_phone_level.gif" width="260" alt="Telemóvel colocado sobre o cubo de calibração, a verificar o nível"> | <img src="media/cube_motion.gif" width="260" alt="Movimento do cubo com a IMU ligada ao Arduino"> |
+| <img src="media/cube_phone_level.gif" width="260" alt="Phone placed on the calibration cube to check alignment"> | <img src="media/cube_motion.gif" width="260" alt="Moving the cube with the IMU connected to the Arduino"> |
 
-## Organização
+## Project structure
 
 ```mermaid
 flowchart TD
-    A[Arduino / CSV] --> B[Calibração e conversão SI]
-    B --> C[Inclinómetro e Butterworth 2 Hz]
-    B --> D[Integração giroscópica direta]
-    B --> E[CI e ESKF6]
-    E --> F[Gestos e aceleração no referencial local]
-    F --> G[Métodos A, B e C]
-    B --> H[Validação de calibração e PSD de Welch]
+    A[Arduino / CSV] --> B[Calibration and SI conversion]
+    B --> C[Inclinometer and 2 Hz Butterworth]
+    B --> D[Direct gyroscope integration]
+    B --> E[CI and ESKF6]
+    E --> F[Gestures and acceleration in the local frame]
+    F --> G[Methods A, B and C]
+    B --> H[Calibration validation and Welch PSD]
 ```
 
-| Local | Função |
+| Path | Purpose |
 | --- | --- |
-| `arduino/` | Firmware de aquisição a aproximadamente 100 Hz |
-| `src/imu.py` | Leitura dos CSV, calibração, unidades e timestamps |
-| `src/attitude.py` | Inclinómetro, Butterworth, integração giroscópica, CI e ESKF6 |
-| `src/trajectory.py` | Aceleração no referencial local, integração e correção de velocidade |
-| `src/acquire.py` | Aquisição pela porta série e gravação do CSV |
-| `src/calibrate.py` | Cálculo e verificação da calibração original |
-| `src/tasks.py` | Análise individual de CSV e apresentação de resultados |
-| `validation/` | Reprodução das experiências e figuras do relatório |
+| `arduino/` | Acquisition firmware operating at approximately 100 Hz |
+| `src/imu.py` | CSV loading, calibration, units and timestamps |
+| `src/attitude.py` | Inclinometer, Butterworth filters, gyroscope integration, CI and ESKF6 |
+| `src/trajectory.py` | Local-frame acceleration, integration and velocity correction |
+| `src/acquire.py` | Serial acquisition and CSV recording |
+| `src/calibrate.py` | Original calibration and verification |
+| `src/tasks.py` | Individual CSV analysis and presentation of results |
+| `validation/` | Reproduction of the experimental evaluations |
 
-`src/` reúne os algoritmos e os comandos de execução. Os módulos `imu.py`, `attitude.py` e `trajectory.py` contêm as funções científicas reutilizadas nos restantes módulos e em `validation/`. Os módulos `acquire.py`, `calibrate.py` e `tasks.py` tratam da interação com o utilizador e dos ficheiros.
+The scientific routines in `imu.py`, `attitude.py` and `trajectory.py` are reused throughout the project and its validation modules. The `acquire.py`, `calibrate.py` and `tasks.py` modules handle user interaction and files.
 
-## Instalação e reprodução
+## Installation and reproduction
 
-Em Linux/WSL, na raiz do laboratório:
+On Linux or WSL, from the Lab 3 directory:
 
 ```bash
 python3 -m venv .venv
@@ -48,7 +48,7 @@ export OPENBLAS_NUM_THREADS=1
 export MPLBACKEND=Agg
 ```
 
-O ponto de entrada é `lab.py`. Para reproduzir os resultados do relatório:
+The main entry point is `lab.py`. To reproduce the report results:
 
 ```bash
 python lab.py calibrate --verify
@@ -57,9 +57,9 @@ python lab.py evaluate core spectral
 python lab.py evaluate core final
 ```
 
-A verificação de calibração compara os parâmetros calculados com o JSON original. O estudo do cubo recalcula o JSON da sessão do cubo e as métricas de validação. O estudo espectral utiliza as 41 gravações físicas. A avaliação final regenera as restantes tarefas. Os comandos `lab.py task 2` a `lab.py task 6` permitem executar uma tarefa individual. `python lab.py evaluate offline trajectory` regenera apenas A, B e C nos ensaios do cubo. Os comandos de avaliação final e espectral aceitam `--output-dir`.
+Calibration verification compares the computed parameters with the original JSON file. The cube study recomputes the cube-session calibration and validation metrics. The spectral study uses all 41 physical recordings. The final evaluation reproduces the remaining tasks. Commands `lab.py task 2` through `lab.py task 6` run individual tasks. `python lab.py evaluate offline trajectory` reproduces methods A, B and C for the cube experiments. The final and spectral evaluations accept `--output-dir`.
 
-Para analisar um único CSV:
+To analyse an individual CSV:
 
 ```bash
 python lab.py task 3 data/raw/07_roll_plus_30.csv
@@ -68,22 +68,21 @@ python lab.py task 5 data/raw/07_roll_plus_30.csv --filter ci
 python lab.py task 6 data/raw/11_wave.csv
 ```
 
-A Task 3 permite `--filter none`; a Task 5 usa ESKF por defeito, e `--filter ci --ci-weight 0.8` seleciona CI. A Task 6 apresenta ambos. Para um CSV da sessão do cubo, indica `--calibration data/processed/calibration_cube.json`.
+Task 3 supports `--filter none`. Task 5 uses ESKF by default, while `--filter ci --ci-weight 0.8` selects CI. Task 6 displays both methods. For a cube-session CSV, specify `--calibration data/processed/calibration_cube.json`.
 
-Aquisição em Windows com a porta efetiva do Arduino:
+To acquire data on Windows, use the Arduino's actual serial port:
 
 ```powershell
 python lab.py acquire --port COM3 --duration 10 --output data/new/test_record.csv
 python lab.py evaluate core check data/new/test_record.csv --static
 ```
 
-## Configurações do relatório
+## Report configurations
 
-- **Task 2.** Calibração diagonal, comparação com matriz completa e validação independente. Os ganhos giroscópicos experimentais são calculados pelas rotações do cubo, retendo-se os ganhos nominais unitários.
-- **Task 3.** PSD de Welch, grelha espectral e minimax de retenção de ruído/distorção. Para a demonstração quase-estática, primeira ordem a 2 Hz causal e offline. Os candidatos espectrais gerais são 10/20 Hz no acelerómetro e 4/10 Hz no giroscópio.
-- **Task 4.** Integração das velocidades angulares calibradas diretamente a partir da identidade.
-- **Task 5.** CI com peso giroscópico 0,8 e ESKF6 Adaptive/Rest, com medições calibradas. A validação angular usa cinco cenários simulados e três sementes por cenário.
-- **Task 6.** Método A (integração direta), B (velocidade nula nas pausas sustentadas pelo protocolo) e C (correção offline entre pausas). Os métodos partilham a atitude ESKF e a calibração do cubo.
+- **Task 2.** Diagonal calibration, comparison with a full matrix model and independent validation. Experimental gyroscope scale factors are estimated using the cube rotations, with nominal unit gains retained.
+- **Task 3.** Welch PSD, spectral grid search and minimax analysis of noise retention and waveform distortion. The quasi-static demonstration uses first-order 2 Hz Butterworth filters in causal and offline modes. The general spectral candidates are 10/20 Hz for the accelerometer and 4/10 Hz for the gyroscope.
+- **Task 4.** Direct integration of calibrated angular velocities from the identity orientation.
+- **Task 5.** Covariance Intersection (CI) with a gyroscope weight of 0.8 and ESKF6 Adaptive/Rest, using calibrated measurements. Angular validation uses five simulated scenarios and three seeds per scenario.
+- **Task 6.** Method A (direct integration), B (zero velocity at protocol-supported rest intervals) and C (offline correction between rest intervals). All three methods share the ESKF attitude estimate and cube calibration.
 
-Os comandos de avaliação geram os resultados em `results/`. As métricas da comparação dos modelos de calibração e da validação leave-one-recording-out do giroscópio ficam em `results/cube_calibration/report_metrics.json`.
-
+Evaluation commands generate outputs in `results/`. Calibration model comparison and leave-one-recording-out gyroscope validation metrics are stored in `results/cube_calibration/report_metrics.json`.
