@@ -1,0 +1,72 @@
+{
+  "description": "Cube six-face accelerometer and session gyro bias; nominal gyro gains",
+  "accelerometer_bias_mg": [
+    -15.658690924299435,
+    0.6535842743600142,
+    -14.527908824765916
+  ],
+  "accelerometer_gain": [
+    1.0009245587620228,
+    1.0022572438310278,
+    0.9952027352572134
+  ],
+  "accelerometer_noise_cov_SI_m2_s4": [
+    [
+      0.0007512739481767427,
+      7.197802283092538e-05,
+      -5.173370960071326e-05
+    ],
+    [
+      7.197802283092538e-05,
+      0.0007804094717218448,
+      -2.842780740901538e-06
+    ],
+    [
+      -5.173370960071326e-05,
+      -2.842780740901538e-06,
+      0.0004920149029571262
+    ]
+  ],
+  "gyroscope_bias_dps": [
+    0.9534925268859218,
+    -0.6477657569112983,
+    -0.3060013404078949
+  ],
+  "gyroscope_noise_cov_SI_rad2_s2": [
+    [
+      5.149001362263947e-06,
+      -2.3650815520994225e-07,
+      4.644194130569866e-07
+    ],
+    [
+      -2.3650815520994225e-07,
+      7.217013551996168e-06,
+      4.5380281386023315e-08
+    ],
+    [
+      4.644194130569866e-07,
+      4.5380281386023315e-08,
+      6.629460988121727e-06
+    ]
+  ],
+  "gyroscope_scale_calibrated": false,
+  "files": [
+    "14_cube_acc_x_minus.csv",
+    "14_cube_acc_x_plus.csv",
+    "14_cube_acc_y_minus.csv",
+    "14_cube_acc_y_plus.csv",
+    "14_cube_acc_z_minus.csv",
+    "14_cube_acc_z_plus.csv",
+    "15_cube_gyro_x.csv",
+    "15_cube_gyro_x_anti_horario.csv",
+    "16_cube_gyro_y_anti_horario.csv",
+    "16_cube_gyro_y_horario.csv",
+    "17_cube_gyro_z_anti_horario.csv",
+    "17_cube_gyro_z_horario.csv"
+  ],
+  "gyroscope_gain": [
+    1.0,
+    1.0,
+    1.0
+  ]
+}

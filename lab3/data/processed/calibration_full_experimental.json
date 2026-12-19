@@ -1,0 +1,51 @@
+{
+  "description": "Experimental only: measured_mg = matrix @ ideal_mg + bias_mg",
+  "accelerometer_matrix": [
+    [
+      1.000760163111666,
+      0.033630132555136236,
+      -0.03277113398491341
+    ],
+    [
+      -0.011281731493099145,
+      1.001756861493326,
+      0.023488042272724885
+    ],
+    [
+      0.026307787536595663,
+      -0.02680794633291871,
+      0.9918966257077758
+    ]
+  ],
+  "accelerometer_bias_mg": [
+    -20.0798853201592,
+    -3.5002608230468013,
+    -16.932443889181084
+  ],
+  "files": [
+    "01_ax_plus.csv",
+    "02_ax_minus.csv",
+    "03_ay_plus.csv",
+    "04_ay_minus.csv",
+    "05_az_plus.csv",
+    "06_az_minus.csv"
+  ],
+  "fit_window": "Central 80% of each manually positioned recording",
+  "checks": {
+    "design_rank": 4,
+    "normalized_design_condition_2": 1.732050807568877,
+    "matrix_condition_2": 1.0233558442345159,
+    "matrix_condition_2_limit": 1000.0,
+    "determinant": 0.9962755751398452,
+    "singular_values": [
+      1.0134210922077433,
+      0.9927188749744748,
+      0.9902919868169572
+    ],
+    "max_absolute_off_diagonal": 0.033630132555136236,
+    "plausible_gain_interval_open": [
+      0.7,
+      1.3
+    ]
+  }
+}

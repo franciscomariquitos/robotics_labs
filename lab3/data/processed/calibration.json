@@ -1,0 +1,63 @@
+{
+  "description": "Lab3 six-face static calibration: a_mg = gain * a_ideal_mg + bias_mg",
+  "accelerometer_bias_mg": [
+    -17.535223755757272,
+    2.0652004054580857,
+    -11.464257506944307
+  ],
+  "accelerometer_gain": [
+    1.000760163111666,
+    1.0017568614933263,
+    0.9918966257077759
+  ],
+  "accelerometer_noise_cov_SI_m2_s4": [
+    [
+      0.0011024675215064391,
+      -0.00032239054640935405,
+      -0.00011782581690655384
+    ],
+    [
+      -0.0003223905464093541,
+      0.0013283613117152807,
+      6.357277784893108e-05
+    ],
+    [
+      -0.00011782581690655384,
+      6.357277784893108e-05,
+      0.0011523086099697174
+    ]
+  ],
+  "gyroscope_bias_dps": [
+    0.964265915257776,
+    -0.9307322062200004,
+    -0.4510551033187222
+  ],
+  "gyroscope_noise_cov_SI_rad2_s2": [
+    [
+      5.149001362263947e-06,
+      -2.3650815520994225e-07,
+      4.644194130569866e-07
+    ],
+    [
+      -2.3650815520994225e-07,
+      7.217013551996168e-06,
+      4.5380281386023315e-08
+    ],
+    [
+      4.644194130569866e-07,
+      4.5380281386023315e-08,
+      6.629460988121727e-06
+    ]
+  ],
+  "gyroscope_scale_calibrated": false,
+  "notes": "Gyro gain remains nominal; no independent angle reference in static tests. Results require static six-face positioning and negligible temperature drift.",
+  "files": [
+    "00_static_z_up.csv",
+    "01_ax_plus.csv",
+    "02_ax_minus.csv",
+    "03_ay_plus.csv",
+    "04_ay_minus.csv",
+    "05_az_plus.csv",
+    "06_az_minus.csv"
+  ]
+}
